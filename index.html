@@ -112,12 +112,22 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
 <header>
   <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1>
   <nav role="tablist">
+    <button role="tab" data-tab="clocks">Clocks</button>
     <button role="tab" data-tab="clock" aria-selected="true">Clock</button>
     <button role="tab" data-tab="players">Players &amp; prizes</button>
     <button role="tab" data-tab="structure">Structure</button>
     <button role="tab" data-tab="settings">Settings</button>
   </nav>
 </header>
+
+<section id="clocks">
+  <div class="wrap">
+    <h2>Clocks</h2>
+    <p class="note">Run several tournaments at once. Each clock has its own code, structure, players and payouts.</p>
+    <div class="row"><button id="newClock" class="pri">New clock</button><small class="mute">A new clock copies the structure and settings of the one you have open.</small></div>
+    <div id="clockList" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))"></div>
+  </div>
+</section>
 
 <section id="clock" class="on">
   <div class="main">
@@ -235,7 +245,7 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
     <p class="note">The voice comes from your computer or phone. Choosing a Danish voice makes the announcements Danish. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
     <h3>Keyboard</h3>
     <p class="note">Space start or pause · ← → previous or next level · ↑ ↓ add or remove a minute · F full screen · M sound on or off · B bust a player</p>
-    <p class="note">Everything is saved in this browser as you go, and the clock keeps time even if the screen sleeps or you switch apps.</p>
+    <p class="note">Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.</p>
   </div>
 </section>
 <div id="toast" role="status"></div>
@@ -254,9 +264,20 @@ function build(min,bbs,brk){
 function defaults(){const p=PRESET.standard;return{name:'Friday night poker',currency:'kr',buyin:200,startStack:10000,rebuyPrice:200,rebuyStack:10000,addonPrice:100,addonStack:5000,rake:0,useAnte:'0',allowRebuy:'0',allowAddon:'0',lateLevel:6,warnSec:60,voice:'1',voiceName:'',voiceRate:'1',sound:true,
  levels:build(p.min,p.bb,p.brk),cur:0,running:false,endAt:0,left:p.min*60000,entries:0,alive:0,rebuys:0,addons:0,customPay:'',round:'10'}}
 let S;
-const KEY='pokerclock.v1';
-function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)}
+const KEY='pokerclock.v1',CK='pokerclock.clocks',CUR='pokerclock.current',DK='pokerclock.device';
+const DEV=['sound','voice','voiceName','voiceRate'];
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let clocks=ls.get(CK)||{};
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newId=()=>{let id;do{id=Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('')}while(clocks[id]);return id};
+function clockRecord(st){const r={...st};DEV.forEach(k=>delete r[k]);r.updated=Date.now();return r}
+function flush(){if(!S)return;clocks[S.id]=clockRecord(S);ls.set(CK,clocks);ls.set(CUR,S.id);const d={};DEV.forEach(k=>d[k]=S[k]);ls.set(DK,d)}
+function load(){return null}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(flush,200)}
+addEventListener('pagehide',flush);
+/* where a clock stands now, without changing it */
+function project(st){let cur=Math.min(st.cur,st.levels.length-1),rem=st.running?st.endAt-Date.now():st.left;
+  while(st.running&&rem<=0&&cur<st.levels.length-1){cur++;rem+=(st.levels[cur].min||0)*60000}return{cur,rem:Math.max(0,rem)}}
 const fmtN=n=>Math.round(n).toLocaleString();
 const money=n=>fmtN(n)+' '+S.currency;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -340,7 +361,7 @@ function payouts(pool){const sp=split(),r=+S.round||1;let a=sp.map(p=>Math.round
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 function renderStats(){
   const c=calc(),l=lv(S.cur),bb=l.t==='L'?l.bb:(S.levels.slice(S.cur).find(x=>x.t==='L')?.bb||0);
-  $('tname').textContent=S.name;
+  $('tname').textContent=S.name+(Object.keys(clocks).length>1?'  ·  '+S.id:'');
   $('sAlive').textContent=S.alive;$('sEntries').textContent='of '+S.entries+' entries';
   $('sAvg').textContent=fmtN(c.avg);$('sAvgBB').textContent=bb&&c.avg?Math.round(c.avg/bb)+' big blinds':'';
   $('sPool').textContent=money(c.pool);
@@ -431,12 +452,43 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,sele
   else if(k==='ArrowUp'){e.preventDefault();bump(60000)}else if(k==='ArrowDown'){e.preventDefault();bump(-60000)}
   else if(k==='f'||k==='F')$('full').click();else if(k==='m'||k==='M')$('snd').click();else if(k==='b'||k==='B')$('qBust').click()});
 
+function openClock(id,data){
+  if(S)flush();
+  const base=defaults(),dev=ls.get(DK)||{};
+  S=Object.assign(base,data||clocks[id]||{},dev,{id});
+  if(!S.levels||!S.levels.length)S.levels=base.levels;
+  S.cur=Math.min(S.cur,S.levels.length-1);lastSec=null;
+  if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);
+  renderSettings();renderAll();renderClocks();wake(S.running);flush();
+}
+function createClock(){const id=newId(),c=S?{...clockRecord(S),entries:0,alive:0,rebuys:0,addons:0,cur:0,running:false,endAt:0,customPay:''}:defaults();
+  c.left=(c.levels[0]?.min||20)*60000;c.name=S?S.name.replace(/\s+\d+$/,'')+' '+(Object.keys(clocks).length+1):c.name;clocks[id]=c;ls.set(CK,clocks);openClock(id);return id}
+function renderClocks(){
+  const ids=Object.keys(clocks).sort((a,b)=>(clocks[b].updated||0)-(clocks[a].updated||0));
+  $('clockList').replaceChildren(...ids.map(id=>{const c=id===S.id?S:clocks[id],p=project(c),l=c.levels[p.cur]||{};
+    const d=document.createElement('div');d.className='counter';
+    const h=document.createElement('b');h.style.fontSize='26px';h.textContent=c.name||'Clock';
+    const m=document.createElement('span');m.className='mute';
+    m.textContent='Code '+id+' · '+(l.t==='B'?'Break':'Level '+(c.levels.slice(0,p.cur+1).filter(x=>x.t==='L').length)+', '+l.sb+'/'+l.bb)+' · '+mmss(p.rem)+(c.running?' running':' paused')+' · '+(c.alive||0)+' players';
+    const row=document.createElement('div');
+    const o=document.createElement('button');o.textContent=id===S.id?'Open now':'Open';o.disabled=id===S.id;o.dataset.open=id;
+    const x=document.createElement('button');x.textContent='Delete';x.dataset.del=id;
+    row.append(o,x);d.append(h,m,row);return d}));
+}
+let delArm={};
+$('clockList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-del]');
+  if(o){openClock(o.dataset.open);document.querySelector('[data-tab=clock]').click()}
+  if(x){const id=x.dataset.del;if(Date.now()-(delArm[id]||0)>4000){delArm[id]=Date.now();x.textContent='Press again to delete';return}
+    delete clocks[id];ls.set(CK,clocks);if(id===S.id){const n=Object.keys(clocks)[0];S=null;n?openClock(n):createClock()}else renderClocks();toast('Clock deleted')}});
+$('newClock').onclick=()=>{createClock();document.querySelector('[data-tab=clock]').click();toast('New clock ready')};
+addEventListener('hashchange',()=>{const id=location.hash.slice(1).toUpperCase();if(clocks[id]&&id!==S?.id)openClock(id)});
+setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 function start(d){
-  const base=defaults(),saved=(d&&d.levels)?d:load();
-  S=Object.assign(base,saved||{});
-  if(!S.levels.length)S.levels=base.levels;
-  S.cur=Math.min(S.cur,S.levels.length-1);
-  renderSettings();renderAll();if(S.running)wake(true);
+  const old=ls.get(KEY);
+  if(!Object.keys(clocks).length&&old){const id=newId(),dev={};DEV.forEach(k=>{if(k in old)dev[k]=old[k]});ls.set(DK,dev);clocks[id]=clockRecord(old);ls.set(CK,clocks)}
+  const want=location.hash.slice(1).toUpperCase(),cur=ls.get(CUR);
+  const id=clocks[want]?want:clocks[cur]?cur:Object.keys(clocks)[0];
+  if(d&&d.levels&&d.id){openClock(d.id,d)}else if(id)openClock(id);else createClock();
 }
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
