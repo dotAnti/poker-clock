@@ -76,13 +76,18 @@ tr.brk td:first-child{color:var(--warn)}
 .counter div{display:flex;gap:8px}.counter div button{flex:1}
 .note{font-size:14px;color:var(--mute)}
 #upd{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}#upd[hidden]{display:none}
+#who{display:flex;align-items:center;gap:0;margin-right:auto;padding-left:6px}
+#who .av{width:30px;height:30px;border-radius:50%;margin-left:-8px;border:2px solid var(--bg);background:#1c6149;display:grid;place-items:center;font:700 12px var(--txt);overflow:hidden;flex:none}
+#who .av img{width:100%;height:100%;object-fit:cover}#who .n{margin-left:8px;color:var(--mute);font-size:14px}
+#login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(90% 70% at 50% 30%,#164c39 0%,#0a2a1f 60%,#03100b 100%)}#login[hidden]{display:none}
+#login .lbox{text-align:center;max-width:360px;display:grid;gap:12px;justify-items:center}#login img{border-radius:22px;box-shadow:0 14px 30px rgba(0,0,0,.6)}#login h2{margin:8px 0 0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.on{opacity:1}
 body.fs header{display:none}
 @media(max-width:860px){#clock.on{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,minmax(0,1fr))}aside .wide{grid-column:1/-1}}
 /* 3D look */
 body{background:radial-gradient(90% 70% at 50% 30%,#164c39 0%,#0a2a1f 55%,#03100b 100%) fixed}
-header h1{flex:1 1 160px}
+header h1{flex:0 1 auto}
 #liveDot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--mute);margin-left:-8px}#liveDot[data-s=live]{background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.2)}#liveDot[data-s=off]{background:var(--warn)}#liveDot[data-s=local]{display:none}
 .logo{border-radius:9px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
 .chip{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle,#fff 0 30%,transparent 31%),repeating-conic-gradient(#e23a3a 0 36deg,#fff 36deg 45deg);box-shadow:0 3px 0 #8f1414,0 6px 10px rgba(0,0,0,.5),inset 0 0 0 3px #d92f2f}
@@ -114,7 +119,7 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
 </head>
 <body>
 <header>
-  <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1><span id="liveDot" data-s="local"></span>
+  <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1><span id="liveDot" data-s="local"></span><div id="who" aria-label="Who is here"></div>
   <button id="backBtn" hidden>← Back to clock</button>
   <button id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Menu</button>
   <nav id="menu" role="tablist" hidden>
@@ -252,12 +257,16 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
     </div>
     <p class="note" id="confirmNew"></p>
     <p class="note">The voice comes from your computer or phone. Choosing a Danish voice makes the announcements Danish. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
+    <h3>Account</h3>
+    <div class="row"><span id="meName" class="mute"></span><button id="signOut">Sign out</button></div>
     <h3>Keyboard</h3>
     <p class="note">Space start or pause · ← → previous or next level · F full screen · M sound on or off · B bust a player</p>
     <p class="note">Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.</p>
   </div>
 </section>
 <div id="toast" role="status"></div>
+<div id="login" hidden><div class="lbox"><img src="icon-192.png" alt="" width="96" height="96"><h2>Pokerur</h2><p>Sign in with Google to follow and run the clock together.</p>
+  <button id="gBtn" class="pri">Sign in with Google</button><p class="note" id="loginErr"></p></div></div>
 <div id="upd" hidden><span>A new version is ready.</span><button id="updBtn" class="pri">Update now</button></div>
 
 <script src="vendor/firebase-app-compat.js"></script>
@@ -543,14 +552,35 @@ function start(d){
 const ME=(ls.get('pokerclock.me'))||(()=>{const m=Math.random().toString(36).slice(2,10);ls.set('pokerclock.me',m);return m})();
 let holdUntil=0,fails=0;
 let db=null,authed=false,online=false,ref=null,pendingJoin=null,scratch=null,scratchRev=0;
-function initSync(){const cfg=window.FIREBASE_CONFIG;renderSync();if(!cfg||!window.firebase)return;
+function initSync(){const cfg=window.FIREBASE_CONFIG;renderSync();renderMe();if(!cfg||!window.firebase)return;
   try{firebase.initializeApp(cfg);db=firebase.database();
     if(cfg.emulator){firebase.auth().useEmulator('http://127.0.0.1:9099');db.useEmulator('127.0.0.1',9000)}
     db.ref('.info/serverTimeOffset').on('value',x=>{OFF=x.val()||0});
     db.ref('.info/connected').on('value',x=>{online=!!x.val();renderSync()});
-    firebase.auth().onAuthStateChanged(u=>{authed=!!u;renderSync();if(!u)return;if(pendingJoin){const c=pendingJoin;pendingJoin=null;join(c)}else subscribe()});
-    firebase.auth().signInAnonymously().catch(e=>{console.warn('sign-in',e);renderSync()});
+    firebase.auth().getRedirectResult().catch(e=>{$('loginErr').textContent=loginMsg(e)});
+    firebase.auth().onAuthStateChanged(u=>{user=u&&!u.isAnonymous?u:null;authed=!!user;$('login').hidden=authed;renderSync();renderMe();
+      if(!user){if(u&&u.isAnonymous)firebase.auth().signOut();if(ref){ref.off();ref=null}presence(false);return}
+      presence(true);if(pendingJoin){const c=pendingJoin;pendingJoin=null;join(c)}else subscribe()});
   }catch(e){console.warn('sync',e);db=null;renderSync()}}
+let user=null,meRef=null,whoRef=null;
+const loginMsg=e=>/popup-closed|cancelled-popup/.test(e.code||'')?'':/unauthorized-domain/.test(e.code||'')?'This address is not allowed yet in Firebase (Authorized domains).':/operation-not-allowed/.test(e.code||'')?'Google sign-in is not switched on in Firebase yet.':'Sign-in failed: '+(e.code||e.message);
+$('gBtn').onclick=async()=>{$('loginErr').textContent='';const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await firebase.auth().signInWithPopup(pr)}catch(e){if(/popup-blocked|operation-not-supported|web-storage/.test(e.code||''))firebase.auth().signInWithRedirect(pr);else $('loginErr').textContent=loginMsg(e)}};
+$('signOut').onclick=()=>{presence(false);firebase.auth().signOut()};
+function renderMe(){$('meName').textContent=user?'Signed in as '+(user.displayName||user.email):'Not signed in';$('signOut').hidden=!user}
+/* who is here: one entry per open app, removed when it disconnects */
+function presence(on){if(!db)return;
+  if(meRef){meRef.onDisconnect().cancel();meRef.remove().catch(()=>{});meRef=null}
+  if(whoRef){whoRef.off();whoRef=null}
+  if(!on||!user){renderWho({});return}
+  meRef=db.ref('presence/'+MAIN+'/'+user.uid).push();
+  const mine={name:user.displayName||user.email||'Guest',photo:user.photoURL||'',ts:firebase.database.ServerValue.TIMESTAMP};
+  db.ref('.info/connected').on('value',x=>{if(x.val()&&meRef){meRef.onDisconnect().remove().then(()=>meRef&&meRef.set(mine)).catch(()=>{})}});
+  whoRef=db.ref('presence/'+MAIN);whoRef.on('value',x=>renderWho(x.val()||{}),()=>renderWho({}))}
+function renderWho(all){const people=Object.entries(all).map(([uid,conns])=>{const c=Object.values(conns||{})[0]||{};return{uid,name:String(c.name||'Guest'),photo:String(c.photo||'')}});
+  const box=$('who');box.replaceChildren(...people.slice(0,6).map(p=>{const d=document.createElement('span');d.className='av';d.title=p.name;
+    if(/^https:\/\//.test(p.photo)){const i=document.createElement('img');i.src=p.photo;i.alt=p.name;i.referrerPolicy='no-referrer';i.onerror=()=>{i.remove();d.textContent=p.name.slice(0,1).toUpperCase()};d.append(i)}else d.textContent=p.name.slice(0,1).toUpperCase();return d}));
+  if(people.length){const n=document.createElement('span');n.className='n';n.textContent=people.length===1?people[0].name.split(' ')[0]+' is here':people.length+' here: '+people.map(p=>p.name.split(' ')[0]).join(', ');box.append(n)}}
 function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;ref=db.ref('clocks/'+id);
   ref.on('value',x=>{if(!S||S.id!==id)return;const v=x.val();
     if(!v||(S.rev||0)>(v.rev||0)){push();return}

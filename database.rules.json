@@ -2,9 +2,17 @@
   "rules": {
     "clocks": {
       "$id": {
-        ".read": "auth != null",
-        ".write": "auth != null && $id.matches(/^[A-Z2-9]{6}$/)",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com'",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && $id.matches(/^[A-Z2-9]{6}$/)",
         ".validate": "!newData.exists() || newData.hasChildren(['levels','rev'])"
+      }
+    },
+    "presence": {
+      "$id": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com'",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider == 'google.com'"
+        }
       }
     }
   }
