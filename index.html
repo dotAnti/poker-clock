@@ -73,6 +73,7 @@ tr.brk td:first-child{color:var(--warn)}
 .counter b{font:700 40px/1 var(--num)}
 .counter div{display:flex;gap:8px}.counter div button{flex:1}
 .note{font-size:14px;color:var(--mute)}
+#upd{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}#upd[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.on{opacity:1}
 body.fs header{display:none}
@@ -254,6 +255,7 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
   </div>
 </section>
 <div id="toast" role="status"></div>
+<div id="upd" hidden><span>A new version is ready.</span><button id="updBtn" class="pri">Update now</button></div>
 
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
@@ -495,6 +497,21 @@ $('newClock').onclick=()=>{createClock();document.querySelector('[data-tab=clock
 addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice(1).toUpperCase();if(id===S?.id)return;if(clocks[id])openClock(id);else if(/^[A-Z2-9]{6}$/.test(id))join(id)});
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
+/* auto update: compare with version.json on the server */
+const APP_VERSION='202612191512';let newVersion=null;
+async function applyUpdate(){try{flush()}catch(e){}
+  let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
+  if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
+  try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
+function maybeApply(){if(!newVersion)return;const busy=document.activeElement&&document.activeElement.matches('input,select,textarea');
+  if(document.visibilityState==='hidden'||(!S?.running&&!busy))applyUpdate();else $('upd').hidden=false}
+async function checkUpdate(){if(!/^https?:/.test(location.protocol))return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  if(j.v&&j.v!==APP_VERSION){newVersion=j.v;navigator.serviceWorker?.getRegistration?.().then(g=>g&&g.update()).catch(()=>{});maybeApply()}}catch(e){}}
+$('updBtn').onclick=applyUpdate;
+setInterval(checkUpdate,60000);setTimeout(checkUpdate,3000);
+addEventListener('focus',checkUpdate);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate();else maybeApply()});
+setInterval(maybeApply,5000);
 function start(d){
   const old=ls.get(KEY);
   document.querySelector('[data-tab=clocks]').hidden=!MULTI;
