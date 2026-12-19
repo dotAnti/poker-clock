@@ -69,7 +69,9 @@ th{text-align:left;color:var(--mute);font-weight:500;font-size:14px;padding:6px}
 td{padding:4px 6px;border-top:1px solid var(--line)}
 td input{min-width:70px}
 tr.cur td{background:rgba(255,75,75,.15)}
-tr.brk td:first-child{color:var(--warn)}
+tr.brk td:first-child{color:var(--warn)}tr.brk td{background:rgba(255,209,102,.06)}
+td.acts{white-space:nowrap}td.acts button{min-width:44px;padding:0 10px;margin-right:4px}
+.cup{opacity:.45}.cup[aria-pressed=true]{opacity:1;background:linear-gradient(180deg,#ffe29a,#e0b74a);color:#3a2a00;border-color:#ffd166}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
 .counter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
 .counter b{font:700 40px/1 var(--num)}
@@ -208,11 +210,6 @@ html,button,a,input,select{touch-action:manipulation}
 <section id="structure">
   <div class="wrap">
     <h2>Blind structure</h2>
-    <div class="row">
-      <button data-preset="standard">Standard, 20 min</button>
-      <button data-preset="turbo">Turbo, 10 min</button>
-      <button data-preset="deep">Deep stack, 30 min</button>
-    </div>
     <h3>Build a structure for me</h3>
     <div class="row">
       <label style="flex:1 1 140px">Expected players<input id="gPlayers" type="number" min="2" value="20"></label>
@@ -223,12 +220,8 @@ html,button,a,input,select{touch-action:manipulation}
     </div>
     <p class="note">Uses the starting stack from settings. Blinds start at 1% of a stack and grow evenly so play reaches heads-up near the time you set. If antes are switched on in Settings, a big blind ante starts from level 5.</p>
     <h3>Levels</h3>
+    <p class="note" id="lvHelp">+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.</p>
     <div class="scroll"><table><thead><tr><th>#</th><th>Minutes</th><th>Small blind</th><th>Big blind</th><th id="thAnte">Ante</th><th></th></tr></thead><tbody id="lvTable"></tbody></table></div>
-    <div class="row">
-      <button id="addL">Add level</button>
-      <button id="addB">Add break</button>
-      <button id="copyS">Copy structure</button>
-    </div>
   </div>
 </section>
 
@@ -415,7 +408,8 @@ function renderStructure(){
     const num=l.t==='B'?'Break':(++n);
     const f=(k)=>'<td><input type="number" min="0" id="lv'+i+k+'" data-i="'+i+'" data-f="'+k+'" value="'+l[k]+'" aria-label="'+k+'"></td>';
     return '<tr class="'+cls+'"><td>'+num+'</td>'+f('min')+(l.t==='B'?'<td></td><td></td>'+(ua?'<td></td>':''):f('sb')+f('bb')+(ua?f('ante'):''))+
-    '<td style="white-space:nowrap"><button data-go="'+i+'" title="Jump to this level">Go</button> <button data-del="'+i+'" title="Remove" aria-label="Remove row">✕</button></td></tr>'}).join('');
+    '<td class="acts">'+(l.t==='L'?'<button data-ins="'+i+'" title="Add a level below" aria-label="Add a level below">+</button>'+(S.useBreaks!=='0'?'<button data-brk="'+i+'" class="cup" aria-pressed="'+(S.levels[i+1]?.t==='B')+'" title="Break after this level" aria-label="Break after level '+n+'">☕</button>':''):'')+
+    '<button data-go="'+i+'" title="Jump here">Go</button><button data-del="'+i+'" title="Remove" aria-label="Remove row">✕</button></td></tr>'}).join('');
 }
 function renderSettings(){loadVoices();document.querySelectorAll('[data-k]').forEach(e=>{if(document.activeElement!==e)e.value=S[e.dataset.k]});$('round').value=S.round}
 function renderAll(){renderClock();renderStats();renderStructure();save()}
@@ -470,19 +464,24 @@ $('round').addEventListener('change',e=>{S.round=e.target.value;renderStats();sa
 document.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{const k=e.dataset.k;S[k]=e.type==='number'?(+e.value||0):e.value;if(k==='useBreaks')applyBreaks();renderClock();renderStats();renderStructure();save()}));
 $('lvTable').addEventListener('input',e=>{const x=e.target;if(!x.dataset.f)return;const l=S.levels[+x.dataset.i];l[x.dataset.f]=Math.max(0,+x.value||0);
   if(+x.dataset.i===S.cur&&x.dataset.f==='min'&&!S.running)S.left=dur(S.cur);renderClock();renderStats();save()});
-$('lvTable').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),d=e.target.closest('[data-del]');
+$('lvTable').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),d=e.target.closest('[data-del]'),ins=e.target.closest('[data-ins]'),bk=e.target.closest('[data-brk]');
+  if(ins)insLevel(+ins.dataset.ins);if(bk)togBreak(+bk.dataset.brk);
   if(g){goto(+g.dataset.go,false);toast('Jumped to this level')}
   if(d&&S.levels.length>1){const i=+d.dataset.del;S.levels.splice(i,1);if(i<S.cur)S.cur--;else if(i===S.cur){S.cur=Math.min(S.cur,S.levels.length-1);if(S.running)S.endAt=now()+dur(S.cur);else S.left=dur(S.cur)}renderAll()}});
-$('addL').onclick=()=>{const last=[...S.levels].reverse().find(l=>l.t==='L')||{min:20,bb:100};const bb=NICE.find(x=>x>last.bb*1.3)||last.bb*2;S.levels.push({t:'L',min:last.min,sb:bb/2,bb,ante:bb});renderAll()};
-$('addB').onclick=()=>{if(S.useBreaks==='0'){S.useBreaks='1';applyBreaks();renderSettings()}S.levels.push({t:'B',min:10});renderAll()};
-$('copyS').onclick=async()=>{let n=0;const t=S.levels.map(l=>l.t==='B'?'Break\t'+l.min+' min':'Level '+(++n)+'\t'+l.min+' min\t'+l.sb+'/'+l.bb+(l.ante&&S.useAnte==='1'?'\tante '+l.ante:'')).join('\n');try{await navigator.clipboard.writeText(t);toast('Structure copied')}catch(e){toast('Copy was blocked by the browser')}};
+/* insert a level below row i, blinds between it and the next level */
+function insertAt(at,row){S.levels.splice(at,0,row);if(at<=S.cur)S.cur++;renderAll()}
+function insLevel(i){const a=S.levels[i],b=S.levels.slice(i+1).find(l=>l.t==='L');
+  let bb=b?NICE.map(x=>x*2).filter(x=>x>a.bb&&x<b.bb).reduce((m,x)=>Math.abs(x-Math.sqrt(a.bb*b.bb))<Math.abs(m-Math.sqrt(a.bb*b.bb))?x:m,0):0;
+  if(!bb)bb=b?Math.round((a.bb+b.bb)/4)*2:(NICE.map(x=>x*2).find(x=>x>=a.bb*1.4)||a.bb*2);
+  insertAt(i+1+(S.levels[i+1]?.t==='B'?1:0),{t:'L',min:a.min,sb:bb/2,bb,ante:a.ante?bb:0})}
+function togBreak(i){if(S.levels[i+1]?.t==='B'){const j=i+1;S.levels.splice(j,1);if(j<S.cur)S.cur--;else if(j===S.cur){if(S.running)S.endAt=now()+dur(S.cur);else S.left=dur(S.cur)}renderAll();return}
+  const m=S.levels.find(l=>l.t==='B')?.min||15;insertAt(i+1,{t:'B',min:m})}
 /* breaks on/off: switching off keeps the breaks aside so switching on puts them back */
 function applyBreaks(){const cur=S.levels[S.cur];let changed=false;
   if(S.useBreaks==='0'&&S.levels.some(l=>l.t==='B')){let n=0;S.brkStash=[];S.levels=S.levels.filter(l=>{if(l.t==='B'){S.brkStash.push({after:n,min:l.min});return false}n++;return true});changed=true}
   else if(S.useBreaks!=='0'&&(S.brkStash||[]).length){const L=[];let n=0;const st=[...S.brkStash];S.levels.forEach(l=>{L.push(l);if(l.t==='L'){n++;while(st.length&&st[0].after===n)L.push({t:'B',min:st.shift().min})}});S.levels=L;S.brkStash=[];changed=true}
   if(!changed)return;let i=S.levels.indexOf(cur);if(i<0){i=Math.min(S.cur,S.levels.length-1);if(S.running)S.endAt=now()+dur(i);else S.left=dur(i)}S.cur=i}
 function replaceStructure(L){S.levels=L;S.brkStash=[];applyBreaks();S.cur=0;S.running=false;S.left=dur(0);wake(false);renderAll();toast('New structure loaded. Clock reset to level 1.')}
-document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const p=PRESET[b.dataset.preset];replaceStructure(build(p.min,p.bb,p.brk))}));
 $('gen').onclick=()=>{
   const P=Math.max(2,+$('gPlayers').value||10),H=Math.max(.5,+$('gHours').value||4),m=Math.max(1,+$('gMin').value||20),k=Math.max(0,+$('gBreak').value||0);
   const brkMin=Math.max(10,Math.round(m/2));
@@ -532,7 +531,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612191610';let newVersion=null;
+const APP_VERSION='202612191621';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
