@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Poker tournament clock</title>
 <meta name="claude:search" content="A poker tournament clock for home games and clubs. It counts down blind levels, optional antes and breaks with sound, and tracks players, entries, optional rebuys and add-ons, the prize pool, payouts and the average stack. Modern 3D poker-table display with raised buttons and glass panels with an editable blind structure and a structure generator. Also known as a blind timer or tournament director clock.">
 <meta name="theme-color" content="#0c3326">
@@ -107,13 +107,17 @@ nav button[aria-selected=true]{background:linear-gradient(180deg,#fffaf0,#e2dbc9
 #time.warn{text-shadow:0 1px 0 #e8b84d,0 2px 0 #d9a63a,0 3px 0 #c99429,0 4px 0 #b8821a,0 5px 0 #a6710e,0 8px 2px rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.55)}
 #time.end{text-shadow:0 1px 0 #e23a3a,0 2px 0 #c92c2c,0 3px 0 #b02020,0 4px 0 #961616,0 8px 2px rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.55)}
 #blinds{font-size:min(10vw,12vh);text-shadow:0 1px 0 #cfc6b1,0 2px 0 #b5aa92,0 3px 0 #998d74,0 10px 18px rgba(0,0,0,.5)}
-.bar{height:14px;border-radius:999px;background:#04170f;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
+.bar{position:relative;cursor:ew-resize;touch-action:none;height:14px;border-radius:999px;background:#04170f;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
 .bar i{border-radius:999px;background:linear-gradient(180deg,#ff8a8a,#ff4b4b 45%,#b81f1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .stat,.counter{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 rgba(0,0,0,.35),0 22px 40px -16px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .stat b,.counter b{text-shadow:0 2px 0 rgba(0,0,0,.35)}
 input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
 #toast{box-shadow:0 4px 0 #9d9582,0 16px 30px rgba(0,0,0,.6)}
 @media(max-width:600px){.table{border-radius:48px;transform:none}.table::after{border-radius:36px}}
+.bar::before{content:"";position:absolute;inset:-16px 0}
+.bar i{position:relative}.bar i::after{content:"";position:absolute;right:-11px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#f0e9d8 60%,#c9bfa6);box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.bar.drag i,.bar.drag i::after{transition:none}.bar.drag i::after{transform:scale(1.25)}
+html,button,a,input,select{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){.bar i,#toast,button{transition:none}}
 </style>
 </head>
@@ -149,7 +153,7 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
     <div class="table">
     <div id="lvl">Level <b>1</b></div>
     <div id="time">20:00</div>
-    <div class="bar"><i id="prog"></i></div>
+    <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Time left in this level"><i id="prog"></i></div>
     <div id="blinds">25 / 50</div>
     <div id="ante"></div>
     <div id="next"></div>
@@ -354,7 +358,7 @@ function renderClock(){
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
   const t=$('time');t.textContent=mmss(r);
   const s=Math.ceil(r/1000);t.className=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');
-  $('prog').style.width=(100*(1-r/Math.max(1,dur(S.cur))))+'%';
+  $('bar').setAttribute('aria-valuetext',mmss(r)+' left');$('prog').style.width=(100*(1-r/Math.max(1,dur(S.cur))))+'%';
   $('lvl').innerHTML=l.t==='B'?'<b>Break</b>':'Level <b>'+levelNo(S.cur)+'</b> of '+S.levels.filter(x=>x.t==='L').length;
   $('blinds').textContent=l.t==='B'?'Break':fmtN(l.sb)+' / '+fmtN(l.bb);
   $('ante').textContent=l.t==='B'?'Back at '+new Date(now()+Math.max(0,r)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'');
@@ -435,6 +439,15 @@ document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()
 $('play').onclick=()=>setRunning(!S.running);
 $('prev').onclick=()=>goto(S.cur-1,false);
 $('nextb').onclick=()=>goto(S.cur+1,true);
+/* drag the red bar to set the time left */
+function setLeft(ms){ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt=now()+ms;else S.left=ms;lastSec=null;renderClock()}
+{const bar=$('bar');let drag=false;
+ const at=e=>{const r=bar.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));setLeft(Math.round(dur(S.cur)*(1-f)/5000)*5000)};
+ bar.addEventListener('pointerdown',e=>{drag=true;bar.setPointerCapture(e.pointerId);bar.classList.add('drag');at(e);e.preventDefault()});
+ bar.addEventListener('pointermove',e=>{if(drag)at(e)});
+ const end=()=>{if(!drag)return;drag=false;bar.classList.remove('drag');save()};
+ bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+ bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setLeft(rem()+(e.key==='ArrowLeft'?10000:-10000));save()}});}
 $('restart').onclick=()=>goto(S.cur,false);
 $('snd').onclick=()=>{S.sound=!S.sound;if(S.sound)actx();renderClock();save()};
 $('testSnd').onclick=()=>{const o=S.sound,v=S.voice;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v};
@@ -519,7 +532,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612191605';let newVersion=null;
+const APP_VERSION='202612191610';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
