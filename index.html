@@ -80,6 +80,7 @@ body.fs header{display:none}
 /* 3D look */
 body{background:radial-gradient(90% 70% at 50% 30%,#164c39 0%,#0a2a1f 55%,#03100b 100%) fixed}
 header h1{flex:1 1 160px}
+#liveDot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--mute);margin-left:-8px}#liveDot[data-s=live]{background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.2)}#liveDot[data-s=off]{background:var(--warn)}#liveDot[data-s=local]{display:none}
 .logo{border-radius:9px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
 .chip{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle,#fff 0 30%,transparent 31%),repeating-conic-gradient(#e23a3a 0 36deg,#fff 36deg 45deg);box-shadow:0 3px 0 #8f1414,0 6px 10px rgba(0,0,0,.5),inset 0 0 0 3px #d92f2f}
 button{background:linear-gradient(180deg,#1c6149,#0f4232);border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 #04180f,0 10px 18px -6px rgba(0,0,0,.6);transition:transform .08s,box-shadow .08s}
@@ -110,7 +111,7 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
 </head>
 <body>
 <header>
-  <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1>
+  <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1><span id="liveDot" data-s="local"></span>
   <nav role="tablist">
     <button role="tab" data-tab="clocks">Clocks</button>
     <button role="tab" data-tab="clock" aria-selected="true">Clock</button>
@@ -125,6 +126,10 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
     <h2>Clocks</h2>
     <p class="note">Run several tournaments at once. Each clock has its own code, structure, players and payouts.</p>
     <div class="row"><button id="newClock" class="pri">New clock</button><small class="mute">A new clock copies the structure and settings of the one you have open.</small></div>
+    <div class="stat" id="shareBox"><span>Share the open clock</span><b id="shareCode">–</b><em id="syncState"></em>
+      <div class="row"><button id="copyLink">Copy link</button><small class="mute" id="shareLink"></small></div>
+      <p class="note">Anyone with the code or link can follow and control this clock on their own phone or computer.</p></div>
+    <div class="row"><label style="flex:1 1 200px">Join a clock with its code<input id="joinCode" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="KJ7Q2P"></label><button id="joinBtn">Join</button></div>
     <div id="clockList" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))"></div>
   </div>
 </section>
@@ -250,9 +255,14 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
 </section>
 <div id="toast" role="status"></div>
 
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
+let OFF=0;const now=()=>Date.now()+OFF;
 const NICE=[10,20,25,30,40,50,60,75,80,100,120,150,200,250,300,400,500,600,800,1000,1200,1500,2000,2500,3000,4000,5000,6000,8000,10000,12000,15000,20000,25000,30000,40000,50000,60000,80000,100000,120000,150000,200000,250000,300000,400000,500000];
 const PRESET={
  standard:{min:20,bb:[50,100,150,200,300,400,600,800,1000,1200,1600,2000,3000,4000,5000,6000,8000,10000,15000,20000],brk:4},
@@ -270,20 +280,21 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 let clocks=ls.get(CK)||{};
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newId=()=>{let id;do{id=Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('')}while(clocks[id]);return id};
-function clockRecord(st){const r={...st};DEV.forEach(k=>delete r[k]);r.updated=Date.now();return r}
+function clockRecord(st){const r={...st};DEV.forEach(k=>delete r[k]);r.updated=now();return r}
 function flush(){if(!S)return;clocks[S.id]=clockRecord(S);ls.set(CK,clocks);ls.set(CUR,S.id);const d={};DEV.forEach(k=>d[k]=S[k]);ls.set(DK,d)}
 function load(){return null}
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(flush,200)}
+let saveT,quiet=false,remoteApplying=false,dirty=false;
+function save(){if(!S)return;if(!quiet&&!remoteApplying){S.rev=now();S.by=ME;dirty=true}clearTimeout(saveT);saveT=setTimeout(()=>{flush();if(dirty){dirty=false;push()}},150)}
 addEventListener('pagehide',flush);
 /* where a clock stands now, without changing it */
-function project(st){let cur=Math.min(st.cur,st.levels.length-1),rem=st.running?st.endAt-Date.now():st.left;
+function project(st){let cur=Math.min(st.cur,st.levels.length-1),rem=st.running?st.endAt-now():st.left;
   while(st.running&&rem<=0&&cur<st.levels.length-1){cur++;rem+=(st.levels[cur].min||0)*60000}return{cur,rem:Math.max(0,rem)}}
 const fmtN=n=>Math.round(n).toLocaleString();
 const money=n=>fmtN(n)+' '+S.currency;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const lv=i=>S.levels[i];
 const dur=i=>(lv(i)?.min||0)*60000;
-const rem=()=>S.running?S.endAt-Date.now():S.left;
+const rem=()=>S.running?S.endAt-now():S.left;
 function levelNo(i){let n=0;for(let k=0;k<=i;k++)if(S.levels[k].t==='L')n++;return n}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 
@@ -317,11 +328,11 @@ let wl;async function wake(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.running)wake(true)});
 
 /* clock control */
-function setRunning(on){if(on===S.running)return;if(on){actx();S.endAt=Date.now()+S.left}else S.left=Math.max(0,S.endAt-Date.now());S.running=on;wake(on);renderClock();save()}
-function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;if(S.running)S.endAt=Date.now()+dur(i);else S.left=dur(i);lastSec=null;if(sound){sLevel();announce()}renderAll()}
-function advanceAuto(){let moved=false;while(S.running&&S.endAt<=Date.now()){if(S.cur<S.levels.length-1){S.cur++;S.endAt+=dur(S.cur);moved=true}else{S.running=false;S.left=0;wake(false)}}
+function setRunning(on){if(on===S.running)return;if(on){actx();S.endAt=now()+S.left}else S.left=Math.max(0,S.endAt-now());S.running=on;wake(on);renderClock();save()}
+function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;if(S.running)S.endAt=now()+dur(i);else S.left=dur(i);lastSec=null;if(sound){sLevel();announce()}renderAll()}
+function advanceAuto(){let moved=false;while(S.running&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.endAt+=dur(S.cur);moved=true}else{S.running=false;S.left=0;wake(false)}}
   if(moved){sLevel();announce()}lastSec=null;renderAll()}
-function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(rem()<0){S.running?S.endAt=Date.now():S.left=0}renderClock();save()}
+function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(rem()<0){S.running?S.endAt=now():S.left=0}renderClock();save()}
 
 /* render */
 let lastSec=null;
@@ -332,7 +343,7 @@ function renderClock(){
   $('prog').style.width=(100*(1-r/Math.max(1,dur(S.cur))))+'%';
   $('lvl').innerHTML=l.t==='B'?'<b>Break</b>':'Level <b>'+levelNo(S.cur)+'</b> of '+S.levels.filter(x=>x.t==='L').length;
   $('blinds').textContent=l.t==='B'?'Break':fmtN(l.sb)+' / '+fmtN(l.bb);
-  $('ante').textContent=l.t==='B'?'Back at '+new Date(Date.now()+Math.max(0,r)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'');
+  $('ante').textContent=l.t==='B'?'Back at '+new Date(now()+Math.max(0,r)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'');
   $('next').innerHTML=!n?'Last level':'Next: <b>'+(n.t==='B'?'Break, '+n.min+' min':fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · ante '+fmtN(n.ante):''))+'</b>';
   $('paused').textContent=S.running?'':(r<=0&&!n?'Tournament structure finished':'Paused. Press start or the space bar.');
   $('play').textContent=S.running?'Pause':'Start';
@@ -429,7 +440,7 @@ $('lvTable').addEventListener('input',e=>{const x=e.target;if(!x.dataset.f)retur
   if(+x.dataset.i===S.cur&&x.dataset.f==='min'&&!S.running)S.left=dur(S.cur);renderClock();renderStats();save()});
 $('lvTable').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),d=e.target.closest('[data-del]');
   if(g){goto(+g.dataset.go,false);toast('Jumped to this level')}
-  if(d&&S.levels.length>1){const i=+d.dataset.del;S.levels.splice(i,1);if(i<S.cur)S.cur--;else if(i===S.cur){S.cur=Math.min(S.cur,S.levels.length-1);if(S.running)S.endAt=Date.now()+dur(S.cur);else S.left=dur(S.cur)}renderAll()}});
+  if(d&&S.levels.length>1){const i=+d.dataset.del;S.levels.splice(i,1);if(i<S.cur)S.cur--;else if(i===S.cur){S.cur=Math.min(S.cur,S.levels.length-1);if(S.running)S.endAt=now()+dur(S.cur);else S.left=dur(S.cur)}renderAll()}});
 $('addL').onclick=()=>{const last=[...S.levels].reverse().find(l=>l.t==='L')||{min:20,bb:100};const bb=NICE.find(x=>x>last.bb*1.3)||last.bb*2;S.levels.push({t:'L',min:last.min,sb:bb/2,bb,ante:bb});renderAll()};
 $('addB').onclick=()=>{S.levels.push({t:'B',min:10});renderAll()};
 $('copyS').onclick=async()=>{let n=0;const t=S.levels.map(l=>l.t==='B'?'Break\t'+l.min+' min':'Level '+(++n)+'\t'+l.min+' min\t'+l.sb+'/'+l.bb+(l.ante&&S.useAnte==='1'?'\tante '+l.ante:'')).join('\n');try{await navigator.clipboard.writeText(t);toast('Structure copied')}catch(e){toast('Copy was blocked by the browser')}};
@@ -443,7 +454,7 @@ $('gen').onclick=()=>{
   const bbs=[];for(let i=0;i<N;i++){const want=start*Math.pow(r,i);let v=NICE.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a);if(bbs.length&&v<=bbs[bbs.length-1])v=NICE.find(x=>x>bbs[bbs.length-1])||v*2;bbs.push(v)}
   replaceStructure(build(m,bbs,k))};
 let armed=0;
-$('newT').onclick=()=>{if(Date.now()-armed>5000){armed=Date.now();$('confirmNew').textContent='Press again within 5 seconds to clear players, rebuys and the clock. Your structure and settings stay.';return}
+$('newT').onclick=()=>{if(now()-armed>5000){armed=now();$('confirmNew').textContent='Press again within 5 seconds to clear players, rebuys and the clock. Your structure and settings stay.';return}
   armed=0;$('confirmNew').textContent='';Object.assign(S,{entries:0,alive:0,rebuys:0,addons:0,cur:0,running:false,left:dur(0)});wake(false);renderAll();toast('New tournament ready')};
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;
@@ -459,10 +470,10 @@ function openClock(id,data){
   if(!S.levels||!S.levels.length)S.levels=base.levels;
   S.cur=Math.min(S.cur,S.levels.length-1);lastSec=null;
   if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);
-  renderSettings();renderAll();renderClocks();wake(S.running);flush();
+  quiet=true;renderSettings();renderAll();renderClocks();quiet=false;wake(S.running);flush();subscribe();renderSync();
 }
 function createClock(){const id=newId(),c=S?{...clockRecord(S),entries:0,alive:0,rebuys:0,addons:0,cur:0,running:false,endAt:0,customPay:''}:defaults();
-  c.left=(c.levels[0]?.min||20)*60000;c.name=S?S.name.replace(/\s+\d+$/,'')+' '+(Object.keys(clocks).length+1):c.name;clocks[id]=c;ls.set(CK,clocks);openClock(id);return id}
+  c.left=(c.levels[0]?.min||20)*60000;c.name=S?S.name.replace(/\s+\d+$/,'')+' '+(Object.keys(clocks).length+1):c.name;c.rev=now();c.by=ME;clocks[id]=c;ls.set(CK,clocks);openClock(id);return id}
 function renderClocks(){
   const ids=Object.keys(clocks).sort((a,b)=>(clocks[b].updated||0)-(clocks[a].updated||0));
   $('clockList').replaceChildren(...ids.map(id=>{const c=id===S.id?S:clocks[id],p=project(c),l=c.levels[p.cur]||{};
@@ -472,24 +483,61 @@ function renderClocks(){
     m.textContent='Code '+id+' · '+(l.t==='B'?'Break':'Level '+(c.levels.slice(0,p.cur+1).filter(x=>x.t==='L').length)+', '+l.sb+'/'+l.bb)+' · '+mmss(p.rem)+(c.running?' running':' paused')+' · '+(c.alive||0)+' players';
     const row=document.createElement('div');
     const o=document.createElement('button');o.textContent=id===S.id?'Open now':'Open';o.disabled=id===S.id;o.dataset.open=id;
-    const x=document.createElement('button');x.textContent='Delete';x.dataset.del=id;
+    const x=document.createElement('button');x.textContent='Remove';x.title='Removes it from this device only';x.dataset.del=id;
     row.append(o,x);d.append(h,m,row);return d}));
 }
 let delArm={};
 $('clockList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-del]');
   if(o){openClock(o.dataset.open);document.querySelector('[data-tab=clock]').click()}
-  if(x){const id=x.dataset.del;if(Date.now()-(delArm[id]||0)>4000){delArm[id]=Date.now();x.textContent='Press again to delete';return}
-    delete clocks[id];ls.set(CK,clocks);if(id===S.id){const n=Object.keys(clocks)[0];S=null;n?openClock(n):createClock()}else renderClocks();toast('Clock deleted')}});
+  if(x){const id=x.dataset.del;if(now()-(delArm[id]||0)>4000){delArm[id]=now();x.textContent='Press again to delete';return}
+    delete clocks[id];ls.set(CK,clocks);if(id===S.id){const n=Object.keys(clocks)[0];S=null;n?openClock(n):createClock()}else renderClocks();toast('Clock removed from this device')}});
 $('newClock').onclick=()=>{createClock();document.querySelector('[data-tab=clock]').click();toast('New clock ready')};
-addEventListener('hashchange',()=>{const id=location.hash.slice(1).toUpperCase();if(clocks[id]&&id!==S?.id)openClock(id)});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1).toUpperCase();if(id===S?.id)return;if(clocks[id])openClock(id);else if(/^[A-Z2-9]{6}$/.test(id))join(id)});
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 function start(d){
   const old=ls.get(KEY);
   if(!Object.keys(clocks).length&&old){const id=newId(),dev={};DEV.forEach(k=>{if(k in old)dev[k]=old[k]});ls.set(DK,dev);clocks[id]=clockRecord(old);ls.set(CK,clocks)}
   const want=location.hash.slice(1).toUpperCase(),cur=ls.get(CUR);
   const id=clocks[want]?want:clocks[cur]?cur:Object.keys(clocks)[0];
-  if(d&&d.levels&&d.id){openClock(d.id,d)}else if(id)openClock(id);else createClock();
+  if(/^[A-Z2-9]{6}$/.test(want)&&!clocks[want])pendingJoin=want;
+  if(d&&d.levels&&d.id){openClock(d.id,d)}else if(id)openClock(id);else{scratch=createClock();scratchRev=clocks[scratch].rev}
+  initSync();
 }
+/* sharing with Firebase */
+const ME=(ls.get('pokerclock.me'))||(()=>{const m=Math.random().toString(36).slice(2,10);ls.set('pokerclock.me',m);return m})();
+let db=null,authed=false,online=false,ref=null,pendingJoin=null,scratch=null,scratchRev=0;
+function initSync(){const cfg=window.FIREBASE_CONFIG;renderSync();if(!cfg||!window.firebase)return;
+  try{firebase.initializeApp(cfg);db=firebase.database();
+    if(cfg.emulator){firebase.auth().useEmulator('http://127.0.0.1:9099');db.useEmulator('127.0.0.1',9000)}
+    db.ref('.info/serverTimeOffset').on('value',x=>{OFF=x.val()||0});
+    db.ref('.info/connected').on('value',x=>{online=!!x.val();renderSync()});
+    firebase.auth().onAuthStateChanged(u=>{authed=!!u;renderSync();if(!u)return;if(pendingJoin){const c=pendingJoin;pendingJoin=null;join(c)}else subscribe()});
+    firebase.auth().signInAnonymously().catch(e=>{console.warn('sign-in',e);renderSync()});
+  }catch(e){console.warn('sync',e);db=null;renderSync()}}
+function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;ref=db.ref('clocks/'+id);
+  ref.on('value',x=>{if(!S||S.id!==id)return;const v=x.val();
+    if(!v||(S.rev||0)>(v.rev||0)){push();return}
+    if(v.rev===S.rev&&v.by===S.by)return;applyRemote(v)},e=>console.warn('read',e))}
+function push(){if(!db||!authed||!S||remoteApplying)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).catch(e=>console.warn('write',e))}
+function applyRemote(v){const dev={},was=S.cur,id=S.id;DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
+  for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
+  Object.assign(S,v,dev,{id});S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
+  if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
+  if(S.cur>was){sLevel();announce()}}
+function join(code){code=(code||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){toast('A code is 6 letters and digits');return}
+  if(clocks[code]){openClock(code);document.querySelector('[data-tab=clock]').click();return}
+  if(!db){toast('Sharing is not set up on this clock yet');return}
+  if(!authed){pendingJoin=code;toast('Connecting…');return}
+  db.ref('clocks/'+code).get().then(x=>{if(!x.exists()){toast('No clock found with code '+code);return}
+    const drop=scratch&&S&&S.id===scratch&&(S.rev||0)<=scratchRev+1000?scratch:null;
+    clocks[code]=x.val();ls.set(CK,clocks);openClock(code);if(drop){delete clocks[drop];ls.set(CK,clocks);db.ref('clocks/'+drop).remove().catch(()=>{});renderStats();renderClocks()}scratch=null;document.querySelector('[data-tab=clock]').click();toast('Joined '+(x.val().name||code))}).catch(()=>toast('Could not reach the clock. Check the internet connection.'))}
+const linkFor=id=>location.origin+location.pathname+'#'+id;
+function renderSync(){if(!S)return;$('shareCode').textContent=S.id;$('shareLink').textContent=linkFor(S.id);
+  const st=!window.FIREBASE_CONFIG?'Sharing not set up yet: this clock lives on this device only.':!db?'Sharing could not start.':!online?'Offline: changes are kept and sent when the connection is back.':authed?'Live: changes reach everyone on this clock.':'Connecting…';
+  $('syncState').textContent=st;$('liveDot').dataset.s=!window.FIREBASE_CONFIG?'local':online&&authed?'live':'off';$('liveDot').title=st}
+$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(linkFor(S.id));toast('Link copied')}catch(e){toast('Copy was blocked. The link is shown next to the button.')}};
+$('joinBtn').onclick=()=>join($('joinCode').value);
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join(e.target.value)});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);

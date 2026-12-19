@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "clocks": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && $id.matches(/^[A-Z2-9]{6}$/)",
+        ".validate": "!newData.exists() || newData.hasChildren(['levels','rev'])"
+      }
+    }
+  }
+}
