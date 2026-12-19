@@ -169,7 +169,6 @@ html,button,a,input,select{touch-action:manipulation}
       <button id="prev" title="Previous level (←)">⏮</button>
       <button id="play" class="pri" title="Start or pause (space)">Start</button>
       <button id="nextb" title="Next level (→)">⏭</button>
-      <button id="restart" title="Restart this level">Restart level</button>
       <button id="snd" title="Sound on or off (M)">Sound on</button>
       <button id="full" title="Full screen (F)">Full screen</button>
     </div>
@@ -450,7 +449,6 @@ function setLeft(ms){ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt
  const end=()=>{if(!drag)return;drag=false;bar.classList.remove('drag');save()};
  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
  bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setLeft(rem()+(e.key==='ArrowLeft'?10000:-10000));save()}});}
-$('restart').onclick=()=>goto(S.cur,false);
 $('snd').onclick=()=>{S.sound=!S.sound;if(S.sound)actx();renderClock();save()};
 $('testSnd').onclick=()=>{const o=S.sound,v=S.voice;testing=true;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v;testing=false};
 $('speakHere').onclick=()=>{S.speaker=ME;save();pickSpeaker(lastAll);toast('Sound and announcements now play on this device')};
@@ -540,7 +538,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612191629';let newVersion=null;
+const APP_VERSION='202612191703';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
