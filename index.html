@@ -43,6 +43,7 @@ section.on{display:block}
 #lvl b{color:var(--ink)}
 #time{font:700 min(24vw,34vh)/.9 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #time.warn{color:var(--warn)}#time.end{color:var(--red)}
+.bar[hidden]{display:none}td.inf{text-align:center;font-size:22px;opacity:.8}
 .bar{width:min(100%,900px);height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin:10px 0 14px}
 .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
 #blinds{font:700 min(11vw,15vh)/1 var(--num);font-variant-numeric:tabular-nums}
@@ -311,6 +312,14 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Ma
 const lv=i=>S.levels[i];
 const dur=i=>(lv(i)?.min||0)*60000;
 const rem=()=>S.running?S.endAt-now():S.left;
+/* the last level has no countdown: it runs until there is a winner. In it, endAt is when it started and left is the time played */
+const isOpen=i=>i===S.levels.length-1&&lv(i)?.t==='L';
+const played=()=>S.running?now()-S.endAt:S.left;
+const hasWinner=()=>S.alive===1&&S.entries>1;
+function syncOpen(){const o=isOpen(S.cur);if(!!S.open===o)return;
+  if(o){const e=Math.max(0,dur(S.cur)-rem());if(S.running)S.endAt=now()-e;else S.left=e}
+  else{const r=Math.max(0,dur(S.cur)-played());if(S.running)S.endAt=now()+r;else S.left=r}
+  S.open=o;lastSec=null}
 function levelNo(i){let n=0;for(let k=0;k<=i;k++)if(S.levels[k].t==='L')n++;return n}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 
@@ -333,8 +342,8 @@ if(synth){loadVoices();synth.addEventListener?.('voiceschanged',loadVoices)}
 const pickVoice=()=>voices.find(v=>v.name===S.voiceName)||voices[0];
 const isDa=()=>/^da/i.test(pickVoice()?.lang||'');
 const T={
- en:{lvl:(n,sb,bb,a)=>'Level '+n+'. Blinds are now '+sb+' and '+bb+(a?', with an ante of '+a:'')+'.',brk:m=>'Time for a '+m+' minute break.',back:'The break is over. Players, take your seats.',warn:s=>(s===60?'One minute':s+' seconds')+' left in this level.',bwarn:s=>(s===60?'One minute':s+' seconds')+' until play resumes.',last:'This is the last level.'},
- da:{lvl:(n,sb,bb,a)=>'Niveau '+n+'. Blinds er nu '+sb+' og '+bb+(a?', med ante på '+a:'')+'.',brk:m=>'Det er tid til '+m+' minutters pause.',back:'Pausen er slut. Find jeres pladser.',warn:s=>(s===60?'Et minut':s+' sekunder')+' tilbage af niveauet.',bwarn:s=>(s===60?'Et minut':s+' sekunder')+' til vi spiller igen.',last:'Dette er sidste niveau.'}};
+ en:{lvl:(n,sb,bb,a)=>'Level '+n+'. Blinds are now '+sb+' and '+bb+(a?', with an ante of '+a:'')+'.',brk:m=>'Time for a '+m+' minute break.',back:'The break is over. Players, take your seats.',warn:s=>(s===60?'One minute':s+' seconds')+' left in this level.',bwarn:s=>(s===60?'One minute':s+' seconds')+' until play resumes.',last:'This is the last level. Play until there is a winner.',win:'We have a winner. Congratulations!'},
+ da:{lvl:(n,sb,bb,a)=>'Niveau '+n+'. Blinds er nu '+sb+' og '+bb+(a?', med ante på '+a:'')+'.',brk:m=>'Det er tid til '+m+' minutters pause.',back:'Pausen er slut. Find jeres pladser.',warn:s=>(s===60?'Et minut':s+' sekunder')+' tilbage af niveauet.',bwarn:s=>(s===60?'Et minut':s+' sekunder')+' til vi spiller igen.',last:'Dette er sidste niveau. Vi spiller, til der er en vinder.',win:'Vi har en vinder. Tillykke!'}};
 const tr=()=>T[isDa()?'da':'en'];
 function say(t,delay=1300){if(!amSpeaker()||!S.sound||S.voice!=='1'||!synth)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=+S.voiceRate||1;setTimeout(()=>synth.speak(u),delay)}catch(e){}}
 function announce(){const l=lv(S.cur),p=lv(S.cur-1),x=tr();if(l.t==='B'){say(x.brk(l.min));return}
@@ -346,15 +355,16 @@ let wl;async function wake(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.running)wake(true)});
 
 /* clock control */
-function setRunning(on){if(on===S.running)return;if(on){actx();S.endAt=now()+S.left}else S.left=Math.max(0,S.endAt-now());S.running=on;wake(on);renderClock();save()}
-function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;if(S.running)S.endAt=now()+dur(i);else S.left=dur(i);lastSec=null;if(sound){sLevel();announce()}renderAll()}
-function advanceAuto(){let moved=false;while(S.running&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.endAt+=dur(S.cur);moved=true}else{S.running=false;S.left=0;wake(false)}}
+function setRunning(on){if(on===S.running)return;syncOpen();if(on){actx();S.endAt=S.open?now()-S.left:now()+S.left}else S.left=Math.max(0,S.open?now()-S.endAt:S.endAt-now());S.running=on;wake(on);renderClock();save()}
+function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;S.open=isOpen(i);if(S.open){if(S.running)S.endAt=now();else S.left=0}else if(S.running)S.endAt=now()+dur(i);else S.left=dur(i);lastSec=null;if(sound){sLevel();announce()}renderAll()}
+function advanceAuto(){syncOpen();let moved=false;while(S.running&&!S.open&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.open=isOpen(S.cur);if(!S.open)S.endAt+=dur(S.cur);moved=true}else{S.running=false;S.left=0;wake(false)}}
   if(moved){sLevel();announce()}lastSec=null;renderAll()}
 function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(rem()<0){S.running?S.endAt=now():S.left=0}renderClock();save()}
 
 /* render */
 let lastSec=null;
 function renderClock(){
+  syncOpen();if(S.open)return renderOpen();$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
   const t=$('time');t.textContent=mmss(r);
   const s=Math.ceil(r/1000);t.className=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');
@@ -370,8 +380,20 @@ function renderClock(){
   const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
   if(l.t==='B'){$('sBreakL').textContent='On break';$('sBreak').textContent=mmss(r)}
   else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}$('sBreakL').textContent='Next break in';$('sBreak').textContent=i<S.levels.length?mmss(ms):'No more breaks'}
+  if(hasWinner()){$('lvl').innerHTML='<b>🏆 We have a winner</b>';$('next').innerHTML=payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · ');$('paused').textContent='Congratulations!'}
   if(document.title!==mmss(r)+' · '+S.name)document.title=mmss(r)+' · '+S.name;
 }
+function renderOpen(){
+  const l=lv(S.cur),e=played(),w=hasWinner(),t=$('time');
+  t.textContent=mmss(e);t.className='up';$('bar').hidden=true;
+  $('lvl').innerHTML=w?'<b>🏆 We have a winner</b>':'<b>Last level</b> · play until there is a winner';
+  $('blinds').textContent=fmtN(l.sb)+' / '+fmtN(l.bb);
+  $('ante').textContent=l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'';
+  $('next').innerHTML=w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):'Time played on this level';
+  $('paused').textContent=w?'Congratulations!':S.running?'':'Paused. Press start or the space bar.';
+  $('play').textContent=S.running?'Pause':'Start';$('snd').textContent=S.sound?'Sound on':'Sound off';
+  $('sBreak').parentElement.hidden=true;
+  const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
 function calc(){
   const rb=S.allowRebuy==='1'?S.rebuys:0,ad=S.allowAddon==='1'?S.addons:0;
   const collected=S.entries*S.buyin+rb*S.rebuyPrice+ad*S.addonPrice;
@@ -414,15 +436,16 @@ function renderStructure(){
   $('lvTable').innerHTML=S.levels.map((l,i)=>{const cls=(i===S.cur?'cur ':'')+(l.t==='B'?'brk':'');
     const num=l.t==='B'?'Break':(++n);
     const f=(k)=>'<td><input type="number" min="0" id="lv'+i+k+'" data-i="'+i+'" data-f="'+k+'" value="'+l[k]+'" aria-label="'+k+'"></td>';
-    return '<tr class="'+cls+'"><td>'+num+'</td>'+f('min')+(l.t==='B'?'<td></td><td></td>'+(ua?'<td></td>':''):f('sb')+f('bb')+(ua?f('ante'):''))+
+    const last=i===S.levels.length-1&&l.t==='L';
+    return '<tr class="'+cls+'"><td>'+num+'</td>'+(last?'<td class="inf" title="The last level runs until there is a winner">∞</td>':f('min'))+(l.t==='B'?'<td></td><td></td>'+(ua?'<td></td>':''):f('sb')+f('bb')+(ua?f('ante'):''))+
     '<td class="acts">'+(l.t==='L'?'<button data-ins="'+i+'" title="Add a level below" aria-label="Add a level below">+</button>'+(S.useBreaks!=='0'?'<button data-brk="'+i+'" class="cup" aria-pressed="'+(S.levels[i+1]?.t==='B')+'" title="Break after this level" aria-label="Break after level '+n+'">☕</button>':''):'')+
     '<button data-go="'+i+'" title="Jump here">Go</button><button data-del="'+i+'" title="Remove" aria-label="Remove row">✕</button></td></tr>'}).join('');
 }
 function renderSettings(){loadVoices();document.querySelectorAll('[data-k]').forEach(e=>{if(document.activeElement!==e)e.value=S[e.dataset.k]});$('round').value=S.round}
-function renderAll(){renderClock();renderStats();renderStructure();save()}
+function renderAll(){syncOpen();renderClock();renderStats();renderStructure();save()}
 
 /* tick */
-setInterval(()=>{if(!S)return;if(S.running){const r=rem();if(r<=0){advanceAuto();return}
+setInterval(()=>{if(!S)return;syncOpen();if(S.running&&!S.open){const r=rem();if(r<=0){advanceAuto();return}
   const s=Math.ceil(r/1000);if(s!==lastSec){if(lastSec!==null){if(s===S.warnSec&&S.warnSec>0){sWarn();sayWarn(s)}else if(s<=5&&s>0)sTick()}lastSec=s}}
   renderClock()},250);
 
@@ -441,7 +464,7 @@ $('play').onclick=()=>setRunning(!S.running);
 $('prev').onclick=()=>goto(S.cur-1,false);
 $('nextb').onclick=()=>goto(S.cur+1,true);
 /* drag the red bar to set the time left */
-function setLeft(ms){ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt=now()+ms;else S.left=ms;lastSec=null;renderClock()}
+function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt=now()+ms;else S.left=ms;lastSec=null;renderClock()}
 {const bar=$('bar');let drag=false;
  const at=e=>{const r=bar.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));setLeft(Math.round(dur(S.cur)*(1-f)/5000)*5000)};
  bar.addEventListener('pointerdown',e=>{drag=true;bar.setPointerCapture(e.pointerId);bar.classList.add('drag');at(e);e.preventDefault()});
@@ -459,7 +482,8 @@ function count(k,d){
   if(k==='entries'){S.entries=Math.max(0,S.entries+d);S.alive=Math.max(0,S.alive+d)}
   else if(k==='alive')S.alive=Math.max(0,Math.min(S.entries,S.alive+d));
   else S[k]=Math.max(0,S[k]+d);
-  renderStats();save()}
+  if(k==='alive'&&d<0&&hasWinner()){setRunning(false);sLevel();say(tr().win)}
+  renderStats();renderClock();save()}
 $('qBust').onclick=()=>{if(S.alive>1){count('alive',-1);toast(S.alive+' players left')}else toast('Only one player left')};
 $('qRebuy').onclick=()=>{count('rebuys',1);toast('Rebuy added: '+S.rebuys+' rebuys')};
 $('qAddon').onclick=()=>{count('addons',1);toast('Add-on added: '+S.addons+' add-ons')};
@@ -538,7 +562,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612191703';let newVersion=null;
+const APP_VERSION='202612192105';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
