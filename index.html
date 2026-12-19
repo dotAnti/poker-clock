@@ -305,7 +305,12 @@ function levelNo(i){let n=0;for(let k=0;k<=i;k++)if(S.levels[k].t==='L')n++;retu
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 
 /* sound */
-let ac;function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+let ac;function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}return ac}
+/* iPhone and iPad only allow sound and speech after the person has tapped: unlock both on a tap, so later announcements from the timer can play */
+let spoke=false;
+function unlockAudio(){const a=actx();try{if(a){const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}}catch(e){}
+  if(!spoke&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);spoke=true}catch(e){}}}
+['touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,{capture:true,passive:true}));
 let testing=false,speakerDev=null,devNames={};
 const amSpeaker=()=>testing||!speakerDev||speakerDev===ME;
 function tone(f,t0,d,v=.25){if(!amSpeaker())return;const a=actx();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
@@ -356,7 +361,7 @@ function renderClock(){
   $('next').innerHTML=!n?'Last level':'Next: <b>'+(n.t==='B'?'Break, '+n.min+' min':fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · ante '+fmtN(n.ante):''))+'</b>';
   $('paused').textContent=S.running?'':(r<=0&&!n?'Tournament structure finished':'Paused. Press start or the space bar.');
   $('play').textContent=S.running?'Pause':'Start';
-  $('snd').textContent=S.sound?'Sound on':'Sound off';
+  $('snd').textContent=sndLabel();
   // break countdown
   const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
   if(l.t==='B'){$('sBreakL').textContent='On break';$('sBreak').textContent=mmss(r)}
@@ -372,7 +377,7 @@ function renderOpen(){
   $('ante').textContent=l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'';
   $('next').innerHTML=w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):'Time played on this level';
   $('paused').textContent=w?'Congratulations!':S.running?'':'Paused. Press start or the space bar.';
-  $('play').textContent=S.running?'Pause':'Start';$('snd').textContent=S.sound?'Sound on':'Sound off';
+  $('play').textContent=S.running?'Pause':'Start';$('snd').textContent=sndLabel();
   $('sBreak').parentElement.hidden=true;
   const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
 function calc(){
@@ -455,7 +460,7 @@ function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(
  const end=()=>{if(!drag)return;drag=false;bar.classList.remove('drag');save()};
  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
  bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setLeft(rem()+(e.key==='ArrowLeft'?10000:-10000));save()}});}
-$('snd').onclick=()=>{S.sound=!S.sound;if(S.sound)actx();renderClock();save()};
+$('snd').onclick=()=>{if(S.sound&&!amSpeaker()){$('speakHere').click();renderClock();return}S.sound=!S.sound;if(S.sound)actx();renderClock();save()};
 $('testSnd').onclick=()=>{const o=S.sound,v=S.voice;testing=true;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v;testing=false};
 $('speakHere').onclick=()=>{S.speaker=ME;save();pickSpeaker(lastAll);toast('Sound and announcements now play on this device')};
 $('voiceName').addEventListener('change',e=>{S.voiceName=e.target.value;save()});
@@ -534,7 +539,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612192132';let newVersion=null;
+const APP_VERSION='202612192137';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -595,7 +600,8 @@ function pickSpeaker(all){const conns=[];Object.values(all||{}).forEach(cs=>Obje
   devNames={};conns.forEach(c=>devNames[c.dev]='another '+(c.kind||'device'));
   if(!conns.length){speakerDev=null}else if(S&&S.speaker&&conns.some(c=>c.dev===S.speaker))speakerDev=S.speaker;else speakerDev=conns.sort((a,b)=>(a.ts||0)-(b.ts||0))[0].dev;
   renderSpeaker()}
-function renderSpeaker(){if(!$('speakerNote'))return;$('speakerNote').textContent=!speakerDev?'':speakerDev===ME?'Sound plays on this device.':'Sound plays on '+(devNames[speakerDev]||'another device')+'.';$('speakHere').hidden=!speakerDev||speakerDev===ME}
+const sndLabel=()=>!S.sound?'Sound off':amSpeaker()?'Sound on':'Sound on '+(devNames[speakerDev]||'another device');
+function renderSpeaker(){if(!$('speakerNote'))return;if(S)$('snd').textContent=sndLabel();$('speakerNote').textContent=!speakerDev?'':speakerDev===ME?'Sound plays on this device.':'Sound plays on '+(devNames[speakerDev]||'another device')+'.';$('speakHere').hidden=!speakerDev||speakerDev===ME}
 let lastAll={};
 function renderWho(all){lastAll=all;pickSpeaker(all)}
 function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;ref=db.ref('clocks/'+id);
