@@ -505,6 +505,7 @@ function start(d){
 }
 /* sharing with Firebase */
 const ME=(ls.get('pokerclock.me'))||(()=>{const m=Math.random().toString(36).slice(2,10);ls.set('pokerclock.me',m);return m})();
+let holdUntil=0,fails=0;
 let db=null,authed=false,online=false,ref=null,pendingJoin=null,scratch=null,scratchRev=0;
 function initSync(){const cfg=window.FIREBASE_CONFIG;renderSync();if(!cfg||!window.firebase)return;
   try{firebase.initializeApp(cfg);db=firebase.database();
@@ -518,7 +519,7 @@ function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;r
   ref.on('value',x=>{if(!S||S.id!==id)return;const v=x.val();
     if(!v||(S.rev||0)>(v.rev||0)){push();return}
     if(v.rev===S.rev&&v.by===S.by)return;applyRemote(v)},e=>console.warn('read',e))}
-function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).catch(e=>console.warn('write',e))}
+function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}if(Date.now()<holdUntil)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).then(()=>{fails=0}).catch(e=>{fails++;holdUntil=Date.now()+Math.min(60000,2000*2**fails);console.warn('write failed',e.code||e)})}
 function applyRemote(v){const dev={},was=S.cur,id=S.id;DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
   Object.assign(S,v,dev,{id});S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
