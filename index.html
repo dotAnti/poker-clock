@@ -254,16 +254,17 @@ html,button,a,input,select{touch-action:manipulation}
     </div>
     <p class="note" id="confirmNew"></p>
     <p class="note">The voice comes from your computer or phone. Choosing a Danish voice makes the announcements Danish. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
-    <h3>Account</h3>
-    <div class="row"><span id="meName" class="mute"></span><button id="signOut">Sign out</button></div>
+    <h3>You</h3>
+    <div class="row"><label style="flex:1 1 220px">Your name, shown to the others<input id="myName" maxlength="30" autocomplete="given-name"></label></div>
     <h3>Keyboard</h3>
     <p class="note">Space start or pause · ← → previous or next level · F full screen · M sound on or off · B bust a player</p>
     <p class="note">Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.</p>
   </div>
 </section>
 <div id="toast" role="status"></div>
-<div id="login" hidden><div class="lbox"><img src="icon-192.png" alt="" width="96" height="96"><h2>Pokerur</h2><p>Sign in with Google to follow and run the clock together.</p>
-  <button id="gBtn" class="pri">Sign in with Google</button><p class="note" id="loginErr"></p></div></div>
+<div id="login" hidden><form class="lbox" id="nameForm"><img src="icon-192.png" alt="" width="96" height="96"><h2>Pokerur</h2><p>What is your name? The others at the table see it at the top of the clock.</p>
+  <input id="firstName" maxlength="30" autocomplete="given-name" placeholder="Your name" aria-label="Your name" style="text-align:center;font-size:18px">
+  <button class="pri" type="submit">Continue</button><button type="button" id="skipName">Skip</button><p class="note" id="loginErr"></p></form></div>
 <div id="upd" hidden><span>A new version is ready.</span><button id="updBtn" class="pri">Update now</button></div>
 
 <script src="vendor/firebase-app-compat.js"></script>
@@ -587,17 +588,22 @@ function initSync(){const cfg=window.FIREBASE_CONFIG;renderSync();renderMe();if(
     if(cfg.emulator){firebase.auth().useEmulator('http://127.0.0.1:9099');db.useEmulator('127.0.0.1',9000)}
     db.ref('.info/serverTimeOffset').on('value',x=>{OFF=x.val()||0});
     db.ref('.info/connected').on('value',x=>{online=!!x.val();renderSync()});
-    firebase.auth().getRedirectResult().catch(e=>{$('loginErr').textContent=loginMsg(e)});
-    firebase.auth().onAuthStateChanged(u=>{user=u&&!u.isAnonymous?u:null;authed=!!user;$('login').hidden=authed;renderSync();renderMe();
-      if(!user){if(u&&u.isAnonymous)firebase.auth().signOut();if(ref){ref.off();ref=null}presence(false);return}
+    firebase.auth().onAuthStateChanged(u=>{user=u||null;authed=!!user;renderSync();renderMe();
+      if(!user){if(ref){ref.off();ref=null}presence(false);signInAnon();return}
       presence(true);if(pendingJoin){const c=pendingJoin;pendingJoin=null;join(c)}else subscribe()});
   }catch(e){console.warn('sync',e);db=null;renderSync()}}
 let user=null,meRef=null,whoRef=null;
-const loginMsg=e=>/popup-closed|cancelled-popup/.test(e.code||'')?'':/unauthorized-domain/.test(e.code||'')?'This address is not allowed yet in Firebase (Authorized domains).':/operation-not-allowed/.test(e.code||'')?'Google sign-in is not switched on in Firebase yet.':'Sign-in failed: '+(e.code||e.message);
-$('gBtn').onclick=async()=>{$('loginErr').textContent='';const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-  try{await firebase.auth().signInWithPopup(pr)}catch(e){if(/popup-blocked|operation-not-supported|web-storage/.test(e.code||''))firebase.auth().signInWithRedirect(pr);else $('loginErr').textContent=loginMsg(e)}};
-$('signOut').onclick=()=>{presence(false);firebase.auth().signOut()};
-function renderMe(){$('meName').textContent=user?'Signed in as '+(user.displayName||user.email):'Not signed in';$('signOut').hidden=!user}
+/* no accounts: each app signs in anonymously, and the name is only kept on this device */
+let anonT=0;function signInAnon(){clearTimeout(anonT);firebase.auth().signInAnonymously().catch(e=>{console.warn('auth',e.code||e);anonT=setTimeout(signInAnon,/operation-not-allowed/.test(e.code||'')?60000:10000)})}
+const NK='pokerclock.name';
+const myName=()=>String(ls.get(NK)||'').trim();
+function setMyName(n){ls.set(NK,String(n||'').trim().slice(0,30));renderMe();if(meRef)meRef.update({name:myName()||'Guest'}).catch(()=>{})}
+function renderMe(){const e=$('myName');if(e&&document.activeElement!==e)e.value=myName()}
+$('myName').addEventListener('change',e=>setMyName(e.target.value));
+if(!myName()&&!ls.get('pokerclock.asked')){$('login').hidden=false;setTimeout(()=>$('firstName').focus(),50)}
+const closeName=()=>{ls.set('pokerclock.asked',1);$('login').hidden=true};
+$('nameForm').addEventListener('submit',e=>{e.preventDefault();setMyName($('firstName').value);closeName()});
+$('skipName').onclick=closeName;
 /* who is here: one entry per open app, removed when it disconnects */
 function presence(on){if(!db)return;
   if(meRef){meRef.onDisconnect().cancel();meRef.remove().catch(()=>{});meRef=null}
@@ -605,7 +611,7 @@ function presence(on){if(!db)return;
   if(!on||!user){renderWho({});return}
   meRef=db.ref('presence/'+MAIN+'/'+user.uid).push();
   const kind=/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':/Android/.test(navigator.userAgent)?'Android':/Mac/.test(navigator.platform+navigator.userAgent)?'Mac':/Win/.test(navigator.platform+navigator.userAgent)?'Windows':'device';
-  const mine={name:user.displayName||user.email||'Guest',photo:user.photoURL||'',ts:firebase.database.ServerValue.TIMESTAMP,dev:ME,kind};
+  const mine={name:myName()||'Guest',photo:'',ts:firebase.database.ServerValue.TIMESTAMP,dev:ME,kind};
   db.ref('.info/connected').on('value',x=>{if(x.val()&&meRef){meRef.onDisconnect().remove().then(()=>meRef&&meRef.set(mine)).catch(()=>{})}});
   whoRef=db.ref('presence/'+MAIN);whoRef.on('value',x=>renderWho(x.val()||{}),()=>renderWho({}))}
 /* only one device in the room plays sound: the one picked with "Play sound on this device", else the one connected longest */
