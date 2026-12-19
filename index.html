@@ -214,16 +214,6 @@ html,button,a,input,select{touch-action:manipulation}
 <section id="structure">
   <div class="wrap">
     <h2>Blind structure</h2>
-    <h3>Build a structure for me</h3>
-    <div class="row">
-      <label style="flex:1 1 140px">Expected players<input id="gPlayers" type="number" min="2" value="20"></label>
-      <label style="flex:1 1 140px">Hours to play<input id="gHours" type="number" min="1" step="0.5" value="4"></label>
-      <label style="flex:1 1 140px">Minutes per level<input id="gMin" type="number" min="1" value="20"></label>
-      <label style="flex:1 1 140px">Break every N levels<input id="gBreak" type="number" min="0" value="4"></label>
-      <button id="gen" class="pri" style="flex:1 1 140px">Build structure</button>
-    </div>
-    <p class="note">Uses the starting stack from settings. Blinds start at 1% of a stack and grow evenly so play reaches heads-up near the time you set. If antes are switched on in Settings, a big blind ante starts from level 5.</p>
-    <h3>Levels</h3>
     <p class="note" id="lvHelp">+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.</p>
     <div class="scroll"><table><thead><tr><th>#</th><th>Minutes</th><th>Small blind</th><th>Big blind</th><th id="thAnte">Ante</th><th></th></tr></thead><tbody id="lvTable"></tbody></table></div>
   </div>
@@ -512,14 +502,6 @@ function applyBreaks(){const cur=S.levels[S.cur];let changed=false;
   if(S.useBreaks==='0'&&S.levels.some(l=>l.t==='B')){let n=0;S.brkStash=[];S.levels=S.levels.filter(l=>{if(l.t==='B'){S.brkStash.push({after:n,min:l.min});return false}n++;return true});changed=true}
   else if(S.useBreaks!=='0'&&(S.brkStash||[]).length){const L=[];let n=0;const st=[...S.brkStash];S.levels.forEach(l=>{L.push(l);if(l.t==='L'){n++;while(st.length&&st[0].after===n)L.push({t:'B',min:st.shift().min})}});S.levels=L;S.brkStash=[];changed=true}
   if(!changed)return;let i=S.levels.indexOf(cur);if(i<0){i=Math.min(S.cur,S.levels.length-1);if(S.running)S.endAt=now()+dur(i);else S.left=dur(i)}S.cur=i}
-function replaceStructure(L){S.levels=L;S.brkStash=[];applyBreaks();S.cur=0;S.running=false;S.left=dur(0);wake(false);renderAll();toast('New structure loaded. Clock reset to level 1.')}
-$('gen').onclick=()=>{
-  const P=Math.max(2,+$('gPlayers').value||10),H=Math.max(.5,+$('gHours').value||4),m=Math.max(1,+$('gMin').value||20),k=Math.max(0,+$('gBreak').value||0);
-  const brkMin=Math.max(10,Math.round(m/2));
-  let N=Math.max(4,Math.floor(H*60/m));if(k)N=Math.max(4,Math.floor((H*60)/(m+brkMin/k)));
-  const start=NICE.find(x=>x>=S.startStack/100)||50,end=S.startStack*P/12,r=Math.pow(end/start,1/Math.max(1,N-1));
-  const bbs=[];for(let i=0;i<N;i++){const want=start*Math.pow(r,i);let v=NICE.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a);if(bbs.length&&v<=bbs[bbs.length-1])v=NICE.find(x=>x>bbs[bbs.length-1])||v*2;bbs.push(v)}
-  replaceStructure(build(m,bbs,k))};
 let armed=0;
 $('newT').onclick=()=>{if(now()-armed>5000){armed=now();$('confirmNew').textContent='Press again within 5 seconds to clear players, rebuys and the clock. Your structure and settings stay.';return}
   armed=0;$('confirmNew').textContent='';Object.assign(S,{entries:0,alive:0,rebuys:0,addons:0,cur:0,running:false,left:dur(0)});wake(false);renderAll();toast('New tournament ready')};
@@ -562,7 +544,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612192105';let newVersion=null;
+const APP_VERSION='202612192107';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
