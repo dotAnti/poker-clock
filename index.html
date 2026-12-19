@@ -518,7 +518,7 @@ function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;r
   ref.on('value',x=>{if(!S||S.id!==id)return;const v=x.val();
     if(!v||(S.rev||0)>(v.rev||0)){push();return}
     if(v.rev===S.rev&&v.by===S.by)return;applyRemote(v)},e=>console.warn('read',e))}
-function push(){if(!db||!authed||!S||remoteApplying)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).catch(e=>console.warn('write',e))}
+function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).catch(e=>console.warn('write',e))}
 function applyRemote(v){const dev={},was=S.cur,id=S.id;DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
   Object.assign(S,v,dev,{id});S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
