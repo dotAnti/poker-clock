@@ -113,7 +113,7 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
 <header>
   <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1><span id="liveDot" data-s="local"></span>
   <nav role="tablist">
-    <button role="tab" data-tab="clocks">Clocks</button>
+    <button role="tab" data-tab="clocks" hidden>Clocks</button>
     <button role="tab" data-tab="clock" aria-selected="true">Clock</button>
     <button role="tab" data-tab="players">Players &amp; prizes</button>
     <button role="tab" data-tab="structure">Structure</button>
@@ -497,7 +497,8 @@ setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))r
 const MULTI=false,MAIN='POKRUR';
 function start(d){
   const old=ls.get(KEY);
-  if(!MULTI){document.querySelector('[data-tab=clocks]').hidden=true;
+  document.querySelector('[data-tab=clocks]').hidden=!MULTI;
+  if(!MULTI){
     if(!clocks[MAIN]){const ids=Object.keys(clocks).sort((a,b)=>(clocks[b].updated||0)-(clocks[a].updated||0));
       const src=ids.length?clocks[ids[0]]:(old?clockRecord(old):defaults());clocks[MAIN]={...src,rev:0,by:''};ls.set(CK,clocks)}
     if(location.hash)history.replaceState(null,'',location.pathname);
