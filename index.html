@@ -61,7 +61,6 @@ aside{display:grid;gap:10px;align-content:center}
 .stat span{display:block;color:var(--mute);font-size:14px}
 .stat b{font:700 clamp(26px,3vw,38px)/1.1 var(--num);font-variant-numeric:tabular-nums}
 .stat em{font-style:normal;color:var(--mute);font-size:15px;margin-left:6px}
-.plrow{display:flex;align-items:center;gap:6px}.plrow i{flex:1}.plrow button{width:40px;height:36px;padding:0;font-size:20px;flex:none}.plrow.sm{margin-top:6px}.plrow.sm span{margin:0}.plrow.sm button{height:30px;font-size:17px}
 .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 #pays{list-style:none;margin:6px 0 0;padding:0;font-variant-numeric:tabular-nums}
 #pays li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--line)}
@@ -173,8 +172,7 @@ html,button,a,input,select{touch-action:manipulation}
     </div>
   </div>
   <aside>
-    <div class="stat pl"><span>Players left</span><div class="plrow"><b id="sAlive">0</b><em id="sEntries"></em><i></i><button data-c="alive" data-d="-1" aria-label="Players left minus one">−</button><button data-c="alive" data-d="1" aria-label="Players left plus one">+</button></div>
-      <div class="plrow sm"><span>Entries</span><i></i><button data-c="entries" data-d="-1" aria-label="Entries minus one">−</button><button data-c="entries" data-d="1" aria-label="Entries plus one">+</button></div></div>
+    <div class="stat"><span>Players left</span><b id="sAlive">0</b><em id="sEntries"></em></div>
     <div class="stat"><span>Average stack</span><b id="sAvg">0</b><em id="sAvgBB"></em></div>
     <div class="stat"><span>Prize pool</span><b id="sPool">0</b></div>
     <div class="stat"><span id="sBreakL">Next break in</span><b id="sBreak">–</b></div>
@@ -473,7 +471,6 @@ $('qBust').onclick=()=>{if(S.alive>1){count('alive',-1);toast(S.alive+' players 
 $('qRebuy').onclick=()=>{count('rebuys',1);toast('Rebuy added: '+S.rebuys+' rebuys')};
 $('qAddon').onclick=()=>{count('addons',1);toast('Add-on added: '+S.addons+' add-ons')};
 $('counters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)count(b.dataset.c,+b.dataset.d)});
-document.querySelector('.stat.pl').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)count(b.dataset.c,+b.dataset.d)});
 $('customPay').addEventListener('input',e=>{S.customPay=e.target.value.trim()===autoSplit().join(', ')?'':e.target.value;renderStats();save()});
 $('customPay').addEventListener('blur',renderStats);
 $('autoPay').onclick=()=>{S.customPay='';renderStats();save();toast('Automatic split restored')};
@@ -540,7 +537,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612192124';let newVersion=null;
+const APP_VERSION='202612192125';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
