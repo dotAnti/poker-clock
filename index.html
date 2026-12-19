@@ -250,6 +250,8 @@ html,button,a,input,select{touch-action:manipulation}
     </div>
     <div class="row">
       <button id="testSnd">Test sound and voice</button>
+      <button id="speakHere">Play sound on this device</button>
+      <span class="mute" id="speakerNote"></span>
       <button id="newT">Start a new tournament</button>
     </div>
     <p class="note" id="confirmNew"></p>
@@ -311,7 +313,9 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 /* sound */
 let ac;function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
-function tone(f,t0,d,v=.25){const a=actx();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+let testing=false,speakerDev=null,devNames={};
+const amSpeaker=()=>testing||!speakerDev||speakerDev===ME;
+function tone(f,t0,d,v=.25){if(!amSpeaker())return;const a=actx();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
 const sWarn=()=>{tone(880,0,.25);tone(880,.35,.25)};
 const sTick=()=>tone(1200,0,.08,.15);
 const sLevel=()=>{tone(523,0,.4);tone(659,.18,.4);tone(784,.36,.7)};
@@ -329,7 +333,7 @@ const T={
  en:{lvl:(n,sb,bb,a)=>'Level '+n+'. Blinds are now '+sb+' and '+bb+(a?', with an ante of '+a:'')+'.',brk:m=>'Time for a '+m+' minute break.',back:'The break is over. Players, take your seats.',warn:s=>(s===60?'One minute':s+' seconds')+' left in this level.',bwarn:s=>(s===60?'One minute':s+' seconds')+' until play resumes.',last:'This is the last level.'},
  da:{lvl:(n,sb,bb,a)=>'Niveau '+n+'. Blinds er nu '+sb+' og '+bb+(a?', med ante på '+a:'')+'.',brk:m=>'Det er tid til '+m+' minutters pause.',back:'Pausen er slut. Find jeres pladser.',warn:s=>(s===60?'Et minut':s+' sekunder')+' tilbage af niveauet.',bwarn:s=>(s===60?'Et minut':s+' sekunder')+' til vi spiller igen.',last:'Dette er sidste niveau.'}};
 const tr=()=>T[isDa()?'da':'en'];
-function say(t,delay=1300){if(!S.sound||S.voice!=='1'||!synth)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=+S.voiceRate||1;setTimeout(()=>synth.speak(u),delay)}catch(e){}}
+function say(t,delay=1300){if(!amSpeaker()||!S.sound||S.voice!=='1'||!synth)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=+S.voiceRate||1;setTimeout(()=>synth.speak(u),delay)}catch(e){}}
 function announce(){const l=lv(S.cur),p=lv(S.cur-1),x=tr();if(l.t==='B'){say(x.brk(l.min));return}
   let t=(p&&p.t==='B'?x.back+' ':'')+x.lvl(levelNo(S.cur),l.sb,l.bb,S.useAnte==='1'?l.ante:0);if(S.cur===S.levels.length-1)t+=' '+x.last;say(t)}
 function sayWarn(s){const x=tr();say(lv(S.cur).t==='B'?x.bwarn(s):x.warn(s),700)}
@@ -444,7 +448,8 @@ function setLeft(ms){ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt
  bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setLeft(rem()+(e.key==='ArrowLeft'?10000:-10000));save()}});}
 $('restart').onclick=()=>goto(S.cur,false);
 $('snd').onclick=()=>{S.sound=!S.sound;if(S.sound)actx();renderClock();save()};
-$('testSnd').onclick=()=>{const o=S.sound,v=S.voice;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v};
+$('testSnd').onclick=()=>{const o=S.sound,v=S.voice;testing=true;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v;testing=false};
+$('speakHere').onclick=()=>{S.speaker=ME;save();pickSpeaker(lastAll);toast('Sound and announcements now play on this device')};
 $('voiceName').addEventListener('change',e=>{S.voiceName=e.target.value;save()});
 $('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}else await document.exitFullscreen()}catch(e){document.body.classList.toggle('fs');toast(document.body.classList.contains('fs')?'Menu hidden. Press F to show it.':'Menu shown')}};
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
@@ -531,7 +536,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612191621';let newVersion=null;
+const APP_VERSION='202612191625';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -586,10 +591,18 @@ function presence(on){if(!db)return;
   if(whoRef){whoRef.off();whoRef=null}
   if(!on||!user){renderWho({});return}
   meRef=db.ref('presence/'+MAIN+'/'+user.uid).push();
-  const mine={name:user.displayName||user.email||'Guest',photo:user.photoURL||'',ts:firebase.database.ServerValue.TIMESTAMP};
+  const kind=/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':/Android/.test(navigator.userAgent)?'Android':/Mac/.test(navigator.platform+navigator.userAgent)?'Mac':/Win/.test(navigator.platform+navigator.userAgent)?'Windows':'device';
+  const mine={name:user.displayName||user.email||'Guest',photo:user.photoURL||'',ts:firebase.database.ServerValue.TIMESTAMP,dev:ME,kind};
   db.ref('.info/connected').on('value',x=>{if(x.val()&&meRef){meRef.onDisconnect().remove().then(()=>meRef&&meRef.set(mine)).catch(()=>{})}});
   whoRef=db.ref('presence/'+MAIN);whoRef.on('value',x=>renderWho(x.val()||{}),()=>renderWho({}))}
-function renderWho(all){const people=Object.entries(all).map(([uid,conns])=>{const c=Object.values(conns||{})[0]||{};return{uid,name:String(c.name||'Guest'),photo:String(c.photo||'')}});
+/* only one device in the room plays sound: the one picked with "Play sound on this device", else the one connected longest */
+function pickSpeaker(all){const conns=[];Object.values(all||{}).forEach(cs=>Object.values(cs||{}).forEach(c=>{if(c&&c.dev)conns.push(c)}));
+  devNames={};conns.forEach(c=>devNames[c.dev]=String(c.name||'').split(' ')[0]+"'s "+(c.kind||'device'));
+  if(!conns.length){speakerDev=null}else if(S&&S.speaker&&conns.some(c=>c.dev===S.speaker))speakerDev=S.speaker;else speakerDev=conns.sort((a,b)=>(a.ts||0)-(b.ts||0))[0].dev;
+  renderSpeaker()}
+function renderSpeaker(){if(!$('speakerNote'))return;$('speakerNote').textContent=!speakerDev?'':speakerDev===ME?'Sound plays on this device.':'Sound plays on '+(devNames[speakerDev]||'another device')+'.';$('speakHere').hidden=!speakerDev||speakerDev===ME}
+let lastAll={};
+function renderWho(all){lastAll=all;pickSpeaker(all);const people=Object.entries(all).map(([uid,conns])=>{const c=Object.values(conns||{})[0]||{};return{uid,name:String(c.name||'Guest'),photo:String(c.photo||'')}});
   const box=$('who');box.replaceChildren(...people.slice(0,6).map(p=>{const d=document.createElement('span');d.className='av';d.title=p.name;
     if(/^https:\/\//.test(p.photo)){const i=document.createElement('img');i.src=p.photo;i.alt=p.name;i.referrerPolicy='no-referrer';i.onerror=()=>{i.remove();d.textContent=p.name.slice(0,1).toUpperCase()};d.append(i)}else d.textContent=p.name.slice(0,1).toUpperCase();return d}));
   if(people.length){const n=document.createElement('span');n.className='n';n.textContent=people.length===1?people[0].name.split(' ')[0]+' is here':people.length+' here: '+people.map(p=>p.name.split(' ')[0]).join(', ');box.append(n)}}
@@ -601,7 +614,7 @@ function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now(
 function applyRemote(v){const dev={},was=S.cur,id=S.id;DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
   Object.assign(S,v,dev,{id});S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
-  if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
+  pickSpeaker(lastAll);if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
   if(S.cur>was){sLevel();announce()}}
 function join(code){code=(code||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){toast('A code is 6 letters and digits');return}
   if(clocks[code]){openClock(code);document.querySelector('[data-tab=clock]').click();return}
