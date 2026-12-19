@@ -8,4 +8,7 @@ Open it at **https://pokerur.kjaer-jensen.dk**, then add it to the Dock (Safari:
 - Players, entries, optional rebuys and add-ons, optional antes
 - Prize pool, automatic or custom payouts, average stack
 - Editable blind structure and a structure generator
-- Everything is saved in your browser; works offline after the first visit
+- Several clocks at once; share a clock by its 6-character code or link so several people can control it (Firebase Realtime Database)
+- Works offline after the first visit; changes sync when the connection is back
+
+Setup files: `firebase-config.js` (web config) and `database.rules.json` (paste into Realtime Database → Rules).
