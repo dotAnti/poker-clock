@@ -243,9 +243,7 @@ html,button,a,input,select{touch-action:manipulation}
       <button id="testSnd">Test sound and voice</button>
       <button id="speakHere">Play sound on this device</button>
       <span class="mute" id="speakerNote"></span>
-      <button id="newT">Start a new tournament</button>
     </div>
-    <p class="note" id="confirmNew"></p>
     <p class="note">The voice comes from your computer or phone. Choosing a Danish voice makes the announcements Danish. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
     <h3>Keyboard</h3>
     <p class="note">Space start or pause · ← → previous or next level · F full screen · M sound on or off · B bust a player</p>
@@ -495,9 +493,6 @@ function applyBreaks(){const cur=S.levels[S.cur];let changed=false;
   if(S.useBreaks==='0'&&S.levels.some(l=>l.t==='B')){let n=0;S.brkStash=[];S.levels=S.levels.filter(l=>{if(l.t==='B'){S.brkStash.push({after:n,min:l.min});return false}n++;return true});changed=true}
   else if(S.useBreaks!=='0'&&(S.brkStash||[]).length){const L=[];let n=0;const st=[...S.brkStash];S.levels.forEach(l=>{L.push(l);if(l.t==='L'){n++;while(st.length&&st[0].after===n)L.push({t:'B',min:st.shift().min})}});S.levels=L;S.brkStash=[];changed=true}
   if(!changed)return;let i=S.levels.indexOf(cur);if(i<0){i=Math.min(S.cur,S.levels.length-1);if(S.running)S.endAt=now()+dur(i);else S.left=dur(i)}S.cur=i}
-let armed=0;
-$('newT').onclick=()=>{if(now()-armed>5000){armed=now();$('confirmNew').textContent='Press again within 5 seconds to clear players, rebuys and the clock. Your structure and settings stay.';return}
-  armed=0;$('confirmNew').textContent='';Object.assign(S,{entries:0,alive:0,rebuys:0,addons:0,cur:0,running:false,left:dur(0)});wake(false);renderAll();toast('New tournament ready')};
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;
   if(k===' '){e.preventDefault();setRunning(!S.running)}
@@ -537,7 +532,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612192125';let newVersion=null;
+const APP_VERSION='202612192127';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
