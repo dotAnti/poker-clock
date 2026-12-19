@@ -442,7 +442,9 @@ document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
   if(b.dataset.tab==='structure')renderStructure();if(b.dataset.tab==='settings')renderSettings()}));
 $('play').onclick=()=>setRunning(!S.running);
-$('prev').onclick=()=>goto(S.cur-1,false);
+/* back on level 1 starts the clock over: full time, paused */
+function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;wake(false);goto(0,false);toast('Clock reset to the start')}}
+$('prev').onclick=back;
 $('nextb').onclick=()=>goto(S.cur+1,true);
 /* drag the red bar to set the time left */
 function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt=now()+ms;else S.left=ms;lastSec=null;renderClock()}
@@ -496,7 +498,7 @@ function applyBreaks(){const cur=S.levels[S.cur];let changed=false;
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key;
   if(k===' '){e.preventDefault();setRunning(!S.running)}
-  else if(k==='ArrowRight')goto(S.cur+1,true);else if(k==='ArrowLeft')goto(S.cur-1,false);
+  else if(k==='ArrowRight')goto(S.cur+1,true);else if(k==='ArrowLeft')back();
   else if(k==='f'||k==='F')$('full').click();else if(k==='m'||k==='M')$('snd').click();else if(k==='b'||k==='B')$('qBust').click()});
 
 function openClock(id,data){
@@ -532,7 +534,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612192127';let newVersion=null;
+const APP_VERSION='202612192132';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
