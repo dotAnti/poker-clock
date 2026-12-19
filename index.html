@@ -31,7 +31,9 @@ h3{font-size:17px;margin:24px 0 10px}
 small,.mute{color:var(--mute)}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(16px,3vw)}
 header h1{font:600 22px/1.1 var(--num);margin:0;flex:1 1 200px}
-header{position:relative}
+header{position:relative;padding-right:68px}
+#menuBtn{position:absolute;top:8px;right:10px;width:46px;height:46px;padding:0;font-size:24px;line-height:1;display:grid;place-items:center}
+header nav{top:60px;right:10px}
 nav{position:absolute;right:max(16px,3vw);top:calc(100% - 4px);z-index:8;display:grid;gap:8px;min-width:230px;padding:10px;border-radius:16px;background:linear-gradient(160deg,#164c39,#0b3024);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 50px rgba(0,0,0,.6)}
 nav[hidden]{display:none}nav button{text-align:left}
 nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
@@ -132,7 +134,7 @@ html,button,a,input,select{touch-action:manipulation}
 <header>
   <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1><span id="liveDot" data-s="local"></span><div id="who" aria-label="Who is here"></div>
   <button id="backBtn" hidden>← Back to clock</button>
-  <button id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Menu</button>
+  <button id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu">☰</button>
   <nav id="menu" role="tablist" hidden>
     <button role="tab" data-tab="clocks" hidden>Clocks</button>
     <button role="tab" data-tab="clock" aria-selected="true" hidden>Clock</button>
@@ -544,7 +546,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612192107';let newVersion=null;
+const APP_VERSION='202612192112';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
