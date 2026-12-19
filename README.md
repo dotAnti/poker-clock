@@ -2,7 +2,7 @@
 
 A simple, offline-capable poker tournament clock for Mac, Windows and phones.
 
-Open it at **https://dotanti.github.io/poker-clock/**, then add it to the Dock (Safari: File → Add to Dock) or the home screen.
+Open it at **https://pokerur.kjaer-jensen.dk**, then add it to the Dock (Safari: File → Add to Dock) or the home screen.
 
 - Blind levels and breaks with sound and spoken announcements (English or Danish)
 - Players, entries, optional rebuys and add-ons, optional antes
