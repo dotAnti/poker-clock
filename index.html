@@ -91,7 +91,7 @@ body.fs header{display:none}
 /* full screen: nothing scrolls, the clock fills the screen (on iPhone this is the app's own full screen) */
 html.fs{overflow:hidden;overscroll-behavior:none}
 /* phones and tablets: the page scrolls inside body, not the document. Mobile browsers kept snapping the document's scroll back while the clock ran */
-@media(pointer:coarse){html:not(.fs),html:not(.fs) body{height:100%;overflow:hidden}body:not(.fs){position:fixed;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}
+@media(pointer:coarse){html:not(.fs){height:100%;overflow:hidden}html:not(.fs) body{height:100%;position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}body:not(.fs){position:fixed;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}
 body.fs{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body.fs button,body.fs .bar{touch-action:manipulation}
 body.fs #clock.on{height:100dvh;min-height:0;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));overflow:hidden}
@@ -704,7 +704,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201055';let newVersion=null;
+const APP_VERSION='202612201059';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
