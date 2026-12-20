@@ -413,7 +413,7 @@ function announce(){if(!testing&&lastAnn.cur===S.cur&&Date.now()-lastAnn.t<30000
 /* the start call is Kim's own recording, sounds/shuffle-up.mp3, played through Web Audio (unlocked on the first tap, also on iPhone); if it can't load, the device voice says it */
 let startBuf=null,startLoad=null;
 function loadStart(){if(startBuf||startLoad)return startLoad;const a=actx();if(!a)return null;
-  startLoad=fetch('sounds/shuffle-up.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(x=>startBuf=x).catch(()=>{startLoad=null;return null});return startLoad}
+  startLoad=fetch('sounds/shuffle-up.mp3?v='+APP_VERSION).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(x=>startBuf=x).catch(()=>{startLoad=null;return null});return startLoad}
 function playStart(){const a=actx();if(!a||!startBuf)return false;try{const src=a.createBufferSource(),g=a.createGain();g.gain.value=1;src.buffer=startBuf;src.connect(g).connect(a.destination);src.start(a.currentTime+.05);return true}catch(e){return false}}
 document.addEventListener('pointerdown',()=>loadStart(),{once:true,capture:true});
 function shuffleUp(){if(!amSpeaker())return;if(startBuf){if(playStart())return}else{const l=loadStart();if(l){l.then(x=>{if(!x||!playStart())sayShuffle()});return}}sayShuffle()}
@@ -668,7 +668,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200820';let newVersion=null;
+const APP_VERSION='202612200822';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
