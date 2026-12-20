@@ -25,6 +25,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 input,select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;font-size:16px;width:100%}
 [hidden]{display:none!important}
+input[readonly]{color:var(--mute);cursor:default}
 label{display:grid;gap:4px;color:var(--mute);font-size:14px}
 h2{font:600 clamp(26px,4vw,36px)/1.05 var(--num);margin:0 0 16px}
 h3{font-size:17px;margin:24px 0 10px}
@@ -245,7 +246,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     <div class="grid">
       <label>Breaks<select id="useBreaks" data-k="useBreaks"><option value="1">Yes</option><option value="0">No breaks</option></select></label>
       <label>Antes<select id="useAnte" data-k="useAnte"><option value="0">No antes</option><option value="1">Big blind ante</option></select></label>
-      <div class="stat"><span>Planned time to the last level</span><b id="planTime">0:00</b></div>
+      <label>Planned time to the last level<input id="planTime" readonly tabindex="-1"></label>
     </div>
     <p class="note" id="lvHelp">+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.</p>
     <div class="scroll"><table><thead><tr><th>#</th><th>Minutes</th><th>Small blind</th><th>Big blind</th><th id="thAnte">Ante</th><th></th></tr></thead><tbody id="lvTable"></tbody></table></div>
@@ -285,7 +286,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     <div class="scroll"><table><thead><tr><th>Colour</th><th>Value</th><th>Per player</th><th>Worth per player</th><th></th></tr></thead><tbody id="chipTable"></tbody></table></div>
     <div class="row"><button id="addChip">+ Add chip</button></div>
     <div class="grid">
-      <div class="stat"><span>Each player starts with</span><b id="chipSum">0</b></div>
+      <label>Each player starts with<input id="chipSum" readonly tabindex="-1"></label>
       <label>Starting stack<select id="stackFromChips" data-k="stackFromChips"><option value="0">Typed in</option><option value="1">From the chips</option></select></label>
       <label>Show chips on the clock<select id="showChips" data-k="showChips"><option value="1">Yes</option><option value="0">No</option></select></label>
     </div>
@@ -492,7 +493,7 @@ function renderChips(){if($('chipTable').contains(document.activeElement))return
     '<td class="worth" id="cw'+i+'">'+fmtN((+c.v||0)*(+c.q||0))+'</td>'+
     '<td class="acts"><button data-cdel="'+i+'" title="Remove" aria-label="Remove chip">✕</button></td></tr>').join('');
   renderChipSum()}
-function renderChipSum(){$('chipSum').textContent=fmtN(chipSum())}
+function renderChipSum(){$('chipSum').value=fmtN(chipSum())}
 function calc(){
   const rb=S.allowRebuy==='1'?S.rebuys:0,ad=S.allowAddon==='1'?S.addons:0;
   const collected=S.entries*S.buyin+rb*S.rebuyPrice+ad*S.addonPrice;
@@ -532,7 +533,7 @@ function renderStats(){
   $('stEntries').textContent=S.entries;$('stAlive').textContent=S.alive;$('stPool').textContent=money(c.pool);$('stChips').textContent=fmtN(c.chips);
   $('stAvg').textContent=fmtN(c.avg);$('stAvgBB').textContent=$('sAvgBB').textContent;
   $('stLevel').textContent=l.t==='B'?'Break':'Level '+levelNo(S.cur);$('stBlinds').textContent=l.t==='B'?'':fmtN(l.sb)+' / '+fmtN(l.bb);
-  $('stRebuys').textContent=S.rebuys;$('stAddons').textContent=S.addons;$('planTime').textContent=mmss(planTotal());
+  $('stRebuys').textContent=S.rebuys;$('stAddons').textContent=S.addons;$('planTime').value=mmss(planTotal());
   renderChipRow();
   const CN=[['entries','Entries','Each new entry also adds a player'],['alive','Players left',''],['rebuys','Rebuys',''],['addons','Add-ons','']];
   $('counters').innerHTML=CN.filter(([k])=>k==='rebuys'?S.allowRebuy==='1':k==='addons'?S.allowAddon==='1':true).map(([k,t,n])=>'<div class="counter"><span class="mute">'+t+'</span><b>'+S[k]+'</b><div><button data-c="'+k+'" data-d="-1" aria-label="'+t+' minus one">−</button><button data-c="'+k+'" data-d="1" aria-label="'+t+' plus one">+</button></div>'+'<small>'+(n||'&nbsp;')+'</small>'+'</div>').join('');
@@ -670,7 +671,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200751';let newVersion=null;
+const APP_VERSION='202612200755';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
