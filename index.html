@@ -462,6 +462,9 @@ let lastSec=null;
 let lastPtr='mouse';document.addEventListener('pointerdown',e=>{lastPtr=e.pointerType},true);
 document.addEventListener('click',e=>{if(lastPtr==='mouse')return;const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)},true);
 const txt=(id,v)=>{const e=$(id);v=String(v);if(e.textContent!==v)e.textContent=v},htm=(id,v)=>{const e=$(id);if(e.innerHTML!==v)e.innerHTML=v};
+/* phones: keep the tab title still. Mobile browsers redraw their bars on every title change, which moved the page while the clock ran */
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+function setTitle(t){if(TOUCH)t=S.name||'Poker';if(document.title!==t)document.title=t}
 function renderClock(){
   syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
@@ -479,7 +482,7 @@ function renderClock(){
   if(l.t==='B'){txt('sBreakL',tx('On break'));txt('sBreak',mmss(r))}
   else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}txt('sBreakL',tx('Next break in'));txt('sBreak',i<S.levels.length?mmss(ms):tx('No more breaks'))}
   if(hasWinner()){htm('lvl','<b>'+tx('🏆 We have a winner')+'</b>');htm('next',payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '));txt('paused',tx('Congratulations!'))}
-  if(document.title!==mmss(r)+' · '+S.name)document.title=mmss(r)+' · '+S.name;
+  setTitle(mmss(r)+' · '+S.name);
   renderLive();
 }
 function renderOpen(){
@@ -492,7 +495,7 @@ function renderOpen(){
   txt('paused',w?tx('Congratulations!'):S.running?'':(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.')));
   {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start');if($('play').textContent!==pl)txt('play',pl)}
   $('sBreak').parentElement.hidden=true;
-  const dt=(w?tx('Winner'):mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
+  setTitle((w?tx('Winner'):mmss(e))+' · '+S.name)}
 /* time played so far, breaks included, and planned time until the last level */
 /* real time the clock has run since the start, so skipping levels doesn't add their minutes */
 function timePlayed(){return (S.playedMs||0)+(S.running&&S.runFrom?Math.max(0,now()-S.runFrom):0)}
@@ -704,7 +707,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201059';let newVersion=null;
+const APP_VERSION='202612201101';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
