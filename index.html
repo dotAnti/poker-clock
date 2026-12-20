@@ -197,7 +197,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     <div id="ante"></div>
     <div id="next"></div>
     </div>
-    <div id="paused">Paused. Press start or the space bar.</div>
+    <div id="paused">Press start or the space bar to begin.</div>
     <div class="ctl">
       <button id="prev" title="Previous level (←)">⏮</button>
       <button id="play" class="pri" title="Start or pause (space)">Start</button>
@@ -447,8 +447,8 @@ function renderClock(){
   $('blinds').textContent=l.t==='B'?'Break':fmtN(l.sb)+' / '+fmtN(l.bb);
   $('ante').textContent=l.t==='B'?'Back at '+new Date(now()+Math.max(0,r)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'');
   $('next').innerHTML=!n?'Last level':'Next: <b>'+(n.t==='B'?'Break, '+n.min+' min':fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · ante '+fmtN(n.ante):''))+'</b>';
-  $('paused').textContent=S.running?'':(r<=0&&!n?'Tournament structure finished':'Paused. Press start or the space bar.');
-  $('play').textContent=S.running?'Pause':'Start';
+  $('paused').textContent=S.running?'':(r<=0&&!n?'Tournament structure finished':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.'));
+  $('play').textContent=S.running?'Pause':S.started?'Resume':'Start';
   // break countdown
   const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
   if(l.t==='B'){$('sBreakL').textContent='On break';$('sBreak').textContent=mmss(r)}
@@ -464,8 +464,8 @@ function renderOpen(){
   $('blinds').textContent=fmtN(l.sb)+' / '+fmtN(l.bb);
   $('ante').textContent=l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'';
   $('next').innerHTML=w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):'Time played on this level';
-  $('paused').textContent=w?'Congratulations!':S.running?'':'Paused. Press start or the space bar.';
-  $('play').textContent=S.running?'Pause':'Start';
+  $('paused').textContent=w?'Congratulations!':S.running?'':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.');
+  $('play').textContent=S.running?'Pause':S.started?'Resume':'Start';
   $('sBreak').parentElement.hidden=true;
   const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
 /* time played so far, breaks included, and planned time until the last level */
@@ -670,7 +670,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200916';let newVersion=null;
+const APP_VERSION='202612200921';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
