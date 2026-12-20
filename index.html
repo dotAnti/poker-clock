@@ -148,6 +148,9 @@ header nav.open{transform:none;visibility:visible;transition:transform .28s cubi
 select{-webkit-appearance:none;appearance:none;padding-right:34px;background:#05170f;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 th{white-space:nowrap}
 .note:empty{display:none}
+.ctlgap{width:18px}
+button.bust{background:linear-gradient(180deg,#4a3a12,#2e2409);border-color:rgba(255,209,102,.45);color:var(--warn)}
+button.bust.armed{background:linear-gradient(180deg,#ff6a6a,#d92f2f);border-color:rgba(255,255,255,.3);color:#fff;font-weight:700}
 #counters{align-items:stretch}.counter{align-content:start}
 /* chips */
 #chipRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px 12px;margin-top:8px}
@@ -209,15 +212,14 @@ td.worth{color:var(--mute);white-space:nowrap}
       <button id="play" class="pri" title="Start or pause (space)">Start</button>
       <button id="nextb" title="Next level (→)">⏭</button>
       <button id="full" title="Full screen (F)">Full screen</button>
+      <span class="ctlgap" aria-hidden="true"></span>
+      <button id="qBust" class="bust" title="Bust a player (B), press twice">Bust player</button>
+      <button id="qRebuy" data-need="allowRebuy">Rebuy</button>
+      <button id="qAddon" data-need="allowAddon">Add-on</button>
     </div>
   </div>
   <aside>
     <div class="stat wide" id="chipBox"><span>Chips</span><div id="chipRow"></div></div>
-    <div class="quick wide">
-      <button id="qBust">Bust player</button>
-      <button id="qRebuy" data-need="allowRebuy">Rebuy</button>
-      <button id="qAddon" data-need="allowAddon">Add-on</button>
-    </div>
     <div class="stat"><span>Players left</span><b id="sAlive">0</b><em id="sEntries"></em></div>
     <div class="stat"><span>Average stack</span><b id="sAvg">0</b><em id="sAvgBB"></em></div>
     <div class="stat"><span>Prize pool</span><b id="sPool">0</b></div>
@@ -232,7 +234,7 @@ td.worth{color:var(--mute);white-space:nowrap}
   <div class="wrap">
     <h2>Players</h2>
     <div class="grid" id="counters"></div>
-    <p class="note">Each new entry also adds a player left. Bust players from the clock screen with the Bust player button, or with the B key.</p>
+    <p class="note">Each new entry also adds a player left. Bust players from the clock screen with the Bust player button (press it twice), or press B twice.</p>
   </div>
 </section>
 
@@ -326,7 +328,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     </div>
     <p class="note">The voice comes from your computer or phone. Choosing a Danish voice makes the announcements Danish. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
     <h3>Keyboard</h3>
-    <p class="note">Space start or pause · ← → previous or next level · F full screen · B bust a player</p>
+    <p class="note">Space start or pause · ← → previous or next level · F full screen · B twice to bust a player</p>
     <p class="note">Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.</p>
   </div>
 </section>
@@ -603,7 +605,12 @@ function count(k,d){
   else S[k]=Math.max(0,S[k]+d);
   if(k==='alive'&&d<0&&hasWinner()){setRunning(false);sLevel();say(tr().win)}
   renderStats();renderClock();save()}
-$('qBust').onclick=()=>{if(S.alive>1){count('alive',-1);toast(S.alive+' players left')}else toast('Only one player left')};
+/* bust needs a second press within 4 seconds, so a stray tap near Start never removes a player */
+let bustArm=0,bustT=0;
+function disarmBust(){bustArm=0;clearTimeout(bustT);const b=$('qBust');b.classList.remove('armed');b.textContent='Bust player'}
+$('qBust').onclick=()=>{if(S.alive<=1){disarmBust();toast('Only one player left');return}
+  if(!bustArm){bustArm=1;const b=$('qBust');b.classList.add('armed');b.textContent='Press again to bust';clearTimeout(bustT);bustT=setTimeout(disarmBust,4000);return}
+  disarmBust();count('alive',-1);toast(S.alive+' players left')};
 $('qRebuy').onclick=()=>{count('rebuys',1);toast('Rebuy added: '+S.rebuys+' rebuys')};
 $('qAddon').onclick=()=>{count('addons',1);toast('Add-on added: '+S.addons+' add-ons')};
 $('counters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)count(b.dataset.c,+b.dataset.d)});
@@ -678,7 +685,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200933';let newVersion=null;
+const APP_VERSION='202612200936';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
