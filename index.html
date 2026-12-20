@@ -91,7 +91,7 @@ body.fs header{display:none}
 /* full screen: nothing scrolls, the clock fills the screen (on iPhone this is the app's own full screen) */
 html.fs{overflow:hidden;overscroll-behavior:none}
 /* phones and tablets: the page scrolls inside body, not the document. Mobile browsers kept snapping the document's scroll back while the clock ran */
-@media(pointer:coarse){html:not(.fs){height:100%;overflow:hidden}html:not(.fs) body{height:100%;position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}body:not(.fs){position:fixed;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}
+@media(pointer:coarse){html:not(.fs){height:100%;overflow:hidden}html:not(.fs) body{height:var(--vvh,100%);position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}body:not(.fs){position:fixed;inset:0;bottom:auto;height:var(--vvh,100%);overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}
 body.fs{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body.fs button,body.fs .bar{touch-action:manipulation}
 body.fs #clock.on{height:100dvh;min-height:0;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));overflow:hidden}
@@ -586,6 +586,8 @@ setInterval(()=>{if(!S)return;syncOpen();if(S.running&&!S.open){const r=rem();if
   if(!scrollBusy())renderClock()},250);
 /* iPhone: updating the clock while a finger or a fling is moving the page made iOS snap the scroll back ~100px. Hold the on-screen update until the page is still (sound and level changes keep running) */
 let touchOn=false,lastScrollT=0;addEventListener('touchstart',()=>{touchOn=true},{passive:true,capture:true});addEventListener('touchend',()=>{touchOn=false;lastScrollT=performance.now()},{passive:true,capture:true});addEventListener('touchcancel',()=>{touchOn=false},{passive:true,capture:true});addEventListener('scroll',()=>{lastScrollT=performance.now()},{passive:true,capture:true});
+/* give the scrolling body the height that is really visible: iOS sized it ~100px taller than the screen, so scroll got clamped back by that much */
+const setVVH=()=>document.documentElement.style.setProperty('--vvh',Math.round(window.visualViewport?.height||innerHeight)+'px');setVVH();addEventListener('resize',setVVH);visualViewport?.addEventListener('resize',setVVH);
 function scrollBusy(){return TOUCH&&(touchOn||performance.now()-lastScrollT<350)}
 
 /* events */
@@ -711,7 +713,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201116';let newVersion=null;
+const APP_VERSION='202612201118';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -811,14 +813,14 @@ function startDebug(){if(document.getElementById('dbgBox'))return;
   let touching=false,lastY=sy(),lastH=hh(),lastVH=innerHeight;
   addEventListener('touchstart',()=>{touching=true},{passive:true,capture:true});
   addEventListener('touchend',()=>{touching=false;log('touchend y='+sy());const tE=performance.now();let py=sy(),ph=hh(),tr=[];const step=()=>{const y=sy(),h=hh(),ms=Math.round(performance.now()-tE);if(y!==py||h!==ph){tr.push(ms+':'+y+(h!==ph?'/H'+h:''));py=y;ph=h}if(touching)return;if(ms<2000)requestAnimationFrame(step);else if(tr.length)log('after: '+tr.slice(0,14).join(' ')+(tr.length>14?' …':''))};requestAnimationFrame(step)},{passive:true,capture:true});
-  addEventListener('scroll',e=>{const y=sy();if(!touching&&lastY-y>30)log('JUMP '+lastY+'→'+y+' on '+(e.target===document?'doc':e.target.tagName)+' H='+hh()+' vh='+innerHeight+' focus='+(document.activeElement?.id||document.activeElement?.tagName));lastY=y},{passive:true,capture:true});
+  addEventListener('scroll',e=>{const y=sy();if(!touching&&lastY-y>30)log('JUMP '+lastY+'→'+y+' on '+(e.target===document?'doc':e.target.tagName)+' H='+hh()+' bodyCH='+B.clientHeight+' vh='+innerHeight+' focus='+(document.activeElement?.id||document.activeElement?.tagName));lastY=y},{passive:true,capture:true});
   addEventListener('resize',()=>log('resize '+innerWidth+'x'+innerHeight));
   visualViewport?.addEventListener('resize',()=>log('vv resize h='+Math.round(visualViewport.height)));
   visualViewport?.addEventListener('scroll',()=>{if(!touching)log('vv scroll top='+Math.round(visualViewport.offsetTop)+' pageTop='+Math.round(visualViewport.pageTop))});
   document.addEventListener('focusin',e=>log('focus '+(e.target.id||e.target.tagName)));
   document.addEventListener('visibilitychange',()=>log('visibility '+document.visibilityState));
   setInterval(()=>{const H=hh();if(H!==lastH){log('height '+lastH+'→'+H+' y='+sy());lastH=H}if(innerHeight!==lastVH){log('innerHeight '+lastVH+'→'+innerHeight);lastVH=innerHeight}},100);
-  log('start '+navigator.userAgent.replace(/.*(OS [\d_]+).*/,'$1')+' standalone='+(navigator.standalone||matchMedia('(display-mode: standalone)').matches)+' v='+APP_VERSION+' touch='+TOUCH+' bodyScroll='+getComputedStyle(B).overflowY+' H='+lastH+' vh='+innerHeight);
+  log('start '+navigator.userAgent.replace(/.*(OS [\d_]+).*/,'$1')+' standalone='+(navigator.standalone||matchMedia('(display-mode: standalone)').matches)+' v='+APP_VERSION+' touch='+TOUCH+' bodyScroll='+getComputedStyle(B).overflowY+' H='+lastH+' vh='+innerHeight+' bodyCH='+B.clientHeight+' docCH='+document.documentElement.clientHeight+' vv='+Math.round(visualViewport?.height||0)+' scr='+screen.height);
   let taps=0,tt=0;box.addEventListener('click',()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,800);if(taps>=3){try{localStorage.removeItem('pc.debug')}catch(e){}box.remove()}})}
 if(/[?&]debug\b/.test(location.search)||localStorage.getItem('pc.debug')==='1')startDebug();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
