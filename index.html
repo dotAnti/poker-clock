@@ -689,7 +689,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200953';let newVersion=null;
+const APP_VERSION='202612200957';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -759,7 +759,7 @@ function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;r
     if(!v||(S.rev||0)>(v.rev||0)){push();return}
     if(v.rev===S.rev&&v.by===S.by)return;applyRemote(v)},e=>console.warn('read',e))}
 function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}if(Date.now()<holdUntil)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).then(()=>{fails=0}).catch(e=>{fails++;holdUntil=Date.now()+Math.min(60000,2000*2**fails);console.warn('write failed',e.code||e)})}
-function applyRemote(v){const dev={},was=S.cur,id=S.id,fresh=freshStart();DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
+function applyRemote(v){window.__pcdbg?.('remote update rev='+v.rev);const dev={},was=S.cur,id=S.id,fresh=freshStart();DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
   Object.assign(S,v,dev,{id});{const D=defaults();for(const k in D)if(S[k]===undefined)S[k]=D[k]}S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
   pickSpeaker(lastAll);if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
@@ -785,7 +785,7 @@ if(/[?&]debug\b/.test(location.search)||localStorage.getItem('pc.debug')==='1'){
   const box=document.createElement('pre');box.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99;max-height:38vh;overflow:auto;margin:0;padding:6px 8px;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.82);color:#9f9;border-radius:8px;pointer-events:auto;white-space:pre-wrap';document.body.appendChild(box);
   const L=[];const t0=performance.now();const log=m=>{L.push(((performance.now()-t0)/1000).toFixed(2)+' '+m);if(L.length>40)L.shift();box.textContent='DEBUG (tap here 3x to turn off)\n'+L.slice().reverse().join('\n')};
   let touching=false,lastY=scrollY,lastH=document.documentElement.scrollHeight,lastVH=innerHeight;
-  addEventListener('touchstart',()=>{touching=true},{passive:true,capture:true});addEventListener('touchend',()=>{touching=false;log('touchend y='+Math.round(scrollY))},{passive:true,capture:true});
+  addEventListener('touchstart',()=>{touching=true},{passive:true,capture:true});addEventListener('touchend',()=>{touching=false;log('touchend y='+Math.round(scrollY));const tEnd=performance.now();let py=Math.round(scrollY),ph=document.documentElement.scrollHeight,tr=[];const step=()=>{const y=Math.round(scrollY),h=document.documentElement.scrollHeight,ms=Math.round(performance.now()-tEnd);if(y!==py||h!==ph){tr.push(ms+':'+y+(h!==ph?'/H'+h:''));py=y;ph=h}if(touching)return;if(ms<2000)requestAnimationFrame(step);else if(tr.length)log('after: '+tr.slice(0,14).join(' ')+(tr.length>14?' …':''))};requestAnimationFrame(step)},{passive:true,capture:true});window.__pcdbg=log;
   addEventListener('scroll',()=>{const y=Math.round(scrollY);if(!touching&&lastY-y>30)log('JUMP '+lastY+'→'+y+' H='+document.documentElement.scrollHeight+' vh='+innerHeight+' focus='+(document.activeElement?.id||document.activeElement?.tagName));lastY=y},{passive:true});
   addEventListener('resize',()=>log('resize '+innerWidth+'x'+innerHeight));
   visualViewport?.addEventListener('resize',()=>log('vv resize h='+Math.round(visualViewport.height)+' top='+Math.round(visualViewport.offsetTop)));
