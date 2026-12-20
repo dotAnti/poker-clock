@@ -165,7 +165,6 @@ td.worth{color:var(--mute);white-space:nowrap}
     <button role="tab" data-tab="structure"><span>Blinds</span><em class="badge" id="bLevels"></em></button>
     <div class="grp">During play</div>
     <button role="tab" data-tab="prizes"><span>Prizes</span><em class="badge" id="bPaid"></em></button>
-    <button role="tab" data-tab="stats"><span>Stats</span></button>
     <div class="grp"></div>
     <button role="tab" data-tab="settings"><span>Sound &amp; settings</span></button>
   </nav>
@@ -297,24 +296,6 @@ td.worth{color:var(--mute);white-space:nowrap}
       <label>Each player starts with<input id="chipSum" readonly tabindex="-1"></label>
       <label>Starting stack<select id="stackFromChips" data-k="stackFromChips"><option value="0">Typed in</option><option value="1">From the chips</option></select></label>
       <label>Show chips on the clock<select id="showChips" data-k="showChips"><option value="1">Yes</option><option value="0">No</option></select></label>
-    </div>
-  </div>
-</section>
-
-<section id="stats">
-  <div class="wrap">
-    <h2>Stats</h2>
-    <div class="grid">
-      <div class="stat"><span>Entries</span><b id="stEntries">0</b></div>
-      <div class="stat"><span>Players left</span><b id="stAlive">0</b></div>
-      <div class="stat"><span>Prize pool</span><b id="stPool">0</b></div>
-      <div class="stat"><span>Chips in play</span><b id="stChips">0</b></div>
-      <div class="stat"><span>Average stack</span><b id="stAvg">0</b><em id="stAvgBB"></em></div>
-      <div class="stat"><span>Now playing</span><b id="stLevel">–</b><em id="stBlinds" style="display:block;margin:0"></em></div>
-      <div class="stat" data-need="allowRebuy"><span>Rebuys</span><b id="stRebuys">0</b></div>
-      <div class="stat" data-need="allowAddon"><span>Add-ons</span><b id="stAddons">0</b></div>
-      <div class="stat"><span>Time played</span><b id="stPlayed">0:00</b></div>
-      <div class="stat"><span>Planned time left</span><b id="stLeft">0:00</b><em>until the last level</em></div>
     </div>
   </div>
 </section>
@@ -475,14 +456,11 @@ function renderOpen(){
   $('play').textContent=S.running?'Pause':'Start';
   $('sBreak').parentElement.hidden=true;
   const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
-/* time played so far, and planned time left until the last level */
-function timePlayed(){let ms=0;for(let i=0;i<S.cur;i++)ms+=dur(i);return ms+(S.open?played():Math.max(0,dur(S.cur)-rem()))}
+/* planned time until the last level */
 const lastTimed=()=>S.levels.length-(lv(S.levels.length-1)?.t==='L'?1:0);
-function planLeft(){if(S.open)return 0;let ms=Math.max(0,rem());for(let i=S.cur+1;i<lastTimed();i++)ms+=dur(i);return ms}
 function planTotal(){let ms=0;for(let i=0;i<lastTimed();i++)ms+=dur(i);return ms}
 /* the small clock in the header while a menu page is open, like a mini clock */
-function renderLive(){const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}
-  if($('stats').classList.contains('on')){$('stPlayed').textContent=mmss(timePlayed());$('stLeft').textContent=mmss(planLeft())}}
+function renderLive(){const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
 /* chips */
 const chipList=()=>Array.isArray(S.chips)?S.chips:[];
 const chipSum=()=>chipList().reduce((a,c)=>a+(+c.v||0)*(+c.q||0),0);
@@ -538,10 +516,7 @@ function renderStats(){
   $('payTable').innerHTML=P.map((x,i)=>'<tr><td>'+ord(i+1)+'</td><td>'+x.p.toFixed(1)+'%</td><td>'+money(x.a)+'</td></tr>').join('');
   const nL=S.levels.filter(x=>x.t==='L').length;
   $('bPlayers').textContent=S.entries?S.alive:'';$('bChips').textContent=chipList().length||'';$('bLevels').textContent=nL||'';$('bPaid').textContent=S.entries?P.length:'';
-  $('stEntries').textContent=S.entries;$('stAlive').textContent=S.alive;$('stPool').textContent=money(c.pool);$('stChips').textContent=fmtN(c.chips);
-  $('stAvg').textContent=fmtN(c.avg);$('stAvgBB').textContent=$('sAvgBB').textContent;
-  $('stLevel').textContent=l.t==='B'?'Break':'Level '+levelNo(S.cur);$('stBlinds').textContent=l.t==='B'?'':fmtN(l.sb)+' / '+fmtN(l.bb);
-  $('stRebuys').textContent=S.rebuys;$('stAddons').textContent=S.addons;$('planTime').value=mmss(planTotal());
+  $('planTime').value=mmss(planTotal());
   renderChipRow();
   const CN=[['entries','Entries','Each new entry also adds a player'],['alive','Players left',''],['rebuys','Rebuys',''],['addons','Add-ons','']];
   $('counters').innerHTML=CN.filter(([k])=>k==='rebuys'?S.allowRebuy==='1':k==='addons'?S.allowAddon==='1':true).map(([k,t,n])=>'<div class="counter"><span class="mute">'+t+'</span><b>'+S[k]+'</b><div><button data-c="'+k+'" data-d="-1" aria-label="'+t+' minus one">−</button><button data-c="'+k+'" data-d="1" aria-label="'+t+' plus one">+</button></div>'+'<small>'+(n||'&nbsp;')+'</small>'+'</div>').join('');
@@ -679,7 +654,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200758';let newVersion=null;
+const APP_VERSION='202612200801';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
