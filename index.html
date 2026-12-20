@@ -445,35 +445,38 @@ function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(
 
 /* render */
 let lastSec=null;
+/* iPhone scrolls a focused element back into view when it is rewritten, which made the page jump up while the clock runs: write only real changes, and let go of a tapped button */
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)},true);
+const txt=(id,v)=>{const e=$(id);v=String(v);if(e.textContent!==v)e.textContent=v},htm=(id,v)=>{const e=$(id);if(e.innerHTML!==v)e.innerHTML=v};
 function renderClock(){
-  syncOpen();if(S.open){renderOpen();renderLive();return}$('bar').hidden=false;
+  syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
   const t=$('time');t.textContent=mmss(r);
   const s=Math.ceil(r/1000);t.className=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');
   $('bar').setAttribute('aria-valuetext',mmss(r)+' left');$('prog').style.width=(100*(1-r/Math.max(1,dur(S.cur))))+'%';
-  $('lvl').innerHTML=l.t==='B'?'<b>Break</b>':'Level <b>'+levelNo(S.cur)+'</b> of '+S.levels.filter(x=>x.t==='L').length;
-  $('blinds').textContent=l.t==='B'?'Break':fmtN(l.sb)+' / '+fmtN(l.bb);
-  $('ante').textContent=l.t==='B'?'Back at '+new Date(now()+Math.max(0,r)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'');
-  $('next').innerHTML=!n?'Last level':'Next: <b>'+(n.t==='B'?'Break, '+n.min+' min':fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · ante '+fmtN(n.ante):''))+'</b>';
-  $('paused').textContent=S.running?'':(r<=0&&!n?'Tournament structure finished':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.'));
-  $('play').textContent=S.running?'Pause':S.started?'Resume':'Start';
+  htm('lvl',l.t==='B'?'<b>Break</b>':'Level <b>'+levelNo(S.cur)+'</b> of '+S.levels.filter(x=>x.t==='L').length);
+  txt('blinds',l.t==='B'?'Break':fmtN(l.sb)+' / '+fmtN(l.bb));
+  txt('ante',l.t==='B'?'Back at '+new Date(now()+Math.max(0,r)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):''));
+  htm('next',!n?'Last level':'Next: <b>'+(n.t==='B'?'Break, '+n.min+' min':fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · ante '+fmtN(n.ante):''))+'</b>');
+  txt('paused',S.running?'':(r<=0&&!n?'Tournament structure finished':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.')));
+  {const pl=S.running?'Pause':S.started?'Resume':'Start';if($('play').textContent!==pl)txt('play',pl)}
   // break countdown
   const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
-  if(l.t==='B'){$('sBreakL').textContent='On break';$('sBreak').textContent=mmss(r)}
-  else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}$('sBreakL').textContent='Next break in';$('sBreak').textContent=i<S.levels.length?mmss(ms):'No more breaks'}
-  if(hasWinner()){$('lvl').innerHTML='<b>🏆 We have a winner</b>';$('next').innerHTML=payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · ');$('paused').textContent='Congratulations!'}
+  if(l.t==='B'){txt('sBreakL','On break');txt('sBreak',mmss(r))}
+  else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}txt('sBreakL','Next break in');txt('sBreak',i<S.levels.length?mmss(ms):'No more breaks')}
+  if(hasWinner()){htm('lvl','<b>🏆 We have a winner</b>');htm('next',payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '));txt('paused','Congratulations!')}
   if(document.title!==mmss(r)+' · '+S.name)document.title=mmss(r)+' · '+S.name;
   renderLive();
 }
 function renderOpen(){
   const l=lv(S.cur),e=played(),w=hasWinner(),t=$('time');
-  t.textContent=mmss(e);t.className='up';$('bar').hidden=true;
-  $('lvl').innerHTML=w?'<b>🏆 We have a winner</b>':'<b>Last level</b> · play until there is a winner';
-  $('blinds').textContent=fmtN(l.sb)+' / '+fmtN(l.bb);
-  $('ante').textContent=l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'';
-  $('next').innerHTML=w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):'Time played on this level';
-  $('paused').textContent=w?'Congratulations!':S.running?'':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.');
-  $('play').textContent=S.running?'Pause':S.started?'Resume':'Start';
+  t.textContent=mmss(e);t.className='up';if(!$('bar').hidden)$('bar').hidden=true;
+  htm('lvl',w?'<b>🏆 We have a winner</b>':'<b>Last level</b> · play until there is a winner');
+  txt('blinds',fmtN(l.sb)+' / '+fmtN(l.bb));
+  txt('ante',l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'');
+  htm('next',w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):'Time played on this level');
+  txt('paused',w?'Congratulations!':S.running?'':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.'));
+  {const pl=S.running?'Pause':S.started?'Resume':'Start';if($('play').textContent!==pl)txt('play',pl)}
   $('sBreak').parentElement.hidden=true;
   const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
 /* time played so far, breaks included, and planned time until the last level */
@@ -483,7 +486,7 @@ function stopPlayed(){if(S.runFrom){S.playedMs=(S.playedMs||0)+Math.max(0,now()-
 const lastTimed=()=>S.levels.length-(lv(S.levels.length-1)?.t==='L'?1:0);
 function planTotal(){let ms=0;for(let i=0;i<lastTimed();i++)ms+=dur(i);return ms}
 /* the small clock in the header while a menu page is open, like a mini clock */
-function renderLive(){{const ct=mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'L'+levelNo(S.cur));const bc=$('bClock');if(bc.textContent!==ct)bc.textContent=ct}const tp=mmss(timePlayed());if($('sPlayed').textContent!==tp)$('sPlayed').textContent=tp;const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
+function renderLive(){{const ct=mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'L'+levelNo(S.cur));const bc=$('bClock');if(bc.textContent!==ct)bc.textContent=ct}const tp=mmss(timePlayed());if($('sPlayed').textContent!==tp)txt('sPlayed',tp);const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
 /* chips */
 const chipList=()=>Array.isArray(S.chips)?S.chips:[];
 const chipSum=()=>chipList().reduce((a,c)=>a+(+c.v||0)*(+c.q||0),0);
@@ -493,14 +496,14 @@ function chipStyle(c){const light=chipInk(c.c);return '--c:'+c.c+';--s:'+(light?
 const short=v=>v>=1000&&v%1000===0?v/1000+'K':v>=1000&&v%100===0?(v/1000)+'K':fmtN(v);
 function renderChipRow(){const L=chipList().filter(c=>+c.v>0).slice().sort((a,b)=>a.v-b.v);
   $('chipBox').hidden=S.showChips==='0'||!L.length;
-  $('chipRow').innerHTML=L.map(c=>'<div class="crow" title="'+fmtN(c.v)+'"><i class="pchip" style="'+chipStyle(c)+'"></i><b>'+short(+c.v)+'</b></div>').join('')}
+  const ch=L.map(c=>'<div class="crow" title="'+fmtN(c.v)+'"><i class="pchip" style="'+chipStyle(c)+'"></i><b>'+short(+c.v)+'</b></div>').join('');if($('chipRow').innerHTML!==ch)htm('chipRow',ch)}
 function sortChips(){if(Array.isArray(S.chips))S.chips.sort((a,b)=>(+a.v||0)-(+b.v||0))}
 function renderChips(){if($('chipTable').contains(document.activeElement))return;sortChips();
-  $('chipTable').innerHTML=chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="Colour"></td>'+
+  htm('chipTable',chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="Colour"></td>'+
     '<td><input type="number" min="0" data-ci="'+i+'" data-cf="v" value="'+(+c.v||0)+'" aria-label="Value"></td>'+
     '<td><input type="number" min="0" data-ci="'+i+'" data-cf="q" value="'+(+c.q||0)+'" aria-label="Per player"></td>'+
     '<td class="worth" id="cw'+i+'">'+fmtN((+c.v||0)*(+c.q||0))+'</td>'+
-    '<td class="acts"><button data-cdel="'+i+'" title="Remove" aria-label="Remove chip">✕</button></td></tr>').join('');
+    '<td class="acts"><button data-cdel="'+i+'" title="Remove" aria-label="Remove chip">✕</button></td></tr>').join(''));
   renderChipSum()}
 function renderChipSum(){$('chipSum').value=fmtN(chipSum())}
 function calc(){
@@ -685,7 +688,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200936';let newVersion=null;
+const APP_VERSION='202612200943';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
