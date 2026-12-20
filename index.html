@@ -117,7 +117,7 @@ nav button[aria-selected=true]{background:linear-gradient(180deg,#fffaf0,#e2dbc9
 #time.warn{text-shadow:0 1px 0 #e8b84d,0 2px 0 #d9a63a,0 3px 0 #c99429,0 4px 0 #b8821a,0 5px 0 #a6710e,0 8px 2px rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.55)}
 #time.end{text-shadow:0 1px 0 #e23a3a,0 2px 0 #c92c2c,0 3px 0 #b02020,0 4px 0 #961616,0 8px 2px rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.55)}
 #blinds{font-size:min(12.5cqi,11vh);text-shadow:0 1px 0 #cfc6b1,0 2px 0 #b5aa92,0 3px 0 #998d74,0 10px 18px rgba(0,0,0,.5)}
-.bar{position:relative;cursor:ew-resize;touch-action:none;height:14px;border-radius:999px;background:#04170f;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
+.bar{contain:layout size style;position:relative;cursor:ew-resize;touch-action:none;height:14px;border-radius:999px;background:#04170f;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
 .bar i{border-radius:999px;background:linear-gradient(180deg,#ff8a8a,#ff4b4b 45%,#b81f1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .stat,.counter{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 rgba(0,0,0,.35),0 22px 40px -16px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .stat b,.counter b{text-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -317,6 +317,7 @@ td.worth{color:var(--mute);white-space:nowrap}
   <div class="wrap">
     <h2>Sound &amp; settings</h2>
     <div class="grid">
+      <label>Language<select id="lang"><option value="da">Dansk</option><option value="en">English</option></select></label>
       <label>Warning before level end, sec<input id="warnSec" data-k="warnSec" type="number" min="0"></label>
       <label>Spoken announcements<select id="voice" data-k="voice"><option value="1">Yes</option><option value="0">No</option></select></label>
       <label>Voice<select id="voiceName"><option value="">Best available</option></select></label>
@@ -326,7 +327,7 @@ td.worth{color:var(--mute);white-space:nowrap}
       <button id="testSnd">Test sound and voice</button>
       <button id="testStart">Test start sound</button>
     </div>
-    <p class="note">The voice comes from your computer or phone. Choosing a Danish voice makes the announcements Danish. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
+    <p class="note">The voice comes from your computer or phone. Announcements follow the language you choose, if your device has a voice for it. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
     <h3>Keyboard</h3>
     <p class="note">Space start or pause · ← → previous or next level · F full screen · B twice to bust a player</p>
     <p class="note">Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.</p>
@@ -341,6 +342,16 @@ td.worth{color:var(--mute);white-space:nowrap}
 <script src="firebase-config.js"></script>
 <script>
 {
+/* language: per device, Danish or English */
+const LANG=(()=>{try{const v=localStorage.getItem('pc.lang');if(v==='da'||v==='en')return v}catch(e){}return /^da\b/i.test(navigator.language||'')?'da':'en'})();
+const LOC=LANG==='da'?'da-DK':'en-GB';
+const DA={"Poker tournament": "Pokerturnering", "← Clock": "← Ur", "Clocks": "Ure", "Clock": "Ur", "Setup": "Opsætning", "Tournament": "Turnering", "Players": "Spillere", "Chips": "Chips", "Blinds": "Blinds", "During play": "Under spillet", "Prizes": "Præmier", "Sound & settings": "Lyd og indstillinger", "Run several tournaments at once. Each clock has its own code, structure, players and payouts.": "Kør flere turneringer på én gang. Hvert ur har sin egen kode, struktur, spillere og udbetaling.", "New clock": "Nyt ur", "A new clock copies the structure and settings of the one you have open.": "Et nyt ur kopierer strukturen og indstillingerne fra det ur, du har åbent.", "Share the open clock": "Del det åbne ur", "Copy link": "Kopiér link", "Anyone with the code or link can follow and control this clock on their own phone or computer.": "Alle med koden eller linket kan følge og styre uret fra deres egen telefon eller computer.", "Join a clock with its code": "Gå til et ur med dets kode", "Join": "Åbn", "Level": "Niveau", "Press start or the space bar to begin.": "Tryk Start eller mellemrum for at begynde.", "Start": "Start", "Pause": "Pause", "Resume": "Fortsæt", "Full screen": "Fuld skærm", "Exit full screen": "Luk fuld skærm", "Bust player": "Spiller ude", "Press again to bust": "Tryk igen for at bekræfte", "Rebuy": "Rebuy", "Add-on": "Add-on", "Players left": "Spillere tilbage", "Average stack": "Gennemsnitsstak", "Prize pool": "Præmiepulje", "Next break in": "Næste pause om", "On break": "Pause", "No more breaks": "Ingen flere pauser", "Time played": "Spilletid", "breaks included": "inkl. pauser", "Payouts": "Udbetaling", "Each new entry also adds a player left. Bust players from the clock screen with the Bust player button (press it twice), or press B twice.": "Hver ny tilmelding giver også en spiller mere tilbage. Meld spillere ude fra urets skærm med knappen Spiller ude (tryk to gange) eller tryk B to gange.", "Collected": "Indsamlet", "Rake / fees": "Rake / gebyrer", "Chips in play": "Chips i spil", "Place": "Plads", "Share": "Andel", "Amount": "Beløb", "Payout split in %, comma separated. Edit it to use your own.": "Fordeling i %, adskilt med komma. Ret den for at bruge din egen.", "Use automatic split": "Brug automatisk fordeling", "Round amounts to": "Afrund beløb til", "Breaks": "Pauser", "Yes": "Ja", "No": "Nej", "No breaks": "Ingen pauser", "Antes": "Antes", "No antes": "Ingen antes", "Big blind ante": "Big blind-ante", "Planned time to the last level": "Planlagt tid til sidste niveau", "+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.": "+ tilføjer et niveau nedenunder med blinds mellem naboerne. ☕ sætter en pause efter niveauet eller fjerner den igen.", "Minutes": "Minutter", "Small blind": "Small blind", "Big blind": "Big blind", "Ante": "Ante", "Tournament name": "Turneringens navn", "Currency": "Valuta", "Buy-in": "Buy-in", "Starting stack": "Startstak", "Rake or fees, %": "Rake eller gebyr, %", "Late entry ends after level": "Sen tilmelding slutter efter niveau", "Rebuys": "Rebuys", "Rebuys allowed": "Rebuys tilladt", "Rebuy price": "Pris for rebuy", "Rebuy chips": "Chips ved rebuy", "Add-ons": "Add-ons", "Add-ons allowed": "Add-ons tilladt", "Add-on price": "Pris for add-on", "Add-on chips": "Chips ved add-on", "The chips in your set and how many of each every player starts with.": "Chipsene i dit sæt, og hvor mange af hver alle spillere starter med.", "Colour": "Farve", "Value": "Værdi", "Per player": "Pr. spiller", "Worth per player": "Værdi pr. spiller", "+ Add chip": "+ Tilføj chip", "Each player starts with": "Hver spiller starter med", "Typed in": "Skrevet ind", "From the chips": "Fra chipsene", "Show chips on the clock": "Vis chips på uret", "Warning before level end, sec": "Advarsel før niveauets slut, sek", "Spoken announcements": "Oplæsning", "Voice": "Stemme", "Best available": "Bedste tilgængelige", "Speaking speed": "Talehastighed", "Slow": "Langsom", "Normal": "Normal", "Fast": "Hurtig", "Test sound and voice": "Test lyd og stemme", "Test start sound": "Test startlyd", "Language": "Sprog", "The voice comes from your computer or phone. Announcements follow the language you choose, if your device has a voice for it. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.": "Stemmen kommer fra din computer eller telefon. Oplæsningen følger det sprog, du vælger, hvis din enhed har en stemme til det. Den mest naturlige lyd på en Mac får du ved at hente en Premium- eller Forbedret stemme under Systemindstillinger, Tilgængelighed, Oplæst indhold, Systemstemme, Administrer stemmer. På Windows har Microsoft Edge de mest naturlige stemmer.", "Keyboard": "Tastatur", "Space start or pause · ← → previous or next level · F full screen · B twice to bust a player": "Mellemrum start eller pause · ← → forrige eller næste niveau · F fuld skærm · B to gange for at melde en spiller ude", "Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.": "Alt gemmes løbende, og uret holder tiden, selv om skærmen slukker, eller du skifter app.", "A new version is ready.": "En ny version er klar.", "Update now": "Opdater nu", "Menu": "Menu", "Back to clock": "Tilbage til uret", "Time left in this level": "Tid tilbage af niveauet", "Previous level (←)": "Forrige niveau (←)", "Start or pause (space)": "Start eller pause (mellemrum)", "Next level (→)": "Næste niveau (→)", "Full screen (F)": "Fuld skærm (F)", "Bust a player (B), press twice": "Meld en spiller ude (B), tryk to gange", "Break": "Pause", "Back at": "Tilbage kl.", "Last level": "Sidste niveau", "Next:": "Næste:", "min": "min", "ante": "ante", "of": "af", "Tournament structure finished": "Turneringsstrukturen er slut", "Paused. Press resume or the space bar.": "På pause. Tryk Fortsæt eller mellemrum.", "🏆 We have a winner": "🏆 Vi har en vinder", "Congratulations!": "Tillykke!", "play until there is a winner": "spil til der er en vinder", "Time played on this level": "Spilletid på dette niveau", "Winner": "Vinder", "left": "tilbage", "of {n} entries": "af {n} tilmeldte", "{n} big blinds": "{n} big blinds", "Late entry and rebuys": "Sen tilmelding og rebuys", "Late entry": "Sen tilmelding", "{w} open until the end of level {l}.": "{w} er åben til slutningen af niveau {l}.", "{w} closed.": "{w} er lukket.", "Using your own split.": "Bruger din egen fordeling.", "Automatic split for {n} entries: {p} paid.": "Automatisk fordeling for {n} tilmeldte: {p} får præmie.", "Entries": "Tilmeldte", "minus one": "minus én", "plus one": "plus én", "The last level runs until there is a winner": "Sidste niveau kører, til der er en vinder", "Add a level below": "Tilføj et niveau nedenunder", "Break after this level": "Pause efter dette niveau", "Break after level {n}": "Pause efter niveau {n}", "Jump here": "Hop hertil", "Go": "Gå", "Remove": "Fjern", "Remove row": "Fjern række", "Remove chip": "Fjern chip", "The starting stack is added up from the chips. Change it under Chips.": "Startstakken lægges sammen fra chipsene. Ret den under Chips.", "Clock reset to the start, all {n} players back in": "Uret er sat tilbage til start, alle {n} spillere er med igen", "Only one player left": "Der er kun én spiller tilbage", "{n} players left": "{n} spillere tilbage", "Rebuy added: {n} rebuys": "Rebuy tilføjet: {n} rebuys", "Add-on added: {n} add-ons": "Add-on tilføjet: {n} add-ons", "Keep at least one chip": "Behold mindst én chip", "Automatic split restored": "Automatisk fordeling er slået til igen", "Jumped to this level": "Hoppede til dette niveau", "Menu hidden. Press F to show it.": "Menuen er skjult. Tryk F for at vise den.", "Menu shown": "Menuen vises"};
+const tx=(k,o)=>{let t=LANG==='da'&&DA[k]!=null?DA[k]:k;if(o)for(const n in o)t=t.split('{'+n+'}').join(o[n]);return t};
+document.documentElement.lang=LANG;
+if(LANG==='da'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{if(n.parentElement.closest('script,style'))return;const t=n.nodeValue.trim();if(t&&DA[t]!=null)n.nodeValue=n.nodeValue.replace(t,DA[t])});
+  document.querySelectorAll('[title],[aria-label],[placeholder]').forEach(e=>['title','aria-label','placeholder'].forEach(a=>{const v=e.getAttribute(a);if(v&&DA[v]!=null)e.setAttribute(a,DA[v])}))}
+{const sl=document.getElementById('lang');sl.value=LANG;sl.addEventListener('change',()=>{try{localStorage.setItem('pc.lang',sl.value)}catch(e){}location.reload()})}
 const $=i=>document.getElementById(i);
 let OFF=0;const now=()=>Date.now()+OFF;
 const NICE=[10,20,25,30,40,50,60,75,80,100,120,150,200,250,300,400,500,600,800,1000,1200,1500,2000,2500,3000,4000,5000,6000,8000,10000,12000,15000,20000,25000,30000,40000,50000,60000,80000,100000,120000,150000,200000,250000,300000,400000,500000];
@@ -370,7 +381,7 @@ addEventListener('pagehide',flush);
 /* where a clock stands now, without changing it */
 function project(st){let cur=Math.min(st.cur,st.levels.length-1),rem=st.running?st.endAt-now():st.left;
   while(st.running&&rem<=0&&cur<st.levels.length-1){cur++;rem+=(st.levels[cur].min||0)*60000}return{cur,rem:Math.max(0,rem)}}
-const fmtN=n=>Math.round(n).toLocaleString();
+const fmtN=n=>Math.round(n).toLocaleString(LOC);
 const money=n=>fmtN(n)+' '+S.currency;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const lv=i=>S.levels[i];
@@ -405,10 +416,10 @@ const synth=window.speechSynthesis;
 function vScore(v){let n=0;if(/premium|enhanced|natural|neural|siri|online/i.test(v.name))n+=100;if(/^(en|da)/i.test(v.lang))n+=30;if(/^en-(US|GB)/i.test(v.lang))n+=10;if(/samantha|daniel|ava|zoe|jamie|serena|aria|jenny|guy|sonia|ryan|google uk|google us/i.test(v.name))n+=20;if(/compact|eloquence|novelty|bells|bad news|boing|bubbles|cellos|whisper|zarvox|trinoids|albert|jester|organ|superstar|wobble|good news|bahh|junior|ralph|fred|kathy|grandma|grandpa|rocko|shelley|flo|reed|sandy/i.test(v.name))n-=200;return n}
 function loadVoices(){try{voices=synth.getVoices().filter(v=>/^(en|da)/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a));
   const sel=$('voiceName'),mk=(val,txt)=>{const o=document.createElement('option');o.value=val;o.textContent=txt;return o};
-  sel.replaceChildren(mk('','Best available'+(voices[0]?' ('+voices[0].name+')':'')),...voices.map(v=>mk(v.name,v.name+' · '+v.lang)));
+  sel.replaceChildren(mk('',tx('Best available')+(voices[0]?' ('+voices[0].name+')':'')),...voices.map(v=>mk(v.name,v.name+' · '+v.lang)));
   sel.value=S&&voices.some(v=>v.name===S.voiceName)?S.voiceName:''}catch(e){}}
 if(synth){loadVoices();synth.addEventListener?.('voiceschanged',loadVoices)}
-const pickVoice=()=>voices.find(v=>v.name===S.voiceName)||voices[0];
+const pickVoice=()=>voices.find(v=>v.name===S.voiceName)||voices.find(v=>v.lang.toLowerCase().startsWith(LANG))||voices[0];
 const isDa=()=>/^da/i.test(pickVoice()?.lang||'');
 const T={
  en:{lvl:(n,sb,bb,a)=>'Level '+n+'. Blinds are now '+sb+' and '+bb+(a?', with an ante of '+a:'')+'.',brk:m=>'Time for a '+m+' minute break.',back:'The break is over. Players, take your seats.',warn:s=>(s===60?'One minute':s+' seconds')+' left in this level.',bwarn:s=>(s===60?'One minute':s+' seconds')+' until play resumes.',last:'This is the last level. Play until there is a winner.',win:'We have a winner. Congratulations!'},
@@ -452,34 +463,34 @@ const txt=(id,v)=>{const e=$(id);v=String(v);if(e.textContent!==v)e.textContent=
 function renderClock(){
   syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
-  const t=$('time');t.textContent=mmss(r);
-  const s=Math.ceil(r/1000);t.className=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');
-  $('bar').setAttribute('aria-valuetext',mmss(r)+' left');$('prog').style.width=(100*(1-r/Math.max(1,dur(S.cur))))+'%';
-  htm('lvl',l.t==='B'?'<b>Break</b>':'Level <b>'+levelNo(S.cur)+'</b> of '+S.levels.filter(x=>x.t==='L').length);
-  txt('blinds',l.t==='B'?'Break':fmtN(l.sb)+' / '+fmtN(l.bb));
-  txt('ante',l.t==='B'?'Back at '+new Date(now()+Math.max(0,r)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):''));
-  htm('next',!n?'Last level':'Next: <b>'+(n.t==='B'?'Break, '+n.min+' min':fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · ante '+fmtN(n.ante):''))+'</b>');
-  txt('paused',S.running?'':(r<=0&&!n?'Tournament structure finished':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.')));
-  {const pl=S.running?'Pause':S.started?'Resume':'Start';if($('play').textContent!==pl)txt('play',pl)}
+  const t=$('time');txt('time',mmss(r));
+  const s=Math.ceil(r/1000),tc=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');if(t.className!==tc)t.className=tc;
+  {const av=mmss(r)+' '+tx('left');if($('bar').getAttribute('aria-valuetext')!==av)$('bar').setAttribute('aria-valuetext',av)}{const w=(100*(1-r/Math.max(1,dur(S.cur)))).toFixed(1)+'%';if($('prog').style.width!==w)$('prog').style.width=w};
+  htm('lvl',l.t==='B'?'<b>'+tx(tx('Break'))+'</b>':tx('Level')+' <b>'+levelNo(S.cur)+'</b> '+tx('of')+' '+S.levels.filter(x=>x.t==='L').length);
+  txt('blinds',l.t==='B'?tx('Break'):fmtN(l.sb)+' / '+fmtN(l.bb));
+  txt('ante',l.t==='B'?tx('Back at')+' '+new Date(now()+Math.max(0,r)).toLocaleTimeString(LOC, {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):''));
+  htm('next',!n?tx('Last level'):tx('Next:')+' <b>'+(n.t==='B'?tx(tx('Break'))+', '+n.min+' '+tx('min'):fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · '+tx('ante')+' '+fmtN(n.ante):''))+'</b>');
+  txt('paused',S.running?'':(r<=0&&!n?tx('Tournament structure finished'):(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.'))));
+  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start');if($('play').textContent!==pl)txt('play',pl)}
   // break countdown
   const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
-  if(l.t==='B'){txt('sBreakL','On break');txt('sBreak',mmss(r))}
-  else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}txt('sBreakL','Next break in');txt('sBreak',i<S.levels.length?mmss(ms):'No more breaks')}
-  if(hasWinner()){htm('lvl','<b>🏆 We have a winner</b>');htm('next',payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '));txt('paused','Congratulations!')}
+  if(l.t==='B'){txt('sBreakL',tx('On break'));txt('sBreak',mmss(r))}
+  else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}txt('sBreakL',tx('Next break in'));txt('sBreak',i<S.levels.length?mmss(ms):tx('No more breaks'))}
+  if(hasWinner()){htm('lvl','<b>'+tx('🏆 We have a winner')+'</b>');htm('next',payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '));txt('paused',tx('Congratulations!'))}
   if(document.title!==mmss(r)+' · '+S.name)document.title=mmss(r)+' · '+S.name;
   renderLive();
 }
 function renderOpen(){
   const l=lv(S.cur),e=played(),w=hasWinner(),t=$('time');
-  t.textContent=mmss(e);t.className='up';if(!$('bar').hidden)$('bar').hidden=true;
-  htm('lvl',w?'<b>🏆 We have a winner</b>':'<b>Last level</b> · play until there is a winner');
+  txt('time',mmss(e));if(t.className!=='up')t.className='up';if(!$('bar').hidden)$('bar').hidden=true;
+  htm('lvl',w?'<b>'+tx('🏆 We have a winner')+'</b>':'<b>'+tx(tx('Last level'))+'</b> · '+tx('play until there is a winner'));
   txt('blinds',fmtN(l.sb)+' / '+fmtN(l.bb));
-  txt('ante',l.ante&&S.useAnte==='1'?'Ante '+fmtN(l.ante):'');
-  htm('next',w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):'Time played on this level');
-  txt('paused',w?'Congratulations!':S.running?'':(S.started?'Paused. Press resume or the space bar.':'Press start or the space bar to begin.'));
-  {const pl=S.running?'Pause':S.started?'Resume':'Start';if($('play').textContent!==pl)txt('play',pl)}
+  txt('ante',l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):'');
+  htm('next',w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):tx('Time played on this level'));
+  txt('paused',w?tx('Congratulations!'):S.running?'':(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.')));
+  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start');if($('play').textContent!==pl)txt('play',pl)}
   $('sBreak').parentElement.hidden=true;
-  const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
+  const dt=(w?tx('Winner'):mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
 /* time played so far, breaks included, and planned time until the last level */
 /* real time the clock has run since the start, so skipping levels doesn't add their minutes */
 function timePlayed(){return (S.playedMs||0)+(S.running&&S.runFrom?Math.max(0,now()-S.runFrom):0)}
@@ -487,7 +498,7 @@ function stopPlayed(){if(S.runFrom){S.playedMs=(S.playedMs||0)+Math.max(0,now()-
 const lastTimed=()=>S.levels.length-(lv(S.levels.length-1)?.t==='L'?1:0);
 function planTotal(){let ms=0;for(let i=0;i<lastTimed();i++)ms+=dur(i);return ms}
 /* the small clock in the header while a menu page is open, like a mini clock */
-function renderLive(){{const ct=mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'L'+levelNo(S.cur));const bc=$('bClock');if(bc.textContent!==ct)bc.textContent=ct}const tp=mmss(timePlayed());if($('sPlayed').textContent!==tp)txt('sPlayed',tp);const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
+function renderLive(){{const ct=mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?tx('Break'):'L'+levelNo(S.cur));const bc=$('bClock');if(bc.textContent!==ct)bc.textContent=ct}const tp=mmss(timePlayed());if($('sPlayed').textContent!==tp)txt('sPlayed',tp);const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?tx('Break'):tx('Level')+' '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
 /* chips */
 const chipList=()=>Array.isArray(S.chips)?S.chips:[];
 const chipSum=()=>chipList().reduce((a,c)=>a+(+c.v||0)*(+c.q||0),0);
@@ -500,11 +511,11 @@ function renderChipRow(){const L=chipList().filter(c=>+c.v>0).slice().sort((a,b)
   const ch=L.map(c=>'<div class="crow" title="'+fmtN(c.v)+'"><i class="pchip" style="'+chipStyle(c)+'"></i><b>'+short(+c.v)+'</b></div>').join('');if($('chipRow').innerHTML!==ch)htm('chipRow',ch)}
 function sortChips(){if(Array.isArray(S.chips))S.chips.sort((a,b)=>(+a.v||0)-(+b.v||0))}
 function renderChips(){if($('chipTable').contains(document.activeElement))return;sortChips();
-  htm('chipTable',chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="Colour"></td>'+
-    '<td><input type="number" min="0" data-ci="'+i+'" data-cf="v" value="'+(+c.v||0)+'" aria-label="Value"></td>'+
-    '<td><input type="number" min="0" data-ci="'+i+'" data-cf="q" value="'+(+c.q||0)+'" aria-label="Per player"></td>'+
+  htm('chipTable',chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="'+tx('Colour')+'"></td>'+
+    '<td><input type="number" min="0" data-ci="'+i+'" data-cf="v" value="'+(+c.v||0)+'" aria-label="'+tx('Value')+'"></td>'+
+    '<td><input type="number" min="0" data-ci="'+i+'" data-cf="q" value="'+(+c.q||0)+'" aria-label="'+tx('Per player')+'"></td>'+
     '<td class="worth" id="cw'+i+'">'+fmtN((+c.v||0)*(+c.q||0))+'</td>'+
-    '<td class="acts"><button data-cdel="'+i+'" title="Remove" aria-label="Remove chip">✕</button></td></tr>').join(''));
+    '<td class="acts"><button data-cdel="'+i+'" title="'+tx('Remove')+'" aria-label="'+tx('Remove chip')+'">✕</button></td></tr>').join(''));
   renderChipSum()}
 function renderChipSum(){$('chipSum').value=fmtN(chipSum())}
 function calc(){
@@ -523,43 +534,43 @@ function autoSplit(){const n=S.entries;
   return n<=3?[100]:n<=6?[65,35]:n<=10?[50,30,20]:n<=18?[42,26,18,14]:n<=27?[38,24,16,12,10]:n<=40?[32,20,14,11,9,8,6]:[28,18,13,10,8,7,6,5,5];
 }
 function payouts(pool){const sp=split(),r=+S.round||1;let a=sp.map(p=>Math.round(pool*p/100/r)*r);a[0]+=pool-a.reduce((x,y)=>x+y,0);return sp.map((p,i)=>({p,a:a[i]}))}
-const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
+const ord=n=>LANG==='da'?n+'.':n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 function renderStats(){
   const c=calc(),l=lv(S.cur),bb=l.t==='L'?l.bb:(S.levels.slice(S.cur).find(x=>x.t==='L')?.bb||0);
   $('tname').textContent=S.name+(MULTI&&Object.keys(clocks).length>1?'  ·  '+S.id:'');
-  $('sAlive').textContent=S.alive;$('sEntries').textContent='of '+S.entries+' entries';
-  $('sAvg').textContent=fmtN(c.avg);$('sAvgBB').textContent=bb&&c.avg?Math.round(c.avg/bb)+' big blinds':'';
+  $('sAlive').textContent=S.alive;$('sEntries').textContent=tx('of {n} entries',{n:S.entries});
+  $('sAvg').textContent=fmtN(c.avg);$('sAvgBB').textContent=bb&&c.avg?tx('{n} big blinds',{n:Math.round(c.avg/bb)}):'';
   $('sPool').textContent=money(c.pool);
   const P=payouts(c.pool);
   $('pays').innerHTML=S.entries?P.map((x,i)=>'<li><span>'+ord(i+1)+'</span><span>'+money(x.a)+'</span></li>').join(''):'<li><span>Add entries to see payouts</span></li>';
   document.querySelectorAll('[data-need]').forEach(e=>e.hidden=S[e.dataset.need]!=='1');
-  const what=S.allowRebuy==='1'?'Late entry and rebuys':'Late entry';
+  const what=S.allowRebuy==='1'?tx('Late entry and rebuys'):tx('Late entry');
   const ll=+S.lateLevel,ln=levelNo(S.cur);
-  $('lateNote').textContent=!ll?'':(ln<=ll&&!(ln===ll&&l.t==='B')?what+' open until the end of level '+ll+'.':what+' closed.');
+  $('lateNote').textContent=!ll?'':(ln<=ll&&!(ln===ll&&l.t==='B')?tx('{w} open until the end of level {l}.',{w:what,l:ll}):tx('{w} closed.',{w:what}));
   $('pCollected').textContent=money(c.collected);$('pRake').textContent=money(c.rake);$('pPool').textContent=money(c.pool);$('pChips').textContent=fmtN(c.chips);
   const cp=$('customPay');if(document.activeElement!==cp)cp.value=S.customPay.trim()?S.customPay:autoSplit().join(', ');
   $('autoPay').hidden=!S.customPay.trim();
-  $('payNote').textContent=S.customPay.trim()?'Using your own split.':'Automatic split for '+S.entries+' entries: '+P.length+' paid.';
+  $('payNote').textContent=S.customPay.trim()?tx('Using your own split.'):tx('Automatic split for {n} entries: {p} paid.',{n:S.entries,p:P.length});
   $('payTable').innerHTML=P.map((x,i)=>'<tr><td>'+ord(i+1)+'</td><td>'+x.p.toFixed(1)+'%</td><td>'+money(x.a)+'</td></tr>').join('');
   const nL=S.levels.filter(x=>x.t==='L').length;
   $('bPlayers').textContent=S.entries?S.alive:'';$('bChips').textContent=chipList().length||'';$('bLevels').textContent=nL||'';$('bPaid').textContent=S.entries?P.length:'';
   $('planTime').value=mmss(planTotal());
   renderChipRow();
-  const CN=[['entries','Entries',''],['alive','Players left',''],['rebuys','Rebuys',''],['addons','Add-ons','']];
-  $('counters').innerHTML=CN.filter(([k])=>k==='rebuys'?S.allowRebuy==='1':k==='addons'?S.allowAddon==='1':true).map(([k,t,n])=>'<div class="counter"><span class="mute">'+t+'</span><b>'+S[k]+'</b><div><button data-c="'+k+'" data-d="-1" aria-label="'+t+' minus one">−</button><button data-c="'+k+'" data-d="1" aria-label="'+t+' plus one">+</button></div>'+'</div>').join('');
+  const CN=[['entries',tx('Entries'),''],['alive',tx('Players left'),''],['rebuys',tx('Rebuys'),''],['addons',tx('Add-ons'),'']];
+  $('counters').innerHTML=CN.filter(([k])=>k==='rebuys'?S.allowRebuy==='1':k==='addons'?S.allowAddon==='1':true).map(([k,t,n])=>'<div class="counter"><span class="mute">'+t+'</span><b>'+S[k]+'</b><div><button data-c="'+k+'" data-d="-1" aria-label="'+t+' '+tx('minus one')+'">−</button><button data-c="'+k+'" data-d="1" aria-label="'+t+' '+tx('plus one')+'">+</button></div>'+'</div>').join('');
 }
 function renderStructure(){
   let n=0;const ua=S.useAnte==='1';$('thAnte').hidden=!ua;
   $('lvTable').innerHTML=S.levels.map((l,i)=>{const cls=(i===S.cur?'cur ':'')+(l.t==='B'?'brk':'');
-    const num=l.t==='B'?'Break':(++n);
+    const num=l.t==='B'?tx('Break'):(++n);
     const f=(k)=>'<td><input type="number" min="0" id="lv'+i+k+'" data-i="'+i+'" data-f="'+k+'" value="'+l[k]+'" aria-label="'+k+'"></td>';
     const last=i===S.levels.length-1&&l.t==='L';
-    return '<tr class="'+cls+'"><td>'+num+'</td>'+(last?'<td class="inf" title="The last level runs until there is a winner">∞</td>':f('min'))+(l.t==='B'?'<td></td><td></td>'+(ua?'<td></td>':''):f('sb')+f('bb')+(ua?f('ante'):''))+
-    '<td class="acts">'+(l.t==='L'?'<button data-ins="'+i+'" title="Add a level below" aria-label="Add a level below">+</button>'+(S.useBreaks!=='0'?'<button data-brk="'+i+'" class="cup" aria-pressed="'+(S.levels[i+1]?.t==='B')+'" title="Break after this level" aria-label="Break after level '+n+'">☕</button>':''):'')+
-    '<button data-go="'+i+'" title="Jump here">Go</button><button data-del="'+i+'" title="Remove" aria-label="Remove row">✕</button></td></tr>'}).join('');
+    return '<tr class="'+cls+'"><td>'+num+'</td>'+(last?'<td class="inf" title="'+tx('The last level runs until there is a winner')+'">∞</td>':f('min'))+(l.t==='B'?'<td></td><td></td>'+(ua?'<td></td>':''):f('sb')+f('bb')+(ua?f('ante'):''))+
+    '<td class="acts">'+(l.t==='L'?'<button data-ins="'+i+'" title="'+tx('Add a level below')+'" aria-label="'+tx('Add a level below')+'">+</button>'+(S.useBreaks!=='0'?'<button data-brk="'+i+'" class="cup" aria-pressed="'+(S.levels[i+1]?.t==='B')+'" title="'+tx('Break after this level')+'" aria-label="'+tx('Break after level {n}',{n})+'">☕</button>':''):'')+
+    '<button data-go="'+i+'" title="'+tx('Jump here')+'">'+tx('Go')+'</button><button data-del="'+i+'" title="'+tx('Remove')+'" aria-label="'+tx('Remove row')+'">✕</button></td></tr>'}).join('');
 }
 function syncFields(){document.querySelectorAll('[data-k]').forEach(e=>{if(document.activeElement!==e)e.value=S[e.dataset.k]});$('round').value=S.round;
-  const fc=S.stackFromChips==='1';$('startStack').readOnly=fc;$('stackNote').textContent=fc?'The starting stack is added up from the chips. Change it under Chips.':''}
+  const fc=S.stackFromChips==='1';$('startStack').readOnly=fc;$('stackNote').textContent=fc?tx('The starting stack is added up from the chips. Change it under Chips.'):''}
 function renderSettings(){loadVoices();syncFields()}
 function renderAll(){syncOpen();renderClock();renderStats();renderStructure();renderChips();save()}
 
@@ -584,7 +595,7 @@ document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()
 addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'));
 $('play').onclick=()=>setRunning(!S.running);
 /* back on level 1 starts the clock over: full time, paused */
-function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;S.alive=S.entries;disarmBust();wake(false);goto(0,false);toast('Clock reset to the start, all '+S.entries+' players back in')}}
+function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;S.alive=S.entries;disarmBust();wake(false);goto(0,false);toast(tx('Clock reset to the start, all {n} players back in',{n:S.entries}))}}
 $('prev').onclick=back;
 $('nextb').onclick=()=>goto(S.cur+1,true);
 /* drag the red bar to set the time left */
@@ -599,8 +610,8 @@ function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(
 $('testSnd').onclick=()=>{const o=S.sound,v=S.voice;testing=true;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v;testing=false};
 $('testStart').onclick=()=>{const v=S.voice;S.voice='1';shuffleUp();S.voice=v};
 $('voiceName').addEventListener('change',e=>{S.voiceName=e.target.value;save()});
-$('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}else await document.exitFullscreen()}catch(e){document.body.classList.toggle('fs');fsLabel();if(!matchMedia('(pointer:coarse)').matches)toast(document.body.classList.contains('fs')?'Menu hidden. Press F to show it.':'Menu shown')}};
-const fsLabel=()=>{$('full').textContent=document.body.classList.contains('fs')?'Exit full screen':'Full screen'};
+$('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}else await document.exitFullscreen()}catch(e){document.body.classList.toggle('fs');fsLabel();if(!matchMedia('(pointer:coarse)').matches)toast(document.body.classList.contains('fs')?tx('Menu hidden. Press F to show it.'):tx('Menu shown'))}};
+const fsLabel=()=>{$('full').textContent=document.body.classList.contains('fs')?tx('Exit full screen'):tx('Full screen')};
 document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('fs',!!document.fullscreenElement);fsLabel()});
 document.addEventListener('webkitfullscreenchange',()=>{document.body.classList.toggle('fs',!!(document.fullscreenElement||document.webkitFullscreenElement));fsLabel()});
 function count(k,d){
@@ -611,31 +622,31 @@ function count(k,d){
   renderStats();renderClock();save()}
 /* bust needs a second press within 4 seconds, so a stray tap near Start never removes a player */
 let bustArm=0,bustT=0;
-function disarmBust(){bustArm=0;clearTimeout(bustT);const b=$('qBust');b.classList.remove('armed');b.textContent='Bust player'}
-$('qBust').onclick=()=>{if(S.alive<=1){disarmBust();toast('Only one player left');return}
-  if(!bustArm){bustArm=1;const b=$('qBust');b.classList.add('armed');b.textContent='Press again to bust';clearTimeout(bustT);bustT=setTimeout(disarmBust,4000);return}
-  disarmBust();count('alive',-1);toast(S.alive+' players left')};
-$('qRebuy').onclick=()=>{count('rebuys',1);toast('Rebuy added: '+S.rebuys+' rebuys')};
-$('qAddon').onclick=()=>{count('addons',1);toast('Add-on added: '+S.addons+' add-ons')};
+function disarmBust(){bustArm=0;clearTimeout(bustT);const b=$('qBust');b.classList.remove('armed');b.textContent=tx('Bust player')}
+$('qBust').onclick=()=>{if(S.alive<=1){disarmBust();toast(tx('Only one player left'));return}
+  if(!bustArm){bustArm=1;const b=$('qBust');b.classList.add('armed');b.textContent=tx('Press again to bust');clearTimeout(bustT);bustT=setTimeout(disarmBust,4000);return}
+  disarmBust();count('alive',-1);toast(tx('{n} players left',{n:S.alive}))};
+$('qRebuy').onclick=()=>{count('rebuys',1);toast(tx('Rebuy added: {n} rebuys',{n:S.rebuys}))};
+$('qAddon').onclick=()=>{count('addons',1);toast(tx('Add-on added: {n} add-ons',{n:S.addons}))};
 $('counters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)count(b.dataset.c,+b.dataset.d)});
 $('chipTable').addEventListener('input',e=>{const x=e.target,i=+x.dataset.ci,c=chipList()[i];if(!c||!x.dataset.cf)return;
   c[x.dataset.cf]=x.dataset.cf==='c'?x.value:Math.max(0,+x.value||0);$('cw'+i).textContent=fmtN((+c.v||0)*(+c.q||0));
   fromChips();renderChipSum();syncFields();renderStats();save()});
 /* a changed value moves the chip to its place once you leave the field */
 $('chipTable').addEventListener('change',e=>{if(e.target.dataset.cf!=='v')return;const was=JSON.stringify(S.chips);sortChips();if(JSON.stringify(S.chips)!==was){e.target.blur();renderChips();save()}});
-$('chipTable').addEventListener('click',e=>{const d=e.target.closest('[data-cdel]');if(!d)return;if(chipList().length<2){toast('Keep at least one chip');return}
+$('chipTable').addEventListener('click',e=>{const d=e.target.closest('[data-cdel]');if(!d)return;if(chipList().length<2){toast(tx('Keep at least one chip'));return}
   S.chips.splice(+d.dataset.cdel,1);fromChips();renderChips();syncFields();renderStats();save()});
 $('addChip').onclick=()=>{if(!Array.isArray(S.chips))S.chips=[];const top=Math.max(0,...S.chips.map(c=>+c.v||0));S.chips.push({c:'#2f6fd6',v:top?top*5:25,q:0});renderChips();renderStats();save()};
 $('customPay').addEventListener('input',e=>{S.customPay=e.target.value.trim()===autoSplit().join(', ')?'':e.target.value;renderStats();save()});
 $('customPay').addEventListener('blur',renderStats);
-$('autoPay').onclick=()=>{S.customPay='';renderStats();save();toast('Automatic split restored')};
+$('autoPay').onclick=()=>{S.customPay='';renderStats();save();toast(tx('Automatic split restored'))};
 $('round').addEventListener('change',e=>{S.round=e.target.value;renderStats();save()});
 document.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{const k=e.dataset.k;S[k]=e.type==='number'?(+e.value||0):e.value;if(k==='useBreaks')applyBreaks();fromChips();syncFields();renderClock();renderStats();renderStructure();save()}));
 $('lvTable').addEventListener('input',e=>{const x=e.target;if(!x.dataset.f)return;const l=S.levels[+x.dataset.i];l[x.dataset.f]=Math.max(0,+x.value||0);
   if(+x.dataset.i===S.cur&&x.dataset.f==='min'&&!S.running)S.left=dur(S.cur);renderClock();renderStats();save()});
 $('lvTable').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),d=e.target.closest('[data-del]'),ins=e.target.closest('[data-ins]'),bk=e.target.closest('[data-brk]');
   if(ins)insLevel(+ins.dataset.ins);if(bk)togBreak(+bk.dataset.brk);
-  if(g){goto(+g.dataset.go,false);toast('Jumped to this level')}
+  if(g){goto(+g.dataset.go,false);toast(tx('Jumped to this level'))}
   if(d&&S.levels.length>1){const i=+d.dataset.del;S.levels.splice(i,1);if(i<S.cur)S.cur--;else if(i===S.cur){S.cur=Math.min(S.cur,S.levels.length-1);if(S.running)S.endAt=now()+dur(S.cur);else S.left=dur(S.cur)}renderAll()}});
 /* insert a level below row i, blinds between it and the next level */
 function insertAt(at,row){S.levels.splice(at,0,row);if(at<=S.cur)S.cur++;renderAll()}
@@ -673,7 +684,7 @@ function renderClocks(){
     const d=document.createElement('div');d.className='counter';
     const h=document.createElement('b');h.style.fontSize='26px';h.textContent=c.name||'Clock';
     const m=document.createElement('span');m.className='mute';
-    m.textContent='Code '+id+' · '+(l.t==='B'?'Break':'Level '+(c.levels.slice(0,p.cur+1).filter(x=>x.t==='L').length)+', '+l.sb+'/'+l.bb)+' · '+mmss(p.rem)+(c.running?' running':' paused')+' · '+(c.alive||0)+' players';
+    m.textContent='Code '+id+' · '+(l.t==='B'?tx('Break'):'Level '+(c.levels.slice(0,p.cur+1).filter(x=>x.t==='L').length)+', '+l.sb+'/'+l.bb)+' · '+mmss(p.rem)+(c.running?' running':' paused')+' · '+(c.alive||0)+' players';
     const row=document.createElement('div');
     const o=document.createElement('button');o.textContent=id===S.id?'Open now':'Open';o.disabled=id===S.id;o.dataset.open=id;
     const x=document.createElement('button');x.textContent='Remove';x.title='Removes it from this device only';x.dataset.del=id;
@@ -689,7 +700,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201038';let newVersion=null;
+const APP_VERSION='202612201043';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
