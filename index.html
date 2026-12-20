@@ -276,7 +276,7 @@ td.worth{color:var(--mute);white-space:nowrap}
       <label>Planned time to the last level<input id="planTime" readonly tabindex="-1"></label>
     </div>
     <p class="note presetCur" data-pc="blinds"></p>
-    <div class="row presets" data-pk="blinds"><label style="flex:1 1 200px">Saved blind structures<select data-p="list"></select></label><button data-p="load">Load</button><button data-p="del">Delete</button></div>
+    <div class="row presets" data-pk="blinds"><label style="flex:1 1 200px">Saved blind structures<select data-p="list"></select></label><button data-p="del">Delete</button></div>
     <div class="row presets saveRow" data-pk="blinds"><label style="flex:1 1 200px">Save the current setup as<input data-p="name" maxlength="40" placeholder="e.g. At home"></label><button data-p="save">Save</button></div>
     <p class="note" id="lvHelp">+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.</p>
     <div class="scroll"><table><thead><tr><th>#</th><th>Minutes</th><th>Small blind</th><th>Big blind</th><th id="thAnte">Ante</th><th></th></tr></thead><tbody id="lvTable"></tbody></table></div>
@@ -287,7 +287,7 @@ td.worth{color:var(--mute);white-space:nowrap}
   <div class="wrap">
     <h2>Tournament</h2>
     <p class="note presetCur" data-pc="tournament"></p>
-    <div class="row presets" data-pk="tournament"><label style="flex:1 1 200px">Saved tournaments<select data-p="list"></select></label><button data-p="load">Load</button><button data-p="del">Delete</button></div>
+    <div class="row presets" data-pk="tournament"><label style="flex:1 1 200px">Saved tournaments<select data-p="list"></select></label><button data-p="del">Delete</button></div>
     <div class="row presets saveRow" data-pk="tournament"><label style="flex:1 1 200px">Save the current setup as<input data-p="name" maxlength="40" placeholder="e.g. At home"></label><button data-p="save">Save</button></div>
     <div class="grid">
       <label>Tournament name<input id="name" data-k="name"></label>
@@ -316,7 +316,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     <h2>Chips</h2>
     <p class="note">The chips in your set and how many of each every player starts with.</p>
     <p class="note presetCur" data-pc="chips"></p>
-    <div class="row presets" data-pk="chips"><label style="flex:1 1 200px">Saved chip sets<select data-p="list"></select></label><button data-p="load">Load</button><button data-p="del">Delete</button></div>
+    <div class="row presets" data-pk="chips"><label style="flex:1 1 200px">Saved chip sets<select data-p="list"></select></label><button data-p="del">Delete</button></div>
     <div class="row presets saveRow" data-pk="chips"><label style="flex:1 1 200px">Save the current setup as<input data-p="name" maxlength="40" placeholder="e.g. At home"></label><button data-p="save">Save</button></div>
     <div class="scroll"><table><thead><tr><th>Colour</th><th>Value</th><th>Per player</th><th>Worth per player</th><th></th></tr></thead><tbody id="chipTable"></tbody></table></div>
     <div class="row"><button id="addChip">+ Add chip</button></div>
@@ -611,6 +611,7 @@ function renderPresets(){document.querySelectorAll('.presets [data-p=list]').for
   sr.hidden=!ch;if(ch&&cur&&!sr.contains(document.activeElement)){const i=sr.querySelector('input');if(!i.value)i.placeholder=cur}});
   const cl=$('chipBox').querySelector('span'),cn=curName('chips')&&presets('chips').some(x=>x.name===curName('chips'))?tx('Chips')+' · '+curName('chips'):tx('Chips');if(cl.textContent!==cn)cl.textContent=cn}
 let pDel=0;
+document.querySelectorAll('.presets [data-p=list]').forEach(sel=>sel.addEventListener('change',()=>{const k=sel.closest('[data-pk]').dataset.pk,n=sel.value,x=presets(k).find(p=>p.name===n);if(!x||n===curName(k)&&!changed(k))return;PK[k].set(JSON.parse(JSON.stringify(x)));setCur(k,n);renderAll();toast(tx('Loaded {n}',{n}))}));
 document.querySelectorAll('.presets').forEach(row=>row.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const k=row.dataset.pk,act=b.dataset.p;
   const box=row.parentElement,sel=box.querySelector(`[data-pk=${k}] [data-p=list]`),inp=box.querySelector(`[data-pk=${k}] [data-p=name]`);
   if(act==='save'){const n=inp.value.trim();if(!n){toast(tx('Give it a name first'));inp.focus();return}const L=presets(k).filter(x=>x.name!==n);L.push({name:n,...PK[k].get()});L.sort((a,b)=>a.name.localeCompare(b.name));S.presets[k]=L;setCur(k,n);inp.value='';renderPresets();sel.value=n;save();toast(tx('Saved as {n}',{n}));return}
@@ -756,7 +757,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201144';let newVersion=null;
+const APP_VERSION='202612201209';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
