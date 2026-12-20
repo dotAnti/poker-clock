@@ -332,6 +332,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     <p class="note">The voice comes from your computer or phone. Announcements follow the language you choose, if your device has a voice for it. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
     <h3>Keyboard</h3>
     <p class="note">Space start or pause · ← → previous or next level · F full screen · B twice to bust a player</p>
+    <p class="note mute" id="verLine"></p>
     <p class="note">Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.</p>
   </div>
 </section>
@@ -707,7 +708,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201101';let newVersion=null;
+const APP_VERSION='202612201107';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -777,7 +778,7 @@ function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;r
     if(!v||(S.rev||0)>(v.rev||0)){push();return}
     if(v.rev===S.rev&&v.by===S.by)return;applyRemote(v)},e=>console.warn('read',e))}
 function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}if(Date.now()<holdUntil)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).then(()=>{fails=0}).catch(e=>{fails++;holdUntil=Date.now()+Math.min(60000,2000*2**fails);console.warn('write failed',e.code||e)})}
-function applyRemote(v){const dev={},was=S.cur,id=S.id,fresh=freshStart();DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
+function applyRemote(v){window.__pcdbg?.('remote update');const dev={},was=S.cur,id=S.id,fresh=freshStart();DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
   Object.assign(S,v,dev,{id});{const D=defaults();for(const k in D)if(S[k]===undefined)S[k]=D[k]}S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
   pickSpeaker(lastAll);if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
@@ -798,6 +799,25 @@ $('joinBtn').onclick=()=>join($('joinCode').value);
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join(e.target.value)});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
+/* debug overlay for the iPhone scroll jump: ?debug in the URL, or tap the version line in Settings 5 times */
+{const ver=document.getElementById('verLine');ver.textContent='Version '+APP_VERSION;let vt=0,vn=0;ver.addEventListener('click',()=>{vn=Date.now()-vt<800?vn+1:1;vt=Date.now();if(vn>=5){vn=0;try{localStorage.setItem('pc.debug','1')}catch(e){}startDebug()}});}
+function startDebug(){if(document.getElementById('dbgBox'))return;
+  const box=document.createElement('pre');box.id='dbgBox';box.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99;max-height:38vh;overflow:auto;margin:0;padding:6px 8px;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.85);color:#9f9;border-radius:8px;white-space:pre-wrap';document.documentElement.appendChild(box);
+  const L=[],t0=performance.now(),log=m=>{L.push(((performance.now()-t0)/1000).toFixed(2)+' '+m);if(L.length>40)L.shift();box.textContent='DEBUG (tap 3x to turn off)\n'+L.slice().reverse().join('\n')};window.__pcdbg=log;
+  const B=document.body,sy=()=>Math.round(Math.max(scrollY,B.scrollTop)),hh=()=>Math.max(document.documentElement.scrollHeight,B.scrollHeight);
+  let touching=false,lastY=sy(),lastH=hh(),lastVH=innerHeight;
+  addEventListener('touchstart',()=>{touching=true},{passive:true,capture:true});
+  addEventListener('touchend',()=>{touching=false;log('touchend y='+sy());const tE=performance.now();let py=sy(),ph=hh(),tr=[];const step=()=>{const y=sy(),h=hh(),ms=Math.round(performance.now()-tE);if(y!==py||h!==ph){tr.push(ms+':'+y+(h!==ph?'/H'+h:''));py=y;ph=h}if(touching)return;if(ms<2000)requestAnimationFrame(step);else if(tr.length)log('after: '+tr.slice(0,14).join(' ')+(tr.length>14?' …':''))};requestAnimationFrame(step)},{passive:true,capture:true});
+  addEventListener('scroll',e=>{const y=sy();if(!touching&&lastY-y>30)log('JUMP '+lastY+'→'+y+' on '+(e.target===document?'doc':e.target.tagName)+' H='+hh()+' vh='+innerHeight+' focus='+(document.activeElement?.id||document.activeElement?.tagName));lastY=y},{passive:true,capture:true});
+  addEventListener('resize',()=>log('resize '+innerWidth+'x'+innerHeight));
+  visualViewport?.addEventListener('resize',()=>log('vv resize h='+Math.round(visualViewport.height)));
+  visualViewport?.addEventListener('scroll',()=>{if(!touching)log('vv scroll top='+Math.round(visualViewport.offsetTop)+' pageTop='+Math.round(visualViewport.pageTop))});
+  document.addEventListener('focusin',e=>log('focus '+(e.target.id||e.target.tagName)));
+  document.addEventListener('visibilitychange',()=>log('visibility '+document.visibilityState));
+  setInterval(()=>{const H=hh();if(H!==lastH){log('height '+lastH+'→'+H+' y='+sy());lastH=H}if(innerHeight!==lastVH){log('innerHeight '+lastVH+'→'+innerHeight);lastVH=innerHeight}},100);
+  log('start '+navigator.userAgent.replace(/.*(OS [\d_]+).*/,'$1')+' standalone='+(navigator.standalone||matchMedia('(display-mode: standalone)').matches)+' v='+APP_VERSION+' touch='+TOUCH+' bodyScroll='+getComputedStyle(B).overflowY+' H='+lastH+' vh='+innerHeight);
+  let taps=0,tt=0;box.addEventListener('click',()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,800);if(taps>=3){try{localStorage.removeItem('pc.debug')}catch(e){}box.remove()}})}
+if(/[?&]debug\b/.test(location.search)||localStorage.getItem('pc.debug')==='1')startDebug();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
 </script>
