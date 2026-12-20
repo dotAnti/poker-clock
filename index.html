@@ -144,10 +144,10 @@ th{white-space:nowrap}
 .note:empty{display:none}
 #counters{align-items:stretch}.counter{align-content:start}
 /* chips */
-#chipRow{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px;margin-top:8px;justify-items:center}
-.pchip{width:100%;max-width:76px;aspect-ratio:1;border-radius:50%;container-type:inline-size;display:grid;place-items:center;background:radial-gradient(circle,var(--c) 0 66%,var(--s) 67% 69%,transparent 70%),repeating-conic-gradient(var(--c) 0 30deg,var(--s) 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.25)}
-.pchip b.l3{font-size:38cqi}.pchip b.l4{font-size:31cqi}
-.pchip b{font:800 46cqi/1 var(--num);color:var(--t);letter-spacing:-.03em;text-shadow:0 0 3px var(--o),0 1px 0 var(--o)}
+#chipRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px 12px;margin-top:8px}
+.crow{display:flex;align-items:center;gap:10px}
+.pchip{width:44px;height:44px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--c) 0 52%,var(--s) 53% 57%,var(--c) 58% 66%,transparent 67%),repeating-conic-gradient(var(--c) 0 30deg,var(--s) 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.25)}
+.crow b{font:700 clamp(24px,2.4vw,34px)/1 var(--num);font-variant-numeric:tabular-nums}
 td input[type=color]{min-width:56px;width:64px;padding:3px}
 td.worth{color:var(--mute);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.bar i,#toast,button{transition:none}}
@@ -477,8 +477,7 @@ function chipStyle(c){const light=chipInk(c.c);return '--c:'+c.c+';--s:'+(light?
 const short=v=>v>=1000&&v%1000===0?v/1000+'K':v>=1000&&v%100===0?(v/1000)+'K':fmtN(v);
 function renderChipRow(){const L=chipList().filter(c=>+c.v>0).slice().sort((a,b)=>a.v-b.v);
   $('chipBox').hidden=S.showChips==='0'||!L.length;
-  $('chipRow').style.setProperty('--n',Math.max(4,L.length));
-  $('chipRow').innerHTML=L.map(c=>'<div class="pchip" style="'+chipStyle(c)+'" title="'+fmtN(c.v)+'"><b class="l'+Math.min(4,String(short(+c.v)).length)+'">'+short(+c.v)+'</b></div>').join('')}
+  $('chipRow').innerHTML=L.map(c=>'<div class="crow" title="'+fmtN(c.v)+'"><i class="pchip" style="'+chipStyle(c)+'"></i><b>'+short(+c.v)+'</b></div>').join('')}
 function sortChips(){if(Array.isArray(S.chips))S.chips.sort((a,b)=>(+a.v||0)-(+b.v||0))}
 function renderChips(){if($('chipTable').contains(document.activeElement))return;sortChips();
   $('chipTable').innerHTML=chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="Colour"></td>'+
@@ -662,7 +661,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200806';let newVersion=null;
+const APP_VERSION='202612200811';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
