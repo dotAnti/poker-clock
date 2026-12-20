@@ -1,18 +1,18 @@
 {
   "rules": {
-    "clocks": {
-      "$id": {
-        ".read": "auth != null",
-        ".write": "auth != null && $id.matches(/^[A-Z2-9]{6}$/)",
-        ".validate": "!newData.exists() || newData.hasChildren(['levels','rev'])"
+    "members": {
+      ".read": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'admin'",
+      "$key": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email.toLowerCase().replace('.', ',') == $key",
+        ".write": "auth != null && auth.token.email_verified == true && (root.child('members/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'admin' || (!root.child('members').exists() && auth.token.email.toLowerCase().replace('.', ',') == $key && newData.child('role').val() == 'admin'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['email', 'role']) && (newData.child('role').val() == 'admin' || newData.child('role').val() == 'member'))"
       }
     },
-    "presence": {
+    "clocks": {
       "$id": {
-        ".read": "auth != null",
-        "$uid": {
-          ".write": "auth != null && auth.uid == $uid"
-        }
+        ".read": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists()",
+        ".write": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && $id.matches(/^[A-Z2-9]{6}$/)",
+        ".validate": "!newData.exists() || newData.hasChildren(['levels','rev'])"
       }
     }
   }
