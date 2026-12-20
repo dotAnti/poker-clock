@@ -145,8 +145,9 @@ th{white-space:nowrap}
 #counters{align-items:stretch}.counter{align-content:start}
 /* chips */
 #chipRow{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px;margin-top:8px;justify-items:center}
-.pchip{width:100%;max-width:76px;aspect-ratio:1;border-radius:50%;container-type:inline-size;display:grid;place-items:center;background:radial-gradient(circle,#fffdf6 0 54%,var(--s) 55% 58%,var(--c) 59% 68%,transparent 69%),repeating-conic-gradient(var(--c) 0 30deg,var(--s) 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.25)}
-.pchip b{font:700 34cqi/1 var(--num);color:#111;letter-spacing:-.02em;text-shadow:none}
+.pchip{width:100%;max-width:76px;aspect-ratio:1;border-radius:50%;container-type:inline-size;display:grid;place-items:center;background:radial-gradient(circle,var(--c) 0 66%,var(--s) 67% 69%,transparent 70%),repeating-conic-gradient(var(--c) 0 30deg,var(--s) 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.25)}
+.pchip b.l3{font-size:38cqi}.pchip b.l4{font-size:31cqi}
+.pchip b{font:800 46cqi/1 var(--num);color:var(--t);letter-spacing:-.03em;text-shadow:0 0 3px var(--o),0 1px 0 var(--o)}
 td input[type=color]{min-width:56px;width:64px;padding:3px}
 td.worth{color:var(--mute);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.bar i,#toast,button{transition:none}}
@@ -209,6 +210,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     <div class="stat"><span>Average stack</span><b id="sAvg">0</b><em id="sAvgBB"></em></div>
     <div class="stat"><span>Prize pool</span><b id="sPool">0</b></div>
     <div class="stat"><span id="sBreakL">Next break in</span><b id="sBreak">–</b></div>
+    <div class="stat"><span>Time played</span><b id="sPlayed">0:00</b><em>breaks included</em></div>
     <div class="stat wide"><span>Payouts</span><ol id="pays"></ol></div>
     <div class="quick wide">
       <button id="qBust">Bust player</button>
@@ -419,9 +421,9 @@ let wl;async function wake(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.running)wake(true)});
 
 /* clock control */
-function setRunning(on){if(on===S.running)return;syncOpen();if(on&&freshStart())shuffleUp();if(on){S.started=true;actx();S.endAt=S.open?now()-S.left:now()+S.left}else S.left=Math.max(0,S.open?now()-S.endAt:S.endAt-now());S.running=on;wake(on);renderClock();save()}
+function setRunning(on){if(on===S.running)return;syncOpen();if(on&&freshStart())shuffleUp();if(on){S.started=true;S.runFrom=now();actx();S.endAt=S.open?now()-S.left:now()+S.left}else{stopPlayed();S.left=Math.max(0,S.open?now()-S.endAt:S.endAt-now())}S.running=on;wake(on);renderClock();save()}
 function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;S.open=isOpen(i);if(S.open){if(S.running)S.endAt=now();else S.left=0}else if(S.running)S.endAt=now()+dur(i);else S.left=dur(i);lastSec=null;if(sound){sLevel();announce()}renderAll()}
-function advanceAuto(){syncOpen();let moved=false;while(S.running&&!S.open&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.open=isOpen(S.cur);if(!S.open)S.endAt+=dur(S.cur);moved=true}else{S.running=false;S.left=0;wake(false)}}
+function advanceAuto(){syncOpen();let moved=false;while(S.running&&!S.open&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.open=isOpen(S.cur);if(!S.open)S.endAt+=dur(S.cur);moved=true}else{stopPlayed();S.running=false;S.left=0;wake(false)}}
   if(moved){sLevel();announce()}lastSec=null;renderAll()}
 function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(rem()<0){S.running?S.endAt=now():S.left=0}renderClock();save()}
 
@@ -458,22 +460,25 @@ function renderOpen(){
   $('play').textContent=S.running?'Pause':'Start';
   $('sBreak').parentElement.hidden=true;
   const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
-/* planned time until the last level */
+/* time played so far, breaks included, and planned time until the last level */
+/* real time the clock has run since the start, so skipping levels doesn't add their minutes */
+function timePlayed(){return (S.playedMs||0)+(S.running&&S.runFrom?Math.max(0,now()-S.runFrom):0)}
+function stopPlayed(){if(S.runFrom){S.playedMs=(S.playedMs||0)+Math.max(0,now()-S.runFrom);S.runFrom=0}}
 const lastTimed=()=>S.levels.length-(lv(S.levels.length-1)?.t==='L'?1:0);
 function planTotal(){let ms=0;for(let i=0;i<lastTimed();i++)ms+=dur(i);return ms}
 /* the small clock in the header while a menu page is open, like a mini clock */
-function renderLive(){const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
+function renderLive(){const tp=mmss(timePlayed());if($('sPlayed').textContent!==tp)$('sPlayed').textContent=tp;const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
 /* chips */
 const chipList=()=>Array.isArray(S.chips)?S.chips:[];
 const chipSum=()=>chipList().reduce((a,c)=>a+(+c.v||0)*(+c.q||0),0);
 function fromChips(){if(S.stackFromChips==='1')S.startStack=chipSum()}
 function chipInk(hex){const n=parseInt((hex||'#ffffff').slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150}
-function chipStyle(c){const light=chipInk(c.c);return '--c:'+c.c+';--s:'+(light?'#2a2a2a':'#f5f0e4')+';--t:'+(light?'#1a1a1a':'#fff')}
+function chipStyle(c){const light=chipInk(c.c);return '--c:'+c.c+';--s:'+(light?'#2a2a2a':'#f5f0e4')+';--t:'+(light?'#111':'#fff')+';--o:'+(light?'rgba(255,255,255,.6)':'rgba(0,0,0,.6)')}
 const short=v=>v>=1000&&v%1000===0?v/1000+'K':v>=1000&&v%100===0?(v/1000)+'K':fmtN(v);
 function renderChipRow(){const L=chipList().filter(c=>+c.v>0).slice().sort((a,b)=>a.v-b.v);
   $('chipBox').hidden=S.showChips==='0'||!L.length;
   $('chipRow').style.setProperty('--n',Math.max(4,L.length));
-  $('chipRow').innerHTML=L.map(c=>'<div class="pchip" style="'+chipStyle(c)+'" title="'+fmtN(c.v)+'"><b>'+short(+c.v)+'</b></div>').join('')}
+  $('chipRow').innerHTML=L.map(c=>'<div class="pchip" style="'+chipStyle(c)+'" title="'+fmtN(c.v)+'"><b class="l'+Math.min(4,String(short(+c.v)).length)+'">'+short(+c.v)+'</b></div>').join('')}
 function sortChips(){if(Array.isArray(S.chips))S.chips.sort((a,b)=>(+a.v||0)-(+b.v||0))}
 function renderChips(){if($('chipTable').contains(document.activeElement))return;sortChips();
   $('chipTable').innerHTML=chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="Colour"></td>'+
@@ -559,7 +564,7 @@ document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()
 addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'));
 $('play').onclick=()=>setRunning(!S.running);
 /* back on level 1 starts the clock over: full time, paused */
-function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;wake(false);goto(0,false);toast('Clock reset to the start')}}
+function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;wake(false);goto(0,false);toast('Clock reset to the start')}}
 $('prev').onclick=back;
 $('nextb').onclick=()=>goto(S.cur+1,true);
 /* drag the red bar to set the time left */
@@ -657,7 +662,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200802';let newVersion=null;
+const APP_VERSION='202612200806';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
