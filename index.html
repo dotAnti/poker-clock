@@ -207,12 +207,12 @@ td.worth{color:var(--mute);white-space:nowrap}
   </div>
   <aside>
     <div class="stat wide" id="chipBox"><span>Chips</span><div id="chipRow"></div></div>
-    <div class="stat"><span>Players left</span><b id="sAlive">0</b><em id="sEntries"></em></div>
     <div class="quick wide">
       <button id="qBust">Bust player</button>
       <button id="qRebuy" data-need="allowRebuy">Rebuy</button>
       <button id="qAddon" data-need="allowAddon">Add-on</button>
     </div>
+    <div class="stat"><span>Players left</span><b id="sAlive">0</b><em id="sEntries"></em></div>
     <div class="stat"><span>Average stack</span><b id="sAvg">0</b><em id="sAvgBB"></em></div>
     <div class="stat"><span>Prize pool</span><b id="sPool">0</b></div>
     <div class="stat"><span id="sBreakL">Next break in</span><b id="sBreak">–</b></div>
@@ -672,7 +672,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200929';let newVersion=null;
+const APP_VERSION='202612200932';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
