@@ -587,8 +587,10 @@ function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(
 $('testSnd').onclick=()=>{const o=S.sound,v=S.voice;testing=true;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v;testing=false};
 $('testStart').onclick=()=>{const v=S.voice;S.voice='1';shuffleUp();S.voice=v};
 $('voiceName').addEventListener('change',e=>{S.voiceName=e.target.value;save()});
-$('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}else await document.exitFullscreen()}catch(e){document.body.classList.toggle('fs');toast(document.body.classList.contains('fs')?'Menu hidden. Press F to show it.':'Menu shown')}};
-document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
+$('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}else await document.exitFullscreen()}catch(e){document.body.classList.toggle('fs');fsLabel();toast(document.body.classList.contains('fs')?'Menu hidden. Press F to show it.':'Menu shown')}};
+const fsLabel=()=>{$('full').textContent=document.body.classList.contains('fs')?'Exit full screen':'Full screen'};
+document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('fs',!!document.fullscreenElement);fsLabel()});
+document.addEventListener('webkitfullscreenchange',()=>{document.body.classList.toggle('fs',!!(document.fullscreenElement||document.webkitFullscreenElement));fsLabel()});
 function count(k,d){
   if(k==='entries'){S.entries=Math.max(0,S.entries+d);S.alive=Math.max(0,S.alive+d)}
   else if(k==='alive')S.alive=Math.max(0,Math.min(S.entries,S.alive+d));
@@ -670,7 +672,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200922';let newVersion=null;
+const APP_VERSION='202612200925';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
