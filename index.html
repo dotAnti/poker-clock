@@ -583,7 +583,10 @@ function renderAll(){syncOpen();renderClock();renderStats();renderStructure();re
 /* tick */
 setInterval(()=>{if(!S)return;syncOpen();if(S.running&&!S.open){const r=rem();if(r<=0){advanceAuto();return}
   const s=Math.ceil(r/1000);if(s!==lastSec){if(lastSec!==null){if(s===S.warnSec&&S.warnSec>0){sWarn();sayWarn(s)}else if(s<=5&&s>0)sTick()}lastSec=s}}
-  renderClock()},250);
+  if(!scrollBusy())renderClock()},250);
+/* iPhone: updating the clock while a finger or a fling is moving the page made iOS snap the scroll back ~100px. Hold the on-screen update until the page is still (sound and level changes keep running) */
+let touchOn=false,lastScrollT=0;addEventListener('touchstart',()=>{touchOn=true},{passive:true,capture:true});addEventListener('touchend',()=>{touchOn=false;lastScrollT=performance.now()},{passive:true,capture:true});addEventListener('touchcancel',()=>{touchOn=false},{passive:true,capture:true});addEventListener('scroll',()=>{lastScrollT=performance.now()},{passive:true,capture:true});
+function scrollBusy(){return TOUCH&&(touchOn||performance.now()-lastScrollT<350)}
 
 /* events */
 const isMenuOpen=()=>$('menu').classList.contains('open');
@@ -708,7 +711,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201107';let newVersion=null;
+const APP_VERSION='202612201116';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
