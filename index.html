@@ -17,6 +17,8 @@
 --txt:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{height:auto}body{min-height:100vh;min-height:100dvh}
+/* some iOS web views (e.g. in-app browsers) clamp scrolling ~100px short of the real bottom and snap back: give phones room below the content */
+@media(pointer:coarse){body:not(.fs){padding-bottom:120px}}
 body{margin:0;background:radial-gradient(120% 90% at 50% 35%,#15513c 0%,var(--bg) 55%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.5 var(--txt);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
@@ -689,7 +691,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200957';let newVersion=null;
+const APP_VERSION='202612201002';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
