@@ -5,7 +5,11 @@
       "$key": {
         ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.toLowerCase().replace('.', ',') == $key",
         ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (root.child('members/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'admin' || (!root.child('members').exists() && auth.token.email.toLowerCase().replace('.', ',') == $key && newData.child('role').val() == 'admin'))",
-        ".validate": "!newData.exists() || (newData.hasChildren(['email', 'role']) && (newData.child('role').val() == 'admin' || newData.child('role').val() == 'member'))"
+        ".validate": "!newData.exists() || (newData.hasChildren(['email', 'role']) && (newData.child('role').val() == 'admin' || newData.child('role').val() == 'member'))",
+        "seen": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.toLowerCase().replace('.', ',') == $key && data.parent().exists()",
+          ".validate": "newData.isNumber()"
+        }
       }
     },
     "clocks": {
