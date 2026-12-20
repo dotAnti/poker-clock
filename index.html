@@ -26,6 +26,10 @@ button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:
 input,select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;font-size:16px;width:100%}
 [hidden]{display:none!important}
 input[readonly]{color:var(--mute);cursor:default}
+/* every field the same height, lined up at the top of its row */
+label{align-content:end}.grid{align-items:end}
+input,select{height:44px;line-height:normal}
+input[type=color]{height:44px}
 label{display:grid;gap:4px;color:var(--mute);font-size:14px}
 h2{font:600 clamp(26px,4vw,36px)/1.05 var(--num);margin:0 0 16px}
 h3{font-size:17px;margin:24px 0 10px}
@@ -135,6 +139,9 @@ nav button[aria-selected=true] .badge{background:var(--bg);color:var(--ink)}
  body.inset nav,body.inset nav[hidden]{display:grid!important;position:fixed;left:0;right:auto;top:var(--hh,66px);bottom:0;width:250px;border-radius:0 18px 0 0;align-content:start;overflow:auto;z-index:5}
  body.inset #menuBtn{display:none}
  body.inset section.on{margin-left:250px}}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;background:#05170f;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+th{white-space:nowrap}
+.note:empty{display:none}
 /* chips */
 #chipRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .pchip{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 13px/1 var(--num);color:var(--t);background:radial-gradient(circle,var(--c) 0 58%,var(--s) 59% 62%,transparent 63%),repeating-conic-gradient(var(--c) 0 30deg,var(--s) 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.25)}
@@ -260,10 +267,11 @@ td.worth{color:var(--mute);white-space:nowrap}
       <label>Tournament name<input id="name" data-k="name"></label>
       <label>Currency<input id="currency" data-k="currency"></label>
       <label>Buy-in<input id="buyin" data-k="buyin" type="number" min="0"></label>
-      <label>Starting stack<input id="startStack" data-k="startStack" type="number" min="0"><small id="stackNote"></small></label>
+      <label>Starting stack<input id="startStack" data-k="startStack" type="number" min="0"></label>
       <label>Rake or fees, %<input id="rake" data-k="rake" type="number" min="0" max="100"></label>
       <label>Late entry ends after level<input id="lateLevel" data-k="lateLevel" type="number" min="0"></label>
     </div>
+    <p class="note" id="stackNote"></p>
     <h3>Rebuys</h3>
     <div class="grid">
       <label>Rebuys allowed<select id="allowRebuy" data-k="allowRebuy"><option value="0">No</option><option value="1">Yes</option></select></label>
@@ -315,7 +323,7 @@ td.worth{color:var(--mute);white-space:nowrap}
   <div class="wrap">
     <h2>Sound &amp; settings</h2>
     <div class="grid">
-      <label>Warning before level ends, seconds<input id="warnSec" data-k="warnSec" type="number" min="0"></label>
+      <label>Warning before level end, sec<input id="warnSec" data-k="warnSec" type="number" min="0"></label>
       <label>Spoken announcements<select id="voice" data-k="voice"><option value="1">Yes</option><option value="0">No</option></select></label>
       <label>Voice<select id="voiceName"><option value="">Best available</option></select></label>
       <label>Speaking speed<select id="voiceRate" data-k="voiceRate"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option></select></label>
@@ -549,7 +557,7 @@ function renderStructure(){
     '<button data-go="'+i+'" title="Jump here">Go</button><button data-del="'+i+'" title="Remove" aria-label="Remove row">✕</button></td></tr>'}).join('');
 }
 function syncFields(){document.querySelectorAll('[data-k]').forEach(e=>{if(document.activeElement!==e)e.value=S[e.dataset.k]});$('round').value=S.round;
-  const fc=S.stackFromChips==='1';$('startStack').readOnly=fc;$('stackNote').textContent=fc?'Added up from the chips. Change it under Chips.':''}
+  const fc=S.stackFromChips==='1';$('startStack').readOnly=fc;$('stackNote').textContent=fc?'The starting stack is added up from the chips. Change it under Chips.':''}
 function renderSettings(){loadVoices();syncFields()}
 function renderAll(){syncOpen();renderClock();renderStats();renderStructure();renderChips();save()}
 
@@ -671,7 +679,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200755';let newVersion=null;
+const APP_VERSION='202612200758';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
