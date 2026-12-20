@@ -789,7 +789,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201502';let newVersion=null;
+const APP_VERSION='202612201504';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -889,7 +889,7 @@ function renderMembers(all){const L=Object.entries(all).map(([k,v])=>({k,...v}))
   const me=mkey(user.email),fmt=t=>t?new Date(t).toLocaleString(LOC,{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric',hour:'2-digit',minute:'2-digit'}):tx('Never signed in');
   const ul=$('memList');ul.replaceChildren(...L.map(m=>{const li=document.createElement('li'),sp=document.createElement('span'),em=document.createElement('em'),ni=document.createElement('input');ni.className='mname';ni.type='text';ni.value=m.name||'';ni.placeholder=tx('Name');ni.dataset.mname=m.k;ni.setAttribute('aria-label',tx('Name'));sp.append(ni,document.createElement('br'),m.email);em.textContent=(m.seen?tx('Last seen {t}',{t:fmt(m.seen)}):fmt(0))+(m.linkAt&&!m.seen?' · '+tx('login email sent {t}',{t:fmt(m.linkAt)}):'');sp.append(document.createElement('br'),em);li.append(sp);
     const rs=document.createElement('select');rs.dataset.role=m.k;rs.style.width='auto';rs.append(new Option(tx('Player'),'member'),new Option(tx('Admin'),'admin'));rs.value=m.role==='admin'?'admin':'member';rs.disabled=m.k===me;rs.title=m.k===me?tx('You cannot change your own type'):'';li.append(rs);
-    if(m.role!=='admin'){const sh=document.createElement('button');sh.textContent=tx('Send login email');sh.dataset.inv=m.email;sh.dataset.n=m.name||'';li.append(sh)}
+    if(m.k!==me){const sh=document.createElement('button');sh.textContent=tx('Send login email');sh.dataset.inv=m.email;sh.dataset.n=m.name||'';li.append(sh)}
     if(m.k!==mkey(user.email)){const b=document.createElement('button');b.textContent=memArm===m.k?tx('Press again to remove'):tx('Remove');b.dataset.mk=m.k;li.append(b)}return li}))}
 function mailLink(email,name){firebase.auth().sendSignInLinkToEmail(email,{url:location.origin+location.pathname,handleCodeInApp:true})
   .then(()=>{toast(tx('Login email sent to {e}',{e:name||email}));db.ref('members/'+mkey(email)+'/linkAt').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{})})
