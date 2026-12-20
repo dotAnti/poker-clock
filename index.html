@@ -410,7 +410,14 @@ let lastAnn={cur:-1,t:0};
 function announce(){if(!testing&&lastAnn.cur===S.cur&&Date.now()-lastAnn.t<30000)return;if(!testing)lastAnn={cur:S.cur,t:Date.now()};const l=lv(S.cur),p=lv(S.cur-1),x=tr();if(l.t==='B'){say(x.brk(l.min));return}
   let t=(p&&p.t==='B'?x.back+' ':'')+x.lvl(levelNo(S.cur),l.sb,l.bb,S.useAnte==='1'?l.ante:0);if(S.cur===S.levels.length-1)t+=' '+x.last;say(t)}
 /* start of the tournament: an excited announcer calls "Shuffle up and deal!", like the big tournament apps do. Our own voice, made by the device: always an English voice, a little higher and quicker */
-function shuffleUp(){if(!amSpeaker())return;if(S.voice!=='1'||!synth){sLevel();return}
+/* the start call is Kim's own recording, sounds/shuffle-up.mp3, played through Web Audio (unlocked on the first tap, also on iPhone); if it can't load, the device voice says it */
+let startBuf=null,startLoad=null;
+function loadStart(){if(startBuf||startLoad)return startLoad;const a=actx();if(!a)return null;
+  startLoad=fetch('sounds/shuffle-up.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(x=>startBuf=x).catch(()=>{startLoad=null;return null});return startLoad}
+function playStart(){const a=actx();if(!a||!startBuf)return false;try{const src=a.createBufferSource(),g=a.createGain();g.gain.value=1;src.buffer=startBuf;src.connect(g).connect(a.destination);src.start(a.currentTime+.05);return true}catch(e){return false}}
+document.addEventListener('pointerdown',()=>loadStart(),{once:true,capture:true});
+function shuffleUp(){if(!amSpeaker())return;if(startBuf){if(playStart())return}else{const l=loadStart();if(l){l.then(x=>{if(!x||!playStart())sayShuffle()});return}}sayShuffle()}
+function sayShuffle(){if(S.voice!=='1'||!synth){sLevel();return}
   try{synth.cancel();const u=new SpeechSynthesisUtterance('Shuffle up and deal!');const v=voices.find(v=>v.name===S.voiceName&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
     u.rate=1.05;u.pitch=1.25;u.volume=1;setTimeout(()=>synth.speak(u),150)}catch(e){}}
 const freshStart=()=>S.cur===0&&!S.started&&!S.running&&!S.open&&S.left>=dur(0)-1000&&dur(0)>0;
@@ -661,7 +668,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200811';let newVersion=null;
+const APP_VERSION='202612200820';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
