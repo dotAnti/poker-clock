@@ -1,17 +1,17 @@
 {
   "rules": {
     "members": {
-      ".read": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'admin'",
+      ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'admin'",
       "$key": {
-        ".read": "auth != null && auth.token.email_verified == true && auth.token.email.toLowerCase().replace('.', ',') == $key",
-        ".write": "auth != null && auth.token.email_verified == true && (root.child('members/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'admin' || (!root.child('members').exists() && auth.token.email.toLowerCase().replace('.', ',') == $key && newData.child('role').val() == 'admin'))",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email.toLowerCase().replace('.', ',') == $key",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (root.child('members/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'admin' || (!root.child('members').exists() && auth.token.email.toLowerCase().replace('.', ',') == $key && newData.child('role').val() == 'admin'))",
         ".validate": "!newData.exists() || (newData.hasChildren(['email', 'role']) && (newData.child('role').val() == 'admin' || newData.child('role').val() == 'member'))"
       }
     },
     "clocks": {
       "$id": {
-        ".read": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists()",
-        ".write": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && $id.matches(/^[A-Z2-9]{6}$/)",
+        ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists()",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && $id.matches(/^[A-Z2-9]{6}$/)",
         ".validate": "!newData.exists() || newData.hasChildren(['levels','rev'])"
       }
     }

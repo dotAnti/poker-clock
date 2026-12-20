@@ -781,7 +781,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201253';let newVersion=null;
+const APP_VERSION='202612201257';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -838,7 +838,7 @@ async function checkMember(){const k=mkey(user.email),r=db.ref('members/'+k);
   try{const x=await r.get();if(x.exists()){member=x.val();ls.set('pc.member',user.email);proceed();return}}
   catch(e){if(!/permission/i.test(e.code||e.message||'')){if(ls.get('pc.member')===user.email){member={role:'member'};proceed()}else showLogin('err',e);return}}
   try{await r.set({email:user.email,role:'admin',at:firebase.database.ServerValue.TIMESTAMP});member={role:'admin'};ls.set('pc.member',user.email);proceed();toast(tx('You are the first member and the admin'))}
-  catch(e){ls.set('pc.member','');showLogin('no')}}
+  catch(e){ls.set('pc.member','');showLogin('no');$('loginErr').textContent='('+(e.code||e.message||e)+')'}}
 function showLogin(why,e){$('login').hidden=false;$('gBtn').hidden=why==='no';$('gOut').hidden=why!=='no';
   $('loginTxt').textContent=why==='no'?tx('{e} is not invited yet. Ask the person who runs the clock to invite this email under Sound & settings, Access.',{e:user?.email||''}):tx('Sign in with the Google account you were invited with.');
   $('loginErr').textContent=why==='err'?loginMsg(e):''}
