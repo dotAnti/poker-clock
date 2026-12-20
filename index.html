@@ -122,20 +122,44 @@ html,button,a,input,select{touch-action:manipulation}
 .table .bar{width:min(100%,1200px)}
 @media(min-width:861px){#clock.on{grid-template-columns:minmax(0,1fr) minmax(0,300px);min-height:calc(100% - 64px)}}
 @media(min-height:700px){aside{align-content:center}}
+/* menu: two groups with counts, a sidebar while you set things up on a big screen */
+nav button{display:flex;align-items:center;gap:10px}
+.badge{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;min-width:28px;text-align:center;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.16);color:var(--ink)}
+.badge:empty{display:none}
+nav button[aria-selected=true] .badge{background:var(--bg);color:var(--ink)}
+.grp{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:8px 6px 0}
+.grp:empty{border-top:1px solid rgba(255,255,255,.12);padding:0;margin:4px 0}
+#backBtn{font-variant-numeric:tabular-nums}
+@media(min-width:861px){
+ body.inset nav,body.inset nav[hidden]{display:grid!important;position:fixed;left:0;right:auto;top:var(--hh,66px);bottom:0;width:250px;border-radius:0 18px 0 0;align-content:start;overflow:auto;z-index:5}
+ body.inset #menuBtn{display:none}
+ body.inset section.on{margin-left:250px}}
+/* chips */
+#chipRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pchip{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 13px/1 var(--num);color:var(--t);background:radial-gradient(circle,var(--c) 0 58%,var(--s) 59% 62%,transparent 63%),repeating-conic-gradient(var(--c) 0 30deg,var(--s) 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.25)}
+td input[type=color]{min-width:56px;width:64px;padding:3px}
+td.worth{color:var(--mute);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.bar i,#toast,button{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <img class="logo" alt="" width="36" height="36" src="favicon.png"><h1 id="tname">Poker tournament</h1><span id="liveDot" data-s="local"></span>
-  <button id="backBtn" hidden>← Back to clock</button>
+  <button id="backBtn" hidden aria-label="Back to clock">← Clock</button>
   <button id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu">☰</button>
   <nav id="menu" role="tablist" hidden>
     <button role="tab" data-tab="clocks" hidden>Clocks</button>
     <button role="tab" data-tab="clock" aria-selected="true" hidden>Clock</button>
-    <button role="tab" data-tab="players">Players &amp; prizes</button>
-    <button role="tab" data-tab="structure">Blind structure</button>
-    <button role="tab" data-tab="settings">Settings</button>
+    <div class="grp">Setup</div>
+    <button role="tab" data-tab="tournament"><span>Tournament</span></button>
+    <button role="tab" data-tab="players"><span>Players</span><em class="badge" id="bPlayers"></em></button>
+    <button role="tab" data-tab="chips"><span>Chips</span><em class="badge" id="bChips"></em></button>
+    <button role="tab" data-tab="structure"><span>Blinds</span><em class="badge" id="bLevels"></em></button>
+    <div class="grp">During play</div>
+    <button role="tab" data-tab="prizes"><span>Prizes</span><em class="badge" id="bPaid"></em></button>
+    <button role="tab" data-tab="stats"><span>Stats</span></button>
+    <div class="grp"></div>
+    <button role="tab" data-tab="settings"><span>Sound &amp; settings</span></button>
   </nav>
 </header>
 
@@ -171,6 +195,7 @@ html,button,a,input,select{touch-action:manipulation}
     </div>
   </div>
   <aside>
+    <div class="stat wide" id="chipBox"><span>Chips</span><div id="chipRow"></div></div>
     <div class="stat"><span>Players left</span><b id="sAlive">0</b><em id="sEntries"></em></div>
     <div class="stat"><span>Average stack</span><b id="sAvg">0</b><em id="sAvgBB"></em></div>
     <div class="stat"><span>Prize pool</span><b id="sPool">0</b></div>
@@ -187,8 +212,15 @@ html,button,a,input,select{touch-action:manipulation}
 
 <section id="players">
   <div class="wrap">
-    <h2>Players &amp; prizes</h2>
+    <h2>Players</h2>
     <div class="grid" id="counters"></div>
+    <p class="note">Bust players from the clock screen with the Bust player button, or with the B key.</p>
+  </div>
+</section>
+
+<section id="prizes">
+  <div class="wrap">
+    <h2>Prizes</h2>
     <h3>Prize pool</h3>
     <div class="grid">
       <div class="stat"><span>Collected</span><b id="pCollected">0</b></div>
@@ -209,30 +241,79 @@ html,button,a,input,select{touch-action:manipulation}
 
 <section id="structure">
   <div class="wrap">
-    <h2>Blind structure</h2>
+    <h2>Blinds</h2>
+    <div class="grid">
+      <label>Breaks<select id="useBreaks" data-k="useBreaks"><option value="1">Yes</option><option value="0">No breaks</option></select></label>
+      <label>Antes<select id="useAnte" data-k="useAnte"><option value="0">No antes</option><option value="1">Big blind ante</option></select></label>
+      <div class="stat"><span>Planned time to the last level</span><b id="planTime">0:00</b></div>
+    </div>
     <p class="note" id="lvHelp">+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.</p>
     <div class="scroll"><table><thead><tr><th>#</th><th>Minutes</th><th>Small blind</th><th>Big blind</th><th id="thAnte">Ante</th><th></th></tr></thead><tbody id="lvTable"></tbody></table></div>
   </div>
 </section>
 
-<section id="settings">
+<section id="tournament">
   <div class="wrap">
-    <h2>Settings</h2>
+    <h2>Tournament</h2>
     <div class="grid">
       <label>Tournament name<input id="name" data-k="name"></label>
       <label>Currency<input id="currency" data-k="currency"></label>
       <label>Buy-in<input id="buyin" data-k="buyin" type="number" min="0"></label>
-      <label>Starting stack<input id="startStack" data-k="startStack" type="number" min="0"></label>
+      <label>Starting stack<input id="startStack" data-k="startStack" type="number" min="0"><small id="stackNote"></small></label>
+      <label>Rake or fees, %<input id="rake" data-k="rake" type="number" min="0" max="100"></label>
+      <label>Late entry ends after level<input id="lateLevel" data-k="lateLevel" type="number" min="0"></label>
+    </div>
+    <h3>Rebuys</h3>
+    <div class="grid">
       <label>Rebuys allowed<select id="allowRebuy" data-k="allowRebuy"><option value="0">No</option><option value="1">Yes</option></select></label>
       <label data-need="allowRebuy">Rebuy price<input id="rebuyPrice" data-k="rebuyPrice" type="number" min="0"></label>
       <label data-need="allowRebuy">Rebuy chips<input id="rebuyStack" data-k="rebuyStack" type="number" min="0"></label>
+    </div>
+    <h3>Add-ons</h3>
+    <div class="grid">
       <label>Add-ons allowed<select id="allowAddon" data-k="allowAddon"><option value="0">No</option><option value="1">Yes</option></select></label>
       <label data-need="allowAddon">Add-on price<input id="addonPrice" data-k="addonPrice" type="number" min="0"></label>
       <label data-need="allowAddon">Add-on chips<input id="addonStack" data-k="addonStack" type="number" min="0"></label>
-      <label>Breaks<select id="useBreaks" data-k="useBreaks"><option value="1">Yes</option><option value="0">No breaks</option></select></label>
-      <label>Antes<select id="useAnte" data-k="useAnte"><option value="0">No antes</option><option value="1">Big blind ante</option></select></label>
-      <label>Rake or fees, %<input id="rake" data-k="rake" type="number" min="0" max="100"></label>
-      <label>Late entry ends after level<input id="lateLevel" data-k="lateLevel" type="number" min="0"></label>
+    </div>
+  </div>
+</section>
+
+<section id="chips">
+  <div class="wrap">
+    <h2>Chips</h2>
+    <p class="note">The chips in your set and how many of each every player starts with.</p>
+    <div class="scroll"><table><thead><tr><th>Colour</th><th>Value</th><th>Per player</th><th>Worth per player</th><th></th></tr></thead><tbody id="chipTable"></tbody></table></div>
+    <div class="row"><button id="addChip">+ Add chip</button></div>
+    <div class="grid">
+      <div class="stat"><span>Each player starts with</span><b id="chipSum">0</b></div>
+      <label>Starting stack<select id="stackFromChips" data-k="stackFromChips"><option value="0">Typed in</option><option value="1">From the chips</option></select></label>
+      <label>Show chips on the clock<select id="showChips" data-k="showChips"><option value="1">Yes</option><option value="0">No</option></select></label>
+    </div>
+  </div>
+</section>
+
+<section id="stats">
+  <div class="wrap">
+    <h2>Stats</h2>
+    <div class="grid">
+      <div class="stat"><span>Entries</span><b id="stEntries">0</b></div>
+      <div class="stat"><span>Players left</span><b id="stAlive">0</b></div>
+      <div class="stat"><span>Prize pool</span><b id="stPool">0</b></div>
+      <div class="stat"><span>Chips in play</span><b id="stChips">0</b></div>
+      <div class="stat"><span>Average stack</span><b id="stAvg">0</b><em id="stAvgBB"></em></div>
+      <div class="stat"><span>Now playing</span><b id="stLevel">–</b><em id="stBlinds" style="display:block;margin:0"></em></div>
+      <div class="stat" data-need="allowRebuy"><span>Rebuys</span><b id="stRebuys">0</b></div>
+      <div class="stat" data-need="allowAddon"><span>Add-ons</span><b id="stAddons">0</b></div>
+      <div class="stat"><span>Time played</span><b id="stPlayed">0:00</b></div>
+      <div class="stat"><span>Planned time left</span><b id="stLeft">0:00</b><em>until the last level</em></div>
+    </div>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="wrap">
+    <h2>Sound &amp; settings</h2>
+    <div class="grid">
       <label>Warning before level ends, seconds<input id="warnSec" data-k="warnSec" type="number" min="0"></label>
       <label>Spoken announcements<select id="voice" data-k="voice"><option value="1">Yes</option><option value="0">No</option></select></label>
       <label>Voice<select id="voiceName"><option value="">Best available</option></select></label>
@@ -267,7 +348,8 @@ const PRESET={
 function build(min,bbs,brk){
   const L=[];bbs.forEach((bb,i)=>{L.push({t:'L',min,sb:bb/2,bb,ante:i>=4?bb:0});if(brk&&(i+1)%brk===0&&i<bbs.length-1)L.push({t:'B',min:Math.max(10,Math.round(min/2))})});return L}
 function defaults(){const p=PRESET.standard;return{name:'Friday night poker',currency:'kr',buyin:200,startStack:10000,rebuyPrice:200,rebuyStack:10000,addonPrice:100,addonStack:5000,rake:0,useAnte:'0',useBreaks:'1',brkStash:[],allowRebuy:'0',allowAddon:'0',lateLevel:6,warnSec:60,voice:'1',voiceName:'',voiceRate:'1',sound:true,
- levels:build(p.min,p.bb,p.brk),cur:0,running:false,endAt:0,left:p.min*60000,entries:0,alive:0,rebuys:0,addons:0,customPay:'',round:'10'}}
+ levels:build(p.min,p.bb,p.brk),cur:0,running:false,endAt:0,left:p.min*60000,entries:0,alive:0,rebuys:0,addons:0,customPay:'',round:'10',
+ chips:[{c:'#f4f1ea',v:25,q:8},{c:'#222222',v:100,q:8},{c:'#7b3fbf',v:500,q:4},{c:'#f2c230',v:1000,q:2},{c:'#e8742a',v:5000,q:1}],stackFromChips:'0',showChips:'1'}}
 let S;
 const KEY='pokerclock.v1',CK='pokerclock.clocks',CUR='pokerclock.current',DK='pokerclock.device';
 const DEV=['sound','voice','voiceName','voiceRate'];
@@ -348,7 +430,7 @@ function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(
 /* render */
 let lastSec=null;
 function renderClock(){
-  syncOpen();if(S.open)return renderOpen();$('bar').hidden=false;
+  syncOpen();if(S.open){renderOpen();renderLive();return}$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
   const t=$('time');t.textContent=mmss(r);
   const s=Math.ceil(r/1000);t.className=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');
@@ -365,6 +447,7 @@ function renderClock(){
   else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}$('sBreakL').textContent='Next break in';$('sBreak').textContent=i<S.levels.length?mmss(ms):'No more breaks'}
   if(hasWinner()){$('lvl').innerHTML='<b>🏆 We have a winner</b>';$('next').innerHTML=payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · ');$('paused').textContent='Congratulations!'}
   if(document.title!==mmss(r)+' · '+S.name)document.title=mmss(r)+' · '+S.name;
+  renderLive();
 }
 function renderOpen(){
   const l=lv(S.cur),e=played(),w=hasWinner(),t=$('time');
@@ -377,6 +460,32 @@ function renderOpen(){
   $('play').textContent=S.running?'Pause':'Start';
   $('sBreak').parentElement.hidden=true;
   const dt=(w?'Winner':mmss(e))+' · '+S.name;if(document.title!==dt)document.title=dt}
+/* time played so far, and planned time left until the last level */
+function timePlayed(){let ms=0;for(let i=0;i<S.cur;i++)ms+=dur(i);return ms+(S.open?played():Math.max(0,dur(S.cur)-rem()))}
+const lastTimed=()=>S.levels.length-(lv(S.levels.length-1)?.t==='L'?1:0);
+function planLeft(){if(S.open)return 0;let ms=Math.max(0,rem());for(let i=S.cur+1;i<lastTimed();i++)ms+=dur(i);return ms}
+function planTotal(){let ms=0;for(let i=0;i<lastTimed();i++)ms+=dur(i);return ms}
+/* the small clock in the header while a menu page is open, like a mini clock */
+function renderLive(){const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?'Break':'Level '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}
+  if($('stats').classList.contains('on')){$('stPlayed').textContent=mmss(timePlayed());$('stLeft').textContent=mmss(planLeft())}}
+/* chips */
+const chipList=()=>Array.isArray(S.chips)?S.chips:[];
+const chipSum=()=>chipList().reduce((a,c)=>a+(+c.v||0)*(+c.q||0),0);
+function fromChips(){if(S.stackFromChips==='1')S.startStack=chipSum()}
+function chipInk(hex){const n=parseInt((hex||'#ffffff').slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150}
+function chipStyle(c){const light=chipInk(c.c);return '--c:'+c.c+';--s:'+(light?'#2a2a2a':'#f5f0e4')+';--t:'+(light?'#1a1a1a':'#fff')}
+const short=v=>v>=1000&&v%1000===0?v/1000+'K':v>=1000&&v%100===0?(v/1000)+'K':fmtN(v);
+function renderChipRow(){const L=chipList().filter(c=>+c.v>0).slice().sort((a,b)=>a.v-b.v);
+  $('chipBox').hidden=S.showChips==='0'||!L.length;
+  $('chipRow').innerHTML=L.map(c=>'<div class="pchip" style="'+chipStyle(c)+'" title="'+fmtN(c.v)+'">'+short(+c.v)+'</div>').join('')}
+function renderChips(){if($('chipTable').contains(document.activeElement))return;
+  $('chipTable').innerHTML=chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="Colour"></td>'+
+    '<td><input type="number" min="0" data-ci="'+i+'" data-cf="v" value="'+(+c.v||0)+'" aria-label="Value"></td>'+
+    '<td><input type="number" min="0" data-ci="'+i+'" data-cf="q" value="'+(+c.q||0)+'" aria-label="Per player"></td>'+
+    '<td class="worth" id="cw'+i+'">'+fmtN((+c.v||0)*(+c.q||0))+'</td>'+
+    '<td class="acts"><button data-cdel="'+i+'" title="Remove" aria-label="Remove chip">✕</button></td></tr>').join('');
+  renderChipSum()}
+function renderChipSum(){$('chipSum').textContent=fmtN(chipSum())}
 function calc(){
   const rb=S.allowRebuy==='1'?S.rebuys:0,ad=S.allowAddon==='1'?S.addons:0;
   const collected=S.entries*S.buyin+rb*S.rebuyPrice+ad*S.addonPrice;
@@ -411,6 +520,13 @@ function renderStats(){
   $('autoPay').hidden=!S.customPay.trim();
   $('payNote').textContent=S.customPay.trim()?'Using your own split.':'Automatic split for '+S.entries+' entries: '+P.length+' paid.';
   $('payTable').innerHTML=P.map((x,i)=>'<tr><td>'+ord(i+1)+'</td><td>'+x.p.toFixed(1)+'%</td><td>'+money(x.a)+'</td></tr>').join('');
+  const nL=S.levels.filter(x=>x.t==='L').length;
+  $('bPlayers').textContent=S.entries?S.alive:'';$('bChips').textContent=chipList().length||'';$('bLevels').textContent=nL||'';$('bPaid').textContent=S.entries?P.length:'';
+  $('stEntries').textContent=S.entries;$('stAlive').textContent=S.alive;$('stPool').textContent=money(c.pool);$('stChips').textContent=fmtN(c.chips);
+  $('stAvg').textContent=fmtN(c.avg);$('stAvgBB').textContent=$('sAvgBB').textContent;
+  $('stLevel').textContent=l.t==='B'?'Break':'Level '+levelNo(S.cur);$('stBlinds').textContent=l.t==='B'?'':fmtN(l.sb)+' / '+fmtN(l.bb);
+  $('stRebuys').textContent=S.rebuys;$('stAddons').textContent=S.addons;$('planTime').textContent=mmss(planTotal());
+  renderChipRow();
   const CN=[['entries','Entries','Each new entry also adds a player'],['alive','Players left',''],['rebuys','Rebuys',''],['addons','Add-ons','']];
   $('counters').innerHTML=CN.filter(([k])=>k==='rebuys'?S.allowRebuy==='1':k==='addons'?S.allowAddon==='1':true).map(([k,t,n])=>'<div class="counter"><span class="mute">'+t+'</span><b>'+S[k]+'</b><div><button data-c="'+k+'" data-d="-1" aria-label="'+t+' minus one">−</button><button data-c="'+k+'" data-d="1" aria-label="'+t+' plus one">+</button></div>'+'<small>'+(n||'&nbsp;')+'</small>'+'</div>').join('');
 }
@@ -424,8 +540,10 @@ function renderStructure(){
     '<td class="acts">'+(l.t==='L'?'<button data-ins="'+i+'" title="Add a level below" aria-label="Add a level below">+</button>'+(S.useBreaks!=='0'?'<button data-brk="'+i+'" class="cup" aria-pressed="'+(S.levels[i+1]?.t==='B')+'" title="Break after this level" aria-label="Break after level '+n+'">☕</button>':''):'')+
     '<button data-go="'+i+'" title="Jump here">Go</button><button data-del="'+i+'" title="Remove" aria-label="Remove row">✕</button></td></tr>'}).join('');
 }
-function renderSettings(){loadVoices();document.querySelectorAll('[data-k]').forEach(e=>{if(document.activeElement!==e)e.value=S[e.dataset.k]});$('round').value=S.round}
-function renderAll(){syncOpen();renderClock();renderStats();renderStructure();save()}
+function syncFields(){document.querySelectorAll('[data-k]').forEach(e=>{if(document.activeElement!==e)e.value=S[e.dataset.k]});$('round').value=S.round;
+  const fc=S.stackFromChips==='1';$('startStack').readOnly=fc;$('stackNote').textContent=fc?'Added up from the chips. Change it under Chips.':''}
+function renderSettings(){loadVoices();syncFields()}
+function renderAll(){syncOpen();renderClock();renderStats();renderStructure();renderChips();save()}
 
 /* tick */
 setInterval(()=>{if(!S)return;syncOpen();if(S.running&&!S.open){const r=rem();if(r<=0){advanceAuto();return}
@@ -439,10 +557,12 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menu,#menuBtn'))men
 $('backBtn').onclick=()=>document.querySelector('[data-tab=clock]').click();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('menu').hidden)menuOpen(false);else if(!$('clock').classList.contains('on'))$('backBtn').click()}});
 document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>{
-  menuOpen(false);$('backBtn').hidden=b.dataset.tab==='clock';
+  menuOpen(false);$('backBtn').hidden=b.dataset.tab==='clock';document.body.classList.toggle('inset',b.dataset.tab!=='clock');
+  document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
   document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
-  if(b.dataset.tab==='structure')renderStructure();if(b.dataset.tab==='settings')renderSettings()}));
+  if(b.dataset.tab!=='clock'){renderSettings();renderStructure();renderChips();renderStats();renderClock()}}));
+addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'));
 $('play').onclick=()=>setRunning(!S.running);
 /* back on level 1 starts the clock over: full time, paused */
 function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;wake(false);goto(0,false);toast('Clock reset to the start')}}
@@ -471,11 +591,17 @@ $('qBust').onclick=()=>{if(S.alive>1){count('alive',-1);toast(S.alive+' players 
 $('qRebuy').onclick=()=>{count('rebuys',1);toast('Rebuy added: '+S.rebuys+' rebuys')};
 $('qAddon').onclick=()=>{count('addons',1);toast('Add-on added: '+S.addons+' add-ons')};
 $('counters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)count(b.dataset.c,+b.dataset.d)});
+$('chipTable').addEventListener('input',e=>{const x=e.target,i=+x.dataset.ci,c=chipList()[i];if(!c||!x.dataset.cf)return;
+  c[x.dataset.cf]=x.dataset.cf==='c'?x.value:Math.max(0,+x.value||0);$('cw'+i).textContent=fmtN((+c.v||0)*(+c.q||0));
+  fromChips();renderChipSum();syncFields();renderStats();save()});
+$('chipTable').addEventListener('click',e=>{const d=e.target.closest('[data-cdel]');if(!d)return;if(chipList().length<2){toast('Keep at least one chip');return}
+  S.chips.splice(+d.dataset.cdel,1);fromChips();renderChips();syncFields();renderStats();save()});
+$('addChip').onclick=()=>{if(!Array.isArray(S.chips))S.chips=[];const top=Math.max(0,...S.chips.map(c=>+c.v||0));S.chips.push({c:'#2f6fd6',v:top?top*5:25,q:0});renderChips();renderStats();save()};
 $('customPay').addEventListener('input',e=>{S.customPay=e.target.value.trim()===autoSplit().join(', ')?'':e.target.value;renderStats();save()});
 $('customPay').addEventListener('blur',renderStats);
 $('autoPay').onclick=()=>{S.customPay='';renderStats();save();toast('Automatic split restored')};
 $('round').addEventListener('change',e=>{S.round=e.target.value;renderStats();save()});
-document.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{const k=e.dataset.k;S[k]=e.type==='number'?(+e.value||0):e.value;if(k==='useBreaks')applyBreaks();renderClock();renderStats();renderStructure();save()}));
+document.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{const k=e.dataset.k;S[k]=e.type==='number'?(+e.value||0):e.value;if(k==='useBreaks')applyBreaks();fromChips();syncFields();renderClock();renderStats();renderStructure();save()}));
 $('lvTable').addEventListener('input',e=>{const x=e.target;if(!x.dataset.f)return;const l=S.levels[+x.dataset.i];l[x.dataset.f]=Math.max(0,+x.value||0);
   if(+x.dataset.i===S.cur&&x.dataset.f==='min'&&!S.running)S.left=dur(S.cur);renderClock();renderStats();save()});
 $('lvTable').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),d=e.target.closest('[data-del]'),ins=e.target.closest('[data-ins]'),bk=e.target.closest('[data-brk]');
@@ -534,7 +660,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612192143';let newVersion=null;
+const APP_VERSION='202612200740';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -606,7 +732,7 @@ function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;r
 function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}if(Date.now()<holdUntil)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).then(()=>{fails=0}).catch(e=>{fails++;holdUntil=Date.now()+Math.min(60000,2000*2**fails);console.warn('write failed',e.code||e)})}
 function applyRemote(v){const dev={},was=S.cur,id=S.id;DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
-  Object.assign(S,v,dev,{id});S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
+  Object.assign(S,v,dev,{id});{const D=defaults();for(const k in D)if(S[k]===undefined)S[k]=D[k]}S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
   pickSpeaker(lastAll);if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
   if(S.cur>was){sLevel();announce()}}
 function join(code){code=(code||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){toast('A code is 6 letters and digits');return}
