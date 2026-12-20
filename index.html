@@ -16,7 +16,7 @@
 --num:"Bahnschrift","DIN Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
 --txt:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:auto}body{min-height:100vh;min-height:100dvh}
 body{margin:0;background:radial-gradient(120% 90% at 50% 35%,#15513c 0%,var(--bg) 55%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.5 var(--txt);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
@@ -43,7 +43,7 @@ nav button{text-align:left}
 nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 section{display:none;padding:8px max(16px,3vw) 32px}
 section.on{display:block}
-#clock.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;min-height:calc(100% - 70px)}
+#clock.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;min-height:calc(100dvh - 70px)}
 .main{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
 #lvl{font:600 clamp(20px,3.4vw,34px)/1 var(--num);color:var(--mute)}
 #lvl b{color:var(--ink)}
@@ -130,7 +130,7 @@ input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-
 html,button,a,input,select{touch-action:manipulation}
 #lvl{font-size:clamp(20px,min(3.4cqi,4.5vh),48px)}#next{font-size:clamp(16px,min(2.2cqi,3vh),30px)}#ante{font-size:clamp(22px,min(4cqi,5vh),56px)}
 .table .bar{width:min(100%,1200px)}
-@media(min-width:861px){#clock.on{grid-template-columns:minmax(0,1fr) minmax(0,300px);min-height:calc(100% - 64px)}}
+@media(min-width:861px){#clock.on{grid-template-columns:minmax(0,1fr) minmax(0,300px);min-height:calc(100dvh - 64px)}}
 @media(min-height:700px){aside{align-content:center}}
 /* menu: two groups with counts, a sidebar while you set things up on a big screen */
 nav button{display:flex;align-items:center;gap:10px}
@@ -689,7 +689,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200946';let newVersion=null;
+const APP_VERSION='202612200949';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
