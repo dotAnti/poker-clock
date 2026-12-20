@@ -321,6 +321,7 @@ td.worth{color:var(--mute);white-space:nowrap}
     </div>
     <div class="row">
       <button id="testSnd">Test sound and voice</button>
+      <button id="testStart">Test start sound</button>
     </div>
     <p class="note">The voice comes from your computer or phone. Choosing a Danish voice makes the announcements Danish. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.</p>
     <h3>Keyboard</h3>
@@ -414,6 +415,11 @@ function say(t,delay=1300){if(!amSpeaker()||S.voice!=='1'||!synth)return;try{syn
 let lastAnn={cur:-1,t:0};
 function announce(){if(!testing&&lastAnn.cur===S.cur&&Date.now()-lastAnn.t<30000)return;if(!testing)lastAnn={cur:S.cur,t:Date.now()};const l=lv(S.cur),p=lv(S.cur-1),x=tr();if(l.t==='B'){say(x.brk(l.min));return}
   let t=(p&&p.t==='B'?x.back+' ':'')+x.lvl(levelNo(S.cur),l.sb,l.bb,S.useAnte==='1'?l.ante:0);if(S.cur===S.levels.length-1)t+=' '+x.last;say(t)}
+/* start of the tournament: an excited announcer calls "Shuffle up and deal!", like the big tournament apps do. Our own voice, made by the device: always an English voice, a little higher and quicker */
+function shuffleUp(){if(!amSpeaker())return;if(S.voice!=='1'||!synth){sLevel();return}
+  try{synth.cancel();const u=new SpeechSynthesisUtterance('Shuffle up and deal!');const v=voices.find(v=>v.name===S.voiceName&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+    u.rate=1.05;u.pitch=1.25;u.volume=1;setTimeout(()=>synth.speak(u),150)}catch(e){}}
+const freshStart=()=>S.cur===0&&!S.started&&!S.running&&!S.open&&S.left>=dur(0)-1000&&dur(0)>0;
 function sayWarn(s){const x=tr();say(lv(S.cur).t==='B'?x.bwarn(s):x.warn(s),700)}
 
 /* wake lock */
@@ -421,7 +427,7 @@ let wl;async function wake(on){try{if(on&&!wl&&navigator.wakeLock){wl=await navi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.running)wake(true)});
 
 /* clock control */
-function setRunning(on){if(on===S.running)return;syncOpen();if(on){actx();S.endAt=S.open?now()-S.left:now()+S.left}else S.left=Math.max(0,S.open?now()-S.endAt:S.endAt-now());S.running=on;wake(on);renderClock();save()}
+function setRunning(on){if(on===S.running)return;syncOpen();if(on&&freshStart())shuffleUp();if(on){S.started=true;actx();S.endAt=S.open?now()-S.left:now()+S.left}else S.left=Math.max(0,S.open?now()-S.endAt:S.endAt-now());S.running=on;wake(on);renderClock();save()}
 function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;S.open=isOpen(i);if(S.open){if(S.running)S.endAt=now();else S.left=0}else if(S.running)S.endAt=now()+dur(i);else S.left=dur(i);lastSec=null;if(sound){sLevel();announce()}renderAll()}
 function advanceAuto(){syncOpen();let moved=false;while(S.running&&!S.open&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.open=isOpen(S.cur);if(!S.open)S.endAt+=dur(S.cur);moved=true}else{S.running=false;S.left=0;wake(false)}}
   if(moved){sLevel();announce()}lastSec=null;renderAll()}
@@ -565,7 +571,7 @@ document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()
 addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'));
 $('play').onclick=()=>setRunning(!S.running);
 /* back on level 1 starts the clock over: full time, paused */
-function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;wake(false);goto(0,false);toast('Clock reset to the start')}}
+function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;wake(false);goto(0,false);toast('Clock reset to the start')}}
 $('prev').onclick=back;
 $('nextb').onclick=()=>goto(S.cur+1,true);
 /* drag the red bar to set the time left */
@@ -578,6 +584,7 @@ function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(
  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
  bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setLeft(rem()+(e.key==='ArrowLeft'?10000:-10000));save()}});}
 $('testSnd').onclick=()=>{const o=S.sound,v=S.voice;testing=true;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v;testing=false};
+$('testStart').onclick=()=>{const v=S.voice;S.voice='1';shuffleUp();S.voice=v};
 $('voiceName').addEventListener('change',e=>{S.voiceName=e.target.value;save()});
 $('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}else await document.exitFullscreen()}catch(e){document.body.classList.toggle('fs');toast(document.body.classList.contains('fs')?'Menu hidden. Press F to show it.':'Menu shown')}};
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
@@ -660,7 +667,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200740';let newVersion=null;
+const APP_VERSION='202612200747';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -730,11 +737,11 @@ function subscribe(){if(!db||!authed||!S)return;if(ref)ref.off();const id=S.id;r
     if(!v||(S.rev||0)>(v.rev||0)){push();return}
     if(v.rev===S.rev&&v.by===S.by)return;applyRemote(v)},e=>console.warn('read',e))}
 function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}if(Date.now()<holdUntil)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).then(()=>{fails=0}).catch(e=>{fails++;holdUntil=Date.now()+Math.min(60000,2000*2**fails);console.warn('write failed',e.code||e)})}
-function applyRemote(v){const dev={},was=S.cur,id=S.id;DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
+function applyRemote(v){const dev={},was=S.cur,id=S.id,fresh=freshStart();DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
   Object.assign(S,v,dev,{id});{const D=defaults();for(const k in D)if(S[k]===undefined)S[k]=D[k]}S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
   pickSpeaker(lastAll);if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
-  if(S.cur>was){sLevel();announce()}}
+  if(S.cur>was){sLevel();announce()}else if(fresh&&S.running&&S.cur===0)shuffleUp()}
 function join(code){code=(code||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){toast('A code is 6 letters and digits');return}
   if(clocks[code]){openClock(code);document.querySelector('[data-tab=clock]').click();return}
   if(!db){toast('Sharing is not set up on this clock yet');return}
