@@ -584,7 +584,7 @@ document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()
 addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'));
 $('play').onclick=()=>setRunning(!S.running);
 /* back on level 1 starts the clock over: full time, paused */
-function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;wake(false);goto(0,false);toast('Clock reset to the start')}}
+function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;S.alive=S.entries;disarmBust();wake(false);goto(0,false);toast('Clock reset to the start, all '+S.entries+' players back in')}}
 $('prev').onclick=back;
 $('nextb').onclick=()=>goto(S.cur+1,true);
 /* drag the red bar to set the time left */
@@ -689,7 +689,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200944';let newVersion=null;
+const APP_VERSION='202612200946';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
