@@ -92,6 +92,10 @@ body.fs header{display:none}
 html.fs{overflow:hidden;overscroll-behavior:none}
 /* phones and tablets: the page scrolls inside body, not the document. Mobile browsers kept snapping the document's scroll back while the clock ran */
 @media(pointer:coarse){html:not(.fs){height:100%;overflow:hidden}html:not(.fs) body{height:var(--vvh,100%);position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}body:not(.fs){position:fixed;inset:0;bottom:auto;height:var(--vvh,100%);overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}}
+/* ticking numbers are their own layout boxes, so their updates never re-layout the scrolling page (iOS then clamped the scroll ~100px back) */
+#time{contain:size layout style;height:1em;width:100%;justify-self:stretch;text-align:center}
+#sPlayed,#sBreak{display:block;contain:size layout style;height:1.1em;width:100%}
+#sPlayed+em{margin-left:0}
 body.fs{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body.fs button,body.fs .bar{touch-action:manipulation}
 body.fs #clock.on{height:100dvh;min-height:0;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));overflow:hidden}
@@ -713,7 +717,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201118';let newVersion=null;
+const APP_VERSION='202612201121';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
