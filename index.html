@@ -484,7 +484,8 @@ const short=v=>v>=1000&&v%1000===0?v/1000+'K':v>=1000&&v%100===0?(v/1000)+'K':fm
 function renderChipRow(){const L=chipList().filter(c=>+c.v>0).slice().sort((a,b)=>a.v-b.v);
   $('chipBox').hidden=S.showChips==='0'||!L.length;
   $('chipRow').innerHTML=L.map(c=>'<div class="pchip" style="'+chipStyle(c)+'" title="'+fmtN(c.v)+'">'+short(+c.v)+'</div>').join('')}
-function renderChips(){if($('chipTable').contains(document.activeElement))return;
+function sortChips(){if(Array.isArray(S.chips))S.chips.sort((a,b)=>(+a.v||0)-(+b.v||0))}
+function renderChips(){if($('chipTable').contains(document.activeElement))return;sortChips();
   $('chipTable').innerHTML=chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="Colour"></td>'+
     '<td><input type="number" min="0" data-ci="'+i+'" data-cf="v" value="'+(+c.v||0)+'" aria-label="Value"></td>'+
     '<td><input type="number" min="0" data-ci="'+i+'" data-cf="q" value="'+(+c.q||0)+'" aria-label="Per player"></td>'+
@@ -601,6 +602,8 @@ $('counters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');
 $('chipTable').addEventListener('input',e=>{const x=e.target,i=+x.dataset.ci,c=chipList()[i];if(!c||!x.dataset.cf)return;
   c[x.dataset.cf]=x.dataset.cf==='c'?x.value:Math.max(0,+x.value||0);$('cw'+i).textContent=fmtN((+c.v||0)*(+c.q||0));
   fromChips();renderChipSum();syncFields();renderStats();save()});
+/* a changed value moves the chip to its place once you leave the field */
+$('chipTable').addEventListener('change',e=>{if(e.target.dataset.cf!=='v')return;const was=JSON.stringify(S.chips);sortChips();if(JSON.stringify(S.chips)!==was){e.target.blur();renderChips();save()}});
 $('chipTable').addEventListener('click',e=>{const d=e.target.closest('[data-cdel]');if(!d)return;if(chipList().length<2){toast('Keep at least one chip');return}
   S.chips.splice(+d.dataset.cdel,1);fromChips();renderChips();syncFields();renderStats();save()});
 $('addChip').onclick=()=>{if(!Array.isArray(S.chips))S.chips=[];const top=Math.max(0,...S.chips.map(c=>+c.v||0));S.chips.push({c:'#2f6fd6',v:top?top*5:25,q:0});renderChips();renderStats();save()};
@@ -667,7 +670,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200747';let newVersion=null;
+const APP_VERSION='202612200751';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
