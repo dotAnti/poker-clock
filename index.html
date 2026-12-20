@@ -498,7 +498,7 @@ function stopPlayed(){if(S.runFrom){S.playedMs=(S.playedMs||0)+Math.max(0,now()-
 const lastTimed=()=>S.levels.length-(lv(S.levels.length-1)?.t==='L'?1:0);
 function planTotal(){let ms=0;for(let i=0;i<lastTimed();i++)ms+=dur(i);return ms}
 /* the small clock in the header while a menu page is open, like a mini clock */
-function renderLive(){{const ct=mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?tx('Break'):'L'+levelNo(S.cur));const bc=$('bClock');if(bc.textContent!==ct)bc.textContent=ct}const tp=mmss(timePlayed());if($('sPlayed').textContent!==tp)txt('sPlayed',tp);const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?tx('Break'):tx('Level')+' '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
+function renderLive(){if($('menu').classList.contains('open')){const ct=mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?tx('Break'):'L'+levelNo(S.cur));const bc=$('bClock');if(bc.textContent!==ct)bc.textContent=ct}const tp=mmss(timePlayed());if($('sPlayed').textContent!==tp)txt('sPlayed',tp);const b=$('backBtn');if(!b.hidden){const t='← '+mmss(S.open?played():rem())+' · '+(lv(S.cur).t==='B'?tx('Break'):tx('Level')+' '+levelNo(S.cur));if(b.textContent!==t)b.textContent=t}}
 /* chips */
 const chipList=()=>Array.isArray(S.chips)?S.chips:[];
 const chipSum=()=>chipList().reduce((a,c)=>a+(+c.v||0)*(+c.q||0),0);
@@ -581,7 +581,7 @@ setInterval(()=>{if(!S)return;syncOpen();if(S.running&&!S.open){const r=rem();if
 
 /* events */
 const isMenuOpen=()=>$('menu').classList.contains('open');
-const menuOpen=o=>{$('menu').classList.toggle('open',o);$('scrim').classList.toggle('on',o);$('menuBtn').setAttribute('aria-expanded',o);$('menuBtn').textContent=o?'✕':'☰'};
+const menuOpen=o=>{$('menu').classList.toggle('open',o);if(o)renderLive();$('scrim').classList.toggle('on',o);$('menuBtn').setAttribute('aria-expanded',o);$('menuBtn').textContent=o?'✕':'☰'};
 $('menuBtn').onclick=e=>{e.stopPropagation();menuOpen(!isMenuOpen())};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#menuBtn'))menuOpen(false)});
 $('backBtn').onclick=()=>document.querySelector('[data-tab=clock]').click();
@@ -702,7 +702,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612201047';let newVersion=null;
+const APP_VERSION='202612201050';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
