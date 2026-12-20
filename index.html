@@ -446,7 +446,8 @@ function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(
 /* render */
 let lastSec=null;
 /* iPhone scrolls a focused element back into view when it is rewritten, which made the page jump up while the clock runs: write only real changes, and let go of a tapped button */
-document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)},true);
+let lastPtr='mouse';document.addEventListener('pointerdown',e=>{lastPtr=e.pointerType},true);
+document.addEventListener('click',e=>{if(lastPtr==='mouse')return;const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)},true);
 const txt=(id,v)=>{const e=$(id);v=String(v);if(e.textContent!==v)e.textContent=v},htm=(id,v)=>{const e=$(id);if(e.innerHTML!==v)e.innerHTML=v};
 function renderClock(){
   syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
@@ -688,7 +689,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612200943';let newVersion=null;
+const APP_VERSION='202612200944';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
