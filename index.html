@@ -836,6 +836,7 @@ body.fs .pvHint{display:none}
 #clock.win #qNew{min-height:56px;padding:0 34px;font-size:18px}
 #clock.win .act{flex-direction:column;align-items:center;gap:10px}
 #qNew.armed{filter:brightness(1.15);box-shadow:0 0 0 3px rgba(217,58,44,.3)}
+#prev:disabled,#nextb:disabled{opacity:.3;cursor:default;filter:none;transform:none;box-shadow:none}
 </style>
 </head>
 <body>
@@ -1229,7 +1230,7 @@ function renderClock(){
   txt('ante',l.t!=='B'&&l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):'');txt('tsub',l.t==='B'?tx('Back at')+' '+new Date(now()+Math.max(0,r)).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):tx('Time left in this level'));dialArc(r/Math.max(1,dur(S.cur)));renderLadder();{const b=l.t==='B';if($('clock').classList.contains('brk')!==b)$('clock').classList.toggle('brk',b)}
   htm('next',!n?tx('Last level'):tx('Next:')+' <b>'+(n.t==='B'?tx(tx('Break'))+', '+n.min+' '+tx('min'):fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · '+tx('ante')+' '+fmtN(n.ante):''))+'</b>');
   txt('paused',S.running?'':(r<=0&&!n?tx('Tournament structure finished'):(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.'))));
-  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running);const wn=hasWinner();if($('clock').classList.contains('win')!==wn)$('clock').classList.toggle('win',wn)}
+  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running);const wn=hasWinner();if($('clock').classList.contains('win')!==wn)$('clock').classList.toggle('win',wn);const nl=S.cur>=S.levels.length-1,fl=S.cur<=0;if($('nextb').disabled!==nl)$('nextb').disabled=nl;if($('prev').disabled!==fl)$('prev').disabled=fl}
   // break countdown
   const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
   if(l.t==='B'){txt('sBreakL',tx('On break'));txt('sBreak',mmss(r))}
@@ -1246,7 +1247,7 @@ function renderOpen(){
   txt('ante',l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):'');
   htm('next',w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):tx('play until there is a winner'));
   txt('paused',w?tx('Congratulations!'):S.running?'':(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.')));
-  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running);const wn=hasWinner();if($('clock').classList.contains('win')!==wn)$('clock').classList.toggle('win',wn)}
+  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running);const wn=hasWinner();if($('clock').classList.contains('win')!==wn)$('clock').classList.toggle('win',wn);const nl=S.cur>=S.levels.length-1,fl=S.cur<=0;if($('nextb').disabled!==nl)$('nextb').disabled=nl;if($('prev').disabled!==fl)$('prev').disabled=fl}
   $('sBreak').parentElement.hidden=true;
   setTitle((w?tx('Winner'):mmss(e))+' · '+S.name)}
 /* time played so far, breaks included, and planned time until the last level */
@@ -1578,7 +1579,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211408';let newVersion=null;
+const APP_VERSION='202612211409';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
