@@ -324,6 +324,200 @@ header nav{background:linear-gradient(160deg,rgba(24,78,58,.97),rgba(8,36,26,.98
 .grp{color:var(--gold)}
 #scrim.on{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 @media(prefers-reduced-motion:reduce){.bar i,#toast,button{transition:none}#pausedTag{animation:none!important}}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-500.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-400.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-400-700.woff2) format('woff2')}/* ---- Kim's design, Dec 21: green felt chronograph with a gold bezel; Barlow Condensed numbers, Instrument Serif titles, Inter text (fonts bundled, so it works offline) ---- */
+:root{--num:"Barlow Condensed","Bahnschrift","Arial Narrow",sans-serif;--txt:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Instrument Serif",Georgia,serif;--ink:#f5f0e4;--mute:#9fb6a8;--gold:#d8b46a;--gl:rgba(226,200,138,.15);--warn:#f0b24a}
+body{font-family:var(--txt);background:radial-gradient(95% 70% at 50% 16%,rgba(34,96,68,.55) 0%,rgba(13,44,31,.85) 44%,#040c09 100%),radial-gradient(60% 50% at 85% 90%,rgba(133,94,28,.12) 0%,transparent 70%),#050e0a fixed}
+h2{font:400 clamp(32px,4.4vw,46px)/1.05 var(--serif);letter-spacing:0}
+h3{font-weight:600}
+label{color:var(--mute)}
+/* header */
+header{padding:10px max(14px,2.4vw)}
+header h1{font:400 26px/1 var(--serif);color:#f8f0df;text-shadow:none;letter-spacing:0}
+.logo{width:32px;height:32px}
+/* buttons */
+button{font-family:var(--txt);font-weight:600;font-size:15px;border-radius:13px;color:var(--ink);text-shadow:none;background:linear-gradient(180deg,#1b4735,#102c21);border:1px solid rgba(226,200,138,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 0 rgba(3,12,8,.9),0 14px 28px -14px rgba(0,0,0,.7)}
+button:hover{filter:brightness(1.1);border-color:rgba(226,200,138,.38)}
+button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 rgba(3,12,8,.9)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(240,207,130,.85);outline-offset:2px}
+button.pri{background:linear-gradient(180deg,#ee5343 0%,#c4291d 55%,#a81f15 100%);border-color:rgba(255,190,170,.5);color:#fff8f2;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,228,214,.42),0 5px 0 #650e08,0 24px 48px -16px rgba(217,58,44,.6)}
+button.pri:active{box-shadow:inset 0 1px 0 rgba(255,228,214,.25),0 1px 0 #650e08}
+#menuBtn,button.icon{background:rgba(16,43,31,.65);border:1px solid rgba(226,200,138,.16);border-radius:12px;box-shadow:none}
+#menuBtn:hover,button.icon:hover{background:rgba(31,74,55,.8);border-color:rgba(226,200,138,.36);filter:none}
+button.bust,button.stop{background:rgba(255,255,255,.025);border-color:rgba(226,200,138,.13);box-shadow:none;color:#cbd9cf;font-weight:600;text-shadow:none}
+button.bust:active,button.stop:active{box-shadow:none}
+button.bust.armed,button.stop.armed{background:linear-gradient(180deg,rgba(217,58,44,.32),rgba(150,26,18,.38));border-color:rgba(255,105,92,.85);color:#ffd7d2;box-shadow:0 0 0 3px rgba(217,58,44,.15)}
+.cup[aria-pressed=true]{background:linear-gradient(180deg,#f8e4b0,#dcb666 58%,#c29641);color:#201605;border-color:rgba(255,244,212,.75)}
+/* fields */
+input,select,textarea{background-color:rgba(3,14,9,.62);border:1px solid rgba(226,200,138,.17);border-radius:12px;box-shadow:none}
+input:hover,select:hover,textarea:hover{border-color:rgba(226,200,138,.3)}
+input:focus,select:focus,textarea:focus{border-color:rgba(232,196,110,.8);box-shadow:0 0 0 3px rgba(216,180,106,.14);outline:none}
+td{border-top-color:rgba(226,200,138,.1)}th{color:rgba(232,205,141,.72);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+tr.cur td{background:rgba(216,180,106,.12)}
+/* cards: dark green glass with a gold hairline */
+.stat,.counter{background:linear-gradient(165deg,rgba(23,56,41,.52),rgba(8,25,18,.72));border:1px solid var(--gl);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,248,225,.05),0 28px 70px -28px rgba(0,0,0,.75)}
+.stat>span:first-child,.counter>span:first-child{font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(232,205,141,.72)}
+.stat b,.counter b{font-family:var(--num);font-weight:700;color:#f8f1e2;text-shadow:none}
+.stat em{color:#9db8a8;font-size:13px}
+/* menu drawer */
+header nav{background:linear-gradient(175deg,#102a1f,#081a12);border-color:rgba(226,200,138,.2)}
+header nav button,header nav button:hover{background:transparent;border-color:transparent;box-shadow:none;font-weight:500}
+header nav button:not([aria-selected=true]):hover{background:rgba(226,200,138,.07)}
+header nav button[aria-selected=true]{background:linear-gradient(180deg,#f8e4b0,#dcb666 58%,#c29641);color:#201605;border-color:rgba(255,244,212,.75);font-weight:600;box-shadow:none}
+nav button[aria-selected=true] .badge{background:rgba(32,22,5,.85);color:#f8e4b0}
+.grp{color:rgba(232,205,141,.72);font-size:10.5px;letter-spacing:.22em}
+#login{background:radial-gradient(90% 70% at 50% 38%,#143d2c 0%,#091f16 50%,#030a07 100%)}
+#toast,#upd{background:#f8e4b0;color:#201605;box-shadow:0 16px 30px rgba(0,0,0,.6)}
+
+/* ---- the clock screen ---- */
+#clock{--ds:clamp(200px,min(calc(100vw - 40px),calc((var(--vvh,100dvh) - 400px) / 1.165)),440px)}
+#clock.on{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1680px;margin:0 auto;min-height:0}
+#clock .main{position:static;align-self:center;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;perspective:none;container-type:normal;text-align:center;order:-1}
+.dial{position:relative;width:var(--ds);height:var(--ds);flex:none}
+.dial::before{content:"";position:absolute;inset:-14%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(232,198,118,.16) 0%,rgba(44,120,86,.08) 45%,transparent 70%)}
+.dial .face{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#arc{transition:stroke-dasharray .3s linear}
+#tip{transform-box:view-box;transform-origin:300px 300px;transition:transform .3s linear}
+.tipGlow{fill:#e7c677}.tipDot{stroke:#e7c677}
+.orbit{transform-box:view-box;transform-origin:300px 300px;animation:orbit 90s linear infinite;animation-play-state:paused}
+#clock.run .orbit{animation-play-state:running}
+@keyframes orbit{to{transform:rotate(360deg)}}
+#clock #lvl{font:600 max(10px,calc(var(--ds) * .031))/1 var(--txt);letter-spacing:.18em;text-transform:uppercase;color:#e8cd8d;border:1px solid rgba(226,194,126,.25);background:rgba(0,0,0,.2);border-radius:999px;padding:.32em .95em;margin-bottom:calc(var(--ds) * .028);white-space:nowrap}
+#clock #lvl b{font-family:var(--num);font-size:1.25em;letter-spacing:0;color:#f8f0db}
+#clock #time{font:600 calc(var(--ds) * .242)/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#f7f1e4;text-shadow:0 10px 36px rgba(0,0,0,.45);margin:0;width:3.45em;height:1.08em;display:flex;align-items:center;justify-content:center;transition:color .4s,opacity .3s}
+#clock #time.warn{color:#f6c563;text-shadow:0 0 44px rgba(243,189,88,.28)}
+#clock #time.end{color:#ff6656;text-shadow:0 0 48px rgba(255,81,64,.42)}
+#clock #time.up{color:#f8e3ad}
+#tsub{font:500 max(10px,calc(var(--ds) * .023))/1.2 var(--txt);letter-spacing:.14em;text-transform:uppercase;color:#a8c1b1;margin-top:calc(var(--ds) * .012);white-space:nowrap}
+#clock:has(#time.warn) #arc{stroke:#f3bd58}#clock:has(#time.warn) .tipGlow{fill:#f3bd58}#clock:has(#time.warn) .tipDot{stroke:#f3bd58}
+#clock:has(#time.end) #arc{stroke:#ff5140}#clock:has(#time.end) .tipGlow{fill:#ff5140}#clock:has(#time.end) .tipDot{stroke:#ff5140}
+#clock:has(#time.end) .dial::before{background:radial-gradient(circle,rgba(217,58,44,.3) 0%,rgba(217,58,44,.07) 48%,transparent 70%)}
+#clock.brk #arc{stroke:#e8b254}#clock.brk #lvl{color:#f3c775;border-color:rgba(232,178,84,.35);background:rgba(232,178,84,.1)}
+/* paused: the digits fade, a gold PAUSED pill sits in the dial, the ring and glow turn amber */
+#pausedTag{display:none}
+#clock.paused #time,#clock.paused #blinds{opacity:.38}
+#clock.paused #tsub{display:none}
+#clock.paused #pausedTag{display:block;position:static;left:auto;top:auto;transform:none;z-index:auto;margin-top:calc(var(--ds) * .02);font:700 max(16px,calc(var(--ds) * .056))/1 var(--num);letter-spacing:.2em;text-transform:uppercase;color:#1b1203;background:linear-gradient(180deg,#f8e4b0,#dcb666 58%,#c29641);border:0;border-radius:999px;padding:.34em 1em .3em 1.2em;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:pz 2.4s ease-in-out infinite}
+#clock.paused #arc{stroke:#f0b24a}#clock.paused .tipGlow{fill:#f0b24a}#clock.paused .tipDot{stroke:#f0b24a}
+#clock.paused .dial::before{background:radial-gradient(circle,rgba(240,178,74,.3) 0%,rgba(240,178,74,.08) 50%,transparent 70%)}
+/* under the dial */
+.info{display:flex;flex-direction:column;align-items:center;width:100%}
+#clock #blinds{font:700 calc(var(--ds) * .165)/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em;color:#f8f2e6;text-shadow:none;margin-top:-2px;display:flex;align-items:baseline;justify-content:center;gap:.2em;white-space:nowrap}
+#blinds i{font:italic 400 .79em/1 var(--serif);color:#d4ad5e}
+#blinds em{font:italic 400 .79em/1 var(--serif);color:#f1c978}
+#clock #ante{font:500 13px/1.3 var(--txt);color:#e8cf91;min-height:0;margin-top:4px}
+#clock #ante:empty{display:none}
+#clock #next{font:500 15px/1.4 var(--txt);color:#a9c2b3;margin-top:6px;letter-spacing:0}
+#clock #next b{font:600 21px/1 var(--num);color:#f4e4bd;letter-spacing:.03em;margin-left:4px}
+#clock #paused{font:400 12.5px/1.4 var(--txt);color:#87a595;min-height:18px;margin-top:2px}
+#clock .bar{width:min(480px,88%);height:4px;margin:10px auto 6px;border-radius:9px;background:rgba(226,200,138,.11);box-shadow:none}
+#clock .bar i{background:linear-gradient(90deg,#9f7a34,#d8b46a,#f6dfa2);box-shadow:none;border-radius:9px}
+#clock .bar i::after{width:12px;height:12px;margin-top:-6px;right:-6px;background:#f6dfa2;box-shadow:0 0 0 4px rgba(246,223,162,.16)}
+#mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,520px);margin-top:6px;padding:10px 4px;border-radius:16px;background:linear-gradient(165deg,rgba(20,49,36,.36),rgba(8,23,17,.48));border:1px solid rgba(226,200,138,.1)}
+#mini>div{padding:0 6px;text-align:center}#mini>div+div{border-left:1px solid rgba(226,200,138,.1)}
+#mini span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9ab5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini b{display:block;font:700 26px/1.15 var(--num);color:#f7f0e1;contain:layout style}#mPool{color:#f0d48f!important}
+#mini[hidden]{display:none}
+/* controls */
+#clock .ctl{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#clock .ctl .tr{display:flex;flex-wrap:nowrap;justify-content:center;gap:12px}
+#clock #prev,#clock #nextb{width:64px;height:64px;min-width:0;border-radius:16px}
+#clock #play{min-width:228px;height:64px;min-height:64px;border-radius:18px;font-size:20px;letter-spacing:.03em;display:inline-flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}
+#clock #play::before{content:"";flex:none;width:0;height:0;border-left:15px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent}
+#clock.run #play::before{width:14px;height:18px;border:0;background:linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px,currentColor 9px)}
+#clock .act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#clock .act button{min-height:44px;height:44px;padding:0 16px;font-size:13.5px;border-radius:12px}
+#ladder{display:flex;align-items:flex-end;gap:2px;height:26px;width:min(540px,90%);margin:12px auto 0;padding:4px 8px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(226,200,138,.08)}
+#ladder i{flex:1;border-radius:3px;background:rgba(216,180,106,.14)}
+#ladder i.p{background:rgba(216,180,106,.36)}#ladder i.b{background:rgba(232,169,68,.32)}
+#ladder i.c{background:linear-gradient(0deg,#d8a343,#f9e4ab);box-shadow:0 0 12px rgba(232,198,118,.55)}#ladder i.b.c{background:#f0b24a}
+/* side cards */
+#clock aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,560px);margin:0 auto;align-content:start}
+#clock aside .wide,#clock .duo{grid-column:1/-1}
+#clock aside.left{order:1}#clock aside.right{order:0}
+#aliveBox,#avgBox,#poolBox{display:none!important}
+#clock .stat{padding:18px 20px}
+.meter{display:block;height:6px;border-radius:9px;background:rgba(0,0,0,.35);margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#a9823b,#f0d48c);transition:width .5s}
+#lateNote{display:flex;gap:10px;align-items:baseline;font-size:12.5px;line-height:1.45;color:var(--mute);padding:4px 6px}
+#lateNote::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#d8b46a;transform:translateY(-1px)}
+#lateNote:empty{display:none}
+#chipRow{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 0;padding:14px 0 2px;margin:0}
+#chipRow .cs{width:48px;height:48px;margin-left:-5px;overflow:visible;filter:drop-shadow(-3px 3px 6px rgba(0,0,0,.5))}#chipRow .cs:first-child{margin-left:0}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid rgba(226,200,138,.11);margin-top:12px;padding-top:12px}
+.srow small{color:#9fb6a8;font-size:12.5px}.srow b{font:700 28px/1 var(--num);color:#f6ebd2}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px;padding:18px 20px;border-radius:24px;background:linear-gradient(165deg,rgba(23,56,41,.52),rgba(8,25,18,.72));border:1px solid var(--gl);box-shadow:inset 0 1px 0 rgba(255,248,225,.05),0 28px 70px -28px rgba(0,0,0,.75)}
+#clock .duo .stat{background:none;border:0;box-shadow:none;padding:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#clock .duo .stat>span:first-child{font-size:10px;letter-spacing:.16em;color:#c8b27b;min-height:2.4em}
+#clock .duo .stat b{font-size:32px;color:#f4e7c8;height:1.15em}
+#pays{margin-top:10px}
+#pays li{position:relative;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:9px;padding:6px 10px;margin-top:6px;background:rgba(255,255,255,.02);overflow:hidden}
+#pays li::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p,0);background:rgba(255,255,255,.03)}
+#pays li:nth-child(1)::after{background:rgba(216,180,106,.14)}#pays li:nth-child(2)::after{background:rgba(203,213,220,.08)}#pays li:nth-child(3)::after{background:rgba(198,139,84,.1)}
+#pays li span{position:relative;z-index:1}
+#pays li span:first-child{font:600 15px/1 var(--num);color:#9fb8a8}#pays li span:first-child::before{display:none}
+#pays li:nth-child(1) span:first-child{color:#f2cf79}#pays li:nth-child(2) span:first-child{color:#d6dfe5}#pays li:nth-child(3) span:first-child{color:#d99f6a}
+#pays li span:last-child{font:600 21px/1.1 var(--num);color:#f7f0df}
+/* big screens: stats on the left, the dial in the middle, chips, break and payouts on the right */
+@media(min-width:1024px) and (min-height:501px){
+ #clock{--ds:clamp(220px,min(calc(100vw - 720px),calc((100dvh - 350px) / 1.165)),820px)}
+ body.fs #clock{--ds:clamp(240px,min(calc(100vw - 680px),calc((100dvh - 240px) / 1.165)),960px)}
+ #clock.on{grid-template-columns:minmax(220px,272px) minmax(0,1fr) minmax(250px,316px);align-items:center;gap:clamp(16px,2.4vw,40px);min-height:calc(100dvh - 66px)}
+ #clock .main,#clock aside.left,#clock aside.right{order:0}
+ #mini{display:none}
+ #clock aside{display:flex;flex-direction:column;gap:14px;width:auto;margin:0}
+ #clock aside.left{padding:24px 24px;border-radius:24px;gap:0;background:linear-gradient(165deg,rgba(23,56,41,.52),rgba(8,25,18,.72));border:1px solid var(--gl);box-shadow:inset 0 1px 0 rgba(255,248,225,.05),0 28px 70px -28px rgba(0,0,0,.75)}
+ #aliveBox,#avgBox,#poolBox{display:block!important}#aliveBox[hidden],#avgBox[hidden],#poolBox[hidden]{display:none!important}
+ #clock aside.left .stat{background:none;border:0;box-shadow:none;border-radius:0;padding:20px 0;border-top:1px solid rgba(226,200,138,.11);-webkit-backdrop-filter:none;backdrop-filter:none}
+ #clock aside.left .stat:first-child,#clock aside.left .stat[hidden]+.stat:not([hidden]){border-top:0;padding-top:0}
+ #clock aside.left .stat b{margin-top:8px;line-height:1}
+ #sAlive{font-size:64px!important}#sAvg{font-size:46px!important;font-weight:600!important}
+ #sPool{font-size:50px!important;background:linear-gradient(135deg,#fbeec9 0%,#e2c07a 45%,#b89245 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+ #sEntries{margin-left:8px}#sAvgBB,#sBuyin{display:block;margin:6px 0 0}
+ #lateNote{border-top:1px solid rgba(226,200,138,.11);padding:16px 0 0}
+ #pays{max-height:230px;overflow:auto}
+ body.fs aside{padding-top:0}
+}
+@media(min-width:1024px) and (max-width:1199px) and (min-height:501px){#clock #play{min-width:0;width:184px}#clock #prev,#clock #nextb{width:56px;height:60px}#clock #play{height:60px;min-height:60px}#clock.on{grid-template-columns:minmax(210px,250px) minmax(0,1fr) minmax(230px,280px);gap:16px}}
+@media(min-width:1024px) and (min-height:501px) and (max-height:820px){#ladder{display:none}#clock #paused{display:none}#clock{--ds:clamp(220px,min(calc(100vw - 720px),calc((100dvh - 300px) / 1.165)),820px)}}
+/* phones and tablets */
+@media(max-width:1023px) and (min-height:501px){
+ #clock.on{padding-top:0}
+ #clock aside{margin-top:6px}
+}
+@media(max-width:600px){
+ #clock .ctl{width:min(100%,420px);align-items:stretch}
+ #clock .ctl .tr{gap:10px}
+ #clock #play{flex:1;min-width:0;height:58px;min-height:58px;font-size:19px}
+ #clock #prev,#clock #nextb{width:56px;height:58px}
+ #clock .act{flex-wrap:nowrap}#clock .act>button{flex:0 1 auto;min-width:0}
+ #clock .stat em{display:block;margin:4px 0 0}
+}
+@media(max-height:720px) and (max-width:1023px) and (min-height:501px){#ladder,#clock #paused{display:none}#clock{--ds:clamp(190px,min(calc(100vw - 40px),calc((var(--vvh,100dvh) - 330px) / 1.165)),440px)}}
+body.fs #clock{--ds:clamp(200px,min(calc(100vw - 40px),calc((100dvh - 330px) / 1.165)),700px)}
+/* phone on its side: dial on the left, blinds and buttons on the right, all on one screen */
+@media(orientation:landscape) and (max-height:500px){
+ #clock{--ds:clamp(170px,calc(var(--vvh,100dvh) - var(--hh,62px) - 22px),420px)}
+ body.fs #clock{--ds:calc(100dvh - 24px)}
+ #clock.on{grid-template-columns:1fr}
+ #clock .main{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"d i" "d c";gap:8px 28px;align-items:center;justify-items:center;height:auto;min-height:0}
+ #clock .dial{grid-area:d}
+ #clock .info{grid-area:i;align-self:end}
+ #clock .ctl{grid-area:c;align-self:start;margin:0;width:min(100%,380px);align-items:stretch}
+ #clock .ctl .tr{gap:8px}#clock #play{flex:1;min-width:0;height:54px;min-height:54px;font-size:18px}#clock #prev,#clock #nextb{width:54px;height:54px}
+ #clock .act{flex-direction:row;flex-wrap:nowrap}#clock .act>button{flex:1 1 0}
+ #ladder,#clock #paused{display:none}
+ #clock .bar{margin:8px auto 4px}
+ #mini{padding:6px 2px;margin-top:4px}#mini b{font-size:22px}
+ #clock #blinds{font-size:min(calc(var(--ds) * .19),64px)}
+}
+@media(prefers-reduced-motion:reduce){.orbit{animation:none}#arc,#tip{transition:none}#clock.paused #pausedTag{animation:none}}
+
 </style>
 </head>
 <body>
@@ -362,22 +556,57 @@ header nav{background:linear-gradient(160deg,rgba(24,78,58,.97),rgba(8,36,26,.98
 </section>
 
 <section id="clock" class="on">
+  <aside class="left">
+    <div class="stat" id="aliveBox"><span>Players left</span><b id="sAlive">0</b><em id="sEntries"></em><i class="meter"><i id="aliveBar"></i></i></div>
+    <div class="stat" id="avgBox"><span>Average stack</span><b id="sAvg">0</b><em id="sAvgBB"></em></div>
+    <div class="stat" id="poolBox"><span>Prize pool</span><b id="sPool">0</b><em id="sBuyin"></em></div>
+    <div class="stat wide" id="noPlayers" hidden><span>No players yet</span><p>Add the entries to see players left, average stack, prize pool and payouts.</p><button id="addPlayers">Add players</button></div>
+    <div class="note wide" id="lateNote"></div>
+  </aside>
   <div class="main">
-    <div class="table">
-    <div id="lvl">Level <b>1</b></div>
-    <div id="time">20:00</div>
-    <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Time left in this level"><i id="prog"></i></div>
-    <div id="blinds">25 / 50</div>
-    <div id="ante"></div>
-    <div id="next"></div>
-    <div id="pausedTag" aria-hidden="true">Paused</div>
+    <div class="dial" id="dial">
+      <svg class="face" viewBox="0 0 600 600" aria-hidden="true">
+        <defs>
+          <radialGradient id="dFace" cx="50%" cy="40%" r="62%"><stop offset="0%" stop-color="#153c2c"/><stop offset="55%" stop-color="#0b251b"/><stop offset="100%" stop-color="#05130d"/></radialGradient>
+          <linearGradient id="dBezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8c6b2e"/><stop offset="25%" stop-color="#f7e5b3"/><stop offset="50%" stop-color="#a9823b"/><stop offset="75%" stop-color="#f1d591"/><stop offset="100%" stop-color="#73551f"/></linearGradient>
+          <linearGradient id="dArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b99044"/><stop offset="50%" stop-color="#f6e1a7"/><stop offset="100%" stop-color="#e7c677"/></linearGradient>
+        </defs>
+        <circle cx="300" cy="300" r="295" fill="#020906" opacity=".7"/>
+        <circle cx="300" cy="300" r="290" fill="url(#dFace)" stroke="url(#dBezel)" stroke-width="2.5"/>
+        <circle cx="300" cy="300" r="283" fill="none" stroke="rgba(255,246,220,.07)"/>
+        <g id="dTicks"></g>
+        <circle cx="300" cy="300" r="244" fill="none" stroke="rgba(226,200,138,.08)" stroke-width="7"/>
+        <circle id="arc" cx="300" cy="300" r="244" fill="none" stroke="url(#dArc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 300 300)" stroke-dasharray="1533 1560"/>
+        <g class="orbit"><circle cx="300" cy="300" r="205" fill="none" stroke="rgba(232,198,118,.16)" stroke-width="1.4" stroke-dasharray="2 11"/></g>
+        <g id="dRings"></g>
+        <g fill="#e2c27e">
+          <path transform="translate(300 86)" opacity=".5" d="M0,-13 C-7.5,-3.5 -13,1 -13,6.5 C-13,11.5 -9.5,14.5 -5.5,14.5 C-3,14.5 -1,13 0,10.5 C-0.8,14 -2.8,17 -5.5,18.5 L5.5,18.5 C2.8,17 0.8,14 0,10.5 C1,13 3,14.5 5.5,14.5 C9.5,14.5 13,11.5 13,6.5 C13,1 7.5,-3.5 0,-13 Z"/>
+          <path transform="translate(514 300)" opacity=".24" d="M0,13 C-12,3 -15,-2.5 -15,-7 C-15,-12 -11,-15 -7,-15 C-3,-15 -1,-12 0,-9.5 C1,-12 3,-15 7,-15 C11,-15 15,-12 15,-7 C15,-2.5 12,3 0,13 Z"/>
+          <path transform="translate(300 514)" opacity=".24" d="M0,-15 C-5,-15 -9,-11 -9,-6.5 C-9,-3.5 -7,-1 -4.5,0.2 C-8,-1.8 -13,0 -13.5,4.5 C-14,9 -10.5,12 -6.8,12 C-4,12 -2,10 -1,8 C-1,13 -3,17 -6,19 L6,19 C3,17 1,13 1,8 C2,10 4,12 6.8,12 C10.5,12 14,9 13.5,4.5 C13,0 8,-1.8 4.5,0.2 C7,-1 9,-3.5 9,-6.5 C9,-11 5,-15 0,-15 Z"/>
+          <path transform="translate(86 300)" opacity=".24" d="M0,-16 L11,0 L0,16 L-11,0 Z"/>
+        </g>
+        <g id="tip"><circle cx="300" cy="56" r="17" class="tipGlow" opacity=".16"/><circle cx="300" cy="56" r="6.5" fill="#fff8e6" class="tipDot" stroke-width="3"/></g>
+      </svg>
+      <div class="dc">
+        <div id="lvl">Level <b>1</b></div>
+        <div id="time">20:00</div>
+        <div id="tsub">Time left in this level</div>
+        <div id="pausedTag" aria-hidden="true">Paused</div>
+      </div>
     </div>
-    <div id="paused">Press start or the space bar to begin.</div>
+    <div class="info">
+      <div id="blinds">25 / 50</div>
+      <div id="ante"></div>
+      <div id="next"></div>
+      <div id="paused">Press start or the space bar to begin.</div>
+      <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Time left in this level"><i id="prog"></i></div>
+      <div id="mini"><div><span>Players</span><b id="mAlive">0</b></div><div><span>Avg stack</span><b id="mAvg">0</b></div><div><span>Prize pool</span><b id="mPool">0</b></div></div>
+    </div>
     <div class="ctl">
       <div class="tr">
-      <button id="prev" class="icon" title="Previous level (←)" aria-label="Previous level"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M18 5v14l-9-7z"/><path d="M6 5v14"/></svg></button>
+      <button id="prev" class="icon" title="Previous level (←)" aria-label="Previous level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5 9 12l8 7zM6 5v14"/></svg></button>
       <button id="play" class="pri" title="Start or pause (space)">Start</button>
-      <button id="nextb" class="icon" title="Next level (→)" aria-label="Next level"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M6 5v14l9-7z"/><path d="M18 5v14"/></svg></button>
+      <button id="nextb" class="icon" title="Next level (→)" aria-label="Next level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 8 7-8 7zM18 5v14"/></svg></button>
       </div>
       <div class="act">
       <button id="qBust" class="bust" title="Bust a player (B), press twice">Bust player</button>
@@ -386,17 +615,13 @@ header nav{background:linear-gradient(160deg,rgba(24,78,58,.97),rgba(8,36,26,.98
       <button id="qStop" class="stop" hidden title="Stops the tournament and resets the clock, press twice">Stop tournament</button>
       </div>
     </div>
+    <div id="ladder" aria-hidden="true"></div>
   </div>
-  <aside>
-    <div class="stat wide" id="chipBox"><span>Chips</span><div id="chipRow"></div></div>
-    <div class="stat" id="aliveBox"><span>Players left</span><b id="sAlive">0</b><em id="sEntries"></em></div>
-    <div class="stat" id="avgBox"><span>Average stack</span><b id="sAvg">0</b><em id="sAvgBB"></em></div>
-    <div class="stat" id="poolBox"><span>Prize pool</span><b id="sPool">0</b></div>
-    <div class="stat wide" id="noPlayers" hidden><span>No players yet</span><p>Add the entries to see players left, average stack, prize pool and payouts.</p><button id="addPlayers">Add players</button></div>
-    <div class="stat"><span id="sBreakL">Next break in</span><b id="sBreak">–</b></div>
-    <div class="stat"><span>Played, incl. breaks</span><b id="sPlayed">0:00</b></div>
+  <aside class="right">
+    <div class="stat wide" id="chipBox"><span>Chips</span><div id="chipRow"></div><div class="srow"><small>Starting stack</small><b id="sStack"></b></div></div>
+    <div class="duo"><div class="stat"><span id="sBreakL">Next break in</span><b id="sBreak">–</b></div>
+    <div class="stat"><span>Time played</span><b id="sPlayed">0:00</b></div></div>
     <div class="stat wide" id="payBox"><span>Payouts</span><ol id="pays"></ol></div>
-    <div class="note wide" id="lateNote"></div>
   </aside>
 </section>
 
@@ -540,6 +765,7 @@ header nav{background:linear-gradient(160deg,rgba(24,78,58,.97),rgba(8,36,26,.98
 const LANG=(()=>{try{const v=localStorage.getItem('pc.lang');if(v==='da'||v==='en')return v}catch(e){}return /^da\b/i.test(navigator.language||'')?'da':'en'})();
 const LOC=LANG==='da'?'da-DK':'en-GB';
 const DA={"Paused": "På pause", "Previous level": "Forrige niveau", "Next level": "Næste niveau", "Played, incl. breaks": "Spillet, inkl. pauser", "No players yet": "Ingen spillere endnu", "Add the entries to see players left, average stack, prize pool and payouts.": "Tilføj tilmeldingerne for at se spillere tilbage, gennemsnitsstak, præmiepulje og udbetaling.", "Add players": "Tilføj spillere", "{n} BB": "{n} BB", "Offline": "Offline", "Poker tournament": "Pokerturnering", "← Clock": "← Ur", "Clocks": "Ure", "Clock": "Ur", "Setup": "Opsætning", "Tournament": "Turnering", "Players": "Spillere", "Chips": "Chips", "Blinds": "Blinds", "During play": "Under spillet", "Prizes": "Præmier", "Sound & settings": "Lyd og indstillinger", "Run several tournaments at once. Each clock has its own code, structure, players and payouts.": "Kør flere turneringer på én gang. Hvert ur har sin egen kode, struktur, spillere og udbetaling.", "New clock": "Nyt ur", "A new clock copies the structure and settings of the one you have open.": "Et nyt ur kopierer strukturen og indstillingerne fra det ur, du har åbent.", "Share the open clock": "Del det åbne ur", "Copy link": "Kopiér link", "Anyone with the code or link can follow and control this clock on their own phone or computer.": "Alle med koden eller linket kan følge og styre uret fra deres egen telefon eller computer.", "Join a clock with its code": "Gå til et ur med dets kode", "Join": "Åbn", "Level": "Niveau", "Press start or the space bar to begin.": "Tryk Start eller mellemrum for at begynde.", "Start": "Start", "Pause": "Pause", "Resume": "Fortsæt", "Full screen": "Fuld skærm", "Exit full screen": "Luk fuld skærm", "Bust player": "Spiller ude", "Press again to bust": "Tryk igen for at bekræfte", "Rebuy": "Rebuy", "Add-on": "Add-on", "Players left": "Spillere tilbage", "Average stack": "Gennemsnitsstak", "Prize pool": "Præmiepulje", "Next break in": "Næste pause om", "On break": "Pause", "No more breaks": "Ingen flere pauser", "Time played": "Spilletid", "breaks included": "inkl. pauser", "Payouts": "Udbetaling", "Each new entry also adds a player left. Bust players from the clock screen with the Bust player button (press it twice), or press B twice.": "Hver ny tilmelding giver også en spiller mere tilbage. Meld spillere ude fra urets skærm med knappen Spiller ude (tryk to gange) eller tryk B to gange.", "Collected": "Indsamlet", "Rake / fees": "Rake / gebyrer", "Chips in play": "Chips i spil", "Place": "Plads", "Share": "Andel", "Amount": "Beløb", "Payout split in %, comma separated. Edit it to use your own.": "Fordeling i %, adskilt med komma. Ret den for at bruge din egen.", "Use automatic split": "Brug automatisk fordeling", "Round amounts to": "Afrund beløb til", "Breaks": "Pauser", "Yes": "Ja", "No": "Nej", "No breaks": "Ingen pauser", "Antes": "Antes", "No antes": "Ingen antes", "Big blind ante": "Big blind-ante", "Planned time to the last level": "Planlagt tid til sidste niveau", "+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.": "+ tilføjer et niveau nedenunder med blinds mellem naboerne. ☕ sætter en pause efter niveauet eller fjerner den igen.", "Minutes": "Minutter", "Small blind": "Small blind", "Big blind": "Big blind", "Ante": "Ante", "Tournament name": "Turneringens navn", "Currency": "Valuta", "Buy-in": "Buy-in", "Starting stack": "Startstak", "Rake or fees, %": "Rake eller gebyr, %", "Late entry ends after level": "Sen tilmelding slutter efter niveau", "Rebuys": "Rebuys", "Rebuys allowed": "Rebuys tilladt", "Rebuy price": "Pris for rebuy", "Rebuy chips": "Chips ved rebuy", "Add-ons": "Add-ons", "Add-ons allowed": "Add-ons tilladt", "Add-on price": "Pris for add-on", "Add-on chips": "Chips ved add-on", "The chips in your set and how many of each every player starts with.": "Chipsene i dit sæt, og hvor mange af hver alle spillere starter med.", "Colour": "Farve", "Value": "Værdi", "Per player": "Pr. spiller", "Worth per player": "Værdi pr. spiller", "+ Add chip": "+ Tilføj chip", "Each player starts with": "Hver spiller starter med", "Typed in": "Skrevet ind", "From the chips": "Fra chipsene", "Show chips on the clock": "Vis chips på uret", "Warning before level end, sec": "Advarsel før niveauets slut, sek", "Spoken announcements": "Oplæsning", "Voice": "Stemme", "Best available": "Bedste tilgængelige", "Speaking speed": "Talehastighed", "Slow": "Langsom", "Normal": "Normal", "Fast": "Hurtig", "Test sound and voice": "Test lyd og stemme", "Test start sound": "Test startlyd", "Language": "Sprog", "The voice comes from your computer or phone. Announcements follow the language you choose, if your device has a voice for it. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.": "Stemmen kommer fra din computer eller telefon. Oplæsningen følger det sprog, du vælger, hvis din enhed har en stemme til det. Den mest naturlige lyd på en Mac får du ved at hente en Premium- eller Forbedret stemme under Systemindstillinger, Tilgængelighed, Oplæst indhold, Systemstemme, Administrer stemmer. På Windows har Microsoft Edge de mest naturlige stemmer.", "Keyboard": "Tastatur", "Space start or pause · ← → previous or next level · F full screen · B twice to bust a player": "Mellemrum start eller pause · ← → forrige eller næste niveau · F fuld skærm · B to gange for at melde en spiller ude", "Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.": "Alt gemmes løbende, og uret holder tiden, selv om skærmen slukker, eller du skifter app.", "A new version is ready.": "En ny version er klar.", "Update now": "Opdater nu", "Menu": "Menu", "Back to clock": "Tilbage til uret", "Time left in this level": "Tid tilbage af niveauet", "Previous level (←)": "Forrige niveau (←)", "Start or pause (space)": "Start eller pause (mellemrum)", "Next level (→)": "Næste niveau (→)", "Full screen (F)": "Fuld skærm (F)", "Bust a player (B), press twice": "Meld en spiller ude (B), tryk to gange", "Break": "Pause", "Back at": "Tilbage kl.", "Last level": "Sidste niveau", "Next:": "Næste:", "min": "min", "ante": "ante", "of": "af", "Tournament structure finished": "Turneringsstrukturen er slut", "Paused. Press resume or the space bar.": "På pause. Tryk Fortsæt eller mellemrum.", "🏆 We have a winner": "🏆 Vi har en vinder", "Congratulations!": "Tillykke!", "play until there is a winner": "spil til der er en vinder", "Time played on this level": "Spilletid på dette niveau", "Winner": "Vinder", "left": "tilbage", "of {n} entries": "af {n} tilmeldte", "{n} big blinds": "{n} big blinds", "Late entry and rebuys": "Sen tilmelding og rebuys", "Late entry": "Sen tilmelding", "{w} open until the end of level {l}.": "{w} er åben til slutningen af niveau {l}.", "{w} closed.": "{w} er lukket.", "Using your own split.": "Bruger din egen fordeling.", "Automatic split for {n} entries: {p} paid.": "Automatisk fordeling for {n} tilmeldte: {p} får præmie.", "Entries": "Tilmeldte", "minus one": "minus én", "plus one": "plus én", "The last level runs until there is a winner": "Sidste niveau kører, til der er en vinder", "Add a level below": "Tilføj et niveau nedenunder", "Break after this level": "Pause efter dette niveau", "Break after level {n}": "Pause efter niveau {n}", "Jump here": "Hop hertil", "Go": "Gå", "Remove": "Fjern", "Remove row": "Fjern række", "Remove chip": "Fjern chip", "The starting stack is added up from the chips. Change it under Chips.": "Startstakken lægges sammen fra chipsene. Ret den under Chips.", "Clock reset to the start, all {n} players back in": "Uret er sat tilbage til start, alle {n} spillere er med igen", "Only one player left": "Der er kun én spiller tilbage", "{n} players left": "{n} spillere tilbage", "Rebuy added: {n} rebuys": "Rebuy tilføjet: {n} rebuys", "Add-on added: {n} add-ons": "Add-on tilføjet: {n} add-ons", "Keep at least one chip": "Behold mindst én chip", "Automatic split restored": "Automatisk fordeling er slået til igen", "Jumped to this level": "Hoppede til dette niveau", "Menu hidden. Press F to show it.": "Menuen er skjult. Tryk F for at vise den.", "Menu shown": "Menuen vises", "Saved chip sets": "Gemte chipsæt", "Saved blind structures": "Gemte blindstrukturer", "Load": "Indlæs", "Delete": "Slet", "Save": "Gem", "Save the current setup as": "Gem den nuværende opsætning som", "e.g. At home": "fx Hjemme", "Nothing saved yet": "Intet gemt endnu", "Press again to delete": "Tryk igen for at slette", "Give it a name first": "Giv den et navn først", "Saved as {n}": "Gemt som {n}", "Loaded {n}": "{n} er indlæst", "Deleted {n}": "{n} er slettet", "Pick one to load first": "Vælg en først", "In use: {n}": "I brug: {n}", "In use: {n}, with changes": "I brug: {n}, med ændringer", "Not saved under a name yet": "Ikke gemt under et navn endnu", "Saved tournaments": "Gemte turneringer", "Start tournament": "Start turnering", "Stop tournament": "Stop turnering", "Press again to stop": "Tryk igen for at stoppe", "Tournament stopped. Ready for a new start.": "Turneringen er stoppet. Klar til en ny start.", "Stops the tournament and resets the clock, press twice": "Stopper turneringen og nulstiller uret, tryk to gange", "{n} already exists. Update it?": "{n} findes allerede. Vil du opdatere den?", "Yes, update": "Ja, opdater", "Access": "Adgang", "Sign out": "Log ud", "Invite": "Invitér", "You are the first member and the admin": "Du er det første medlem og administrator", "{e} is not invited yet. Ask the person who runs the clock to invite this email under Sound & settings, Access.": "{e} er ikke inviteret endnu. Bed den, der styrer uret, om at invitere denne e-mail under Lyd og indstillinger, Adgang.", "This address is not allowed yet in Firebase (Authorized domains).": "Adressen er ikke tilladt i Firebase endnu (Authorized domains).", "Sign-in failed:": "Login mislykkedes:", "Signed in as {e}": "Logget ind som {e}", "admin": "administrator", "invited": "inviteret", "Press again to remove": "Tryk igen for at fjerne", "Removed": "Fjernet", "Could not remove: {e}": "Kunne ikke fjerne: {e}", "That does not look like an email address": "Det ligner ikke en e-mailadresse", "{e} is invited": "{e} er inviteret", "Could not invite: {e}": "Kunne ikke invitere: {e}", "Invitation to the poker clock": "Invitation til pokeruret", "Never signed in": "Har aldrig logget ind", "Last seen {t}": "Sidst set {t}", "Player": "Spiller", "Admin": "Admin", "You cannot change your own type": "Du kan ikke ændre din egen type", "Saved": "Gemt", "Could not save: {e}": "Kunne ikke gemme: {e}", "Type the email you were invited with. We send you a login link.": "Skriv den e-mail, du er inviteret med. Så sender vi dig et login-link.", "Email": "E-mail", "Send login link": "Send login-link", "Send a new link": "Send et nyt link", "Paste the link from the email here": "Indsæt linket fra mailen her", "Login link": "Login-link", "Paste link": "Indsæt link", "Log in": "Log ind", "Log in here": "Log ind her", "Copy link for the home-screen app": "Kopiér link til appen på hjemmeskærmen", "Use another email": "Brug en anden e-mail", "We sent a login link to {e}. Open the email and tap the link. Using the app from the iPhone home screen? Hold your finger on the link in the email, choose Copy, come back here and press Paste link. Check spam if nothing arrives.": "Vi har sendt et login-link til {e}. Åbn mailen og tryk på linket. Bruger du appen fra iPhonens hjemmeskærm? Hold fingeren på linket i mailen, vælg Kopiér, kom tilbage hertil og tryk Indsæt link. Kig i spam, hvis der ikke kommer noget.", "Type your email once more to finish logging in.": "Skriv din e-mail én gang til for at logge ind.", "Log in as {e} in this browser, or copy the link and paste it into the app on your home screen.": "Log ind som {e} i denne browser, eller kopiér linket og indsæt det i appen på din hjemmeskærm.", "Email link login is not switched on in Firebase yet.": "Login med e-maillink er ikke slået til i Firebase endnu.", "Firebase has sent all the login emails it may today. Try again tomorrow, or log in on a device that already is.": "Firebase har sendt alle de login-mails, den må i dag. Prøv igen i morgen, eller brug en enhed, der allerede er logget ind.", "That link is used or too old. Send a new one.": "Linket er brugt eller for gammelt. Send et nyt.", "That is not the login link from the email. Copy the whole link and try again.": "Det er ikke login-linket fra mailen. Kopiér hele linket og prøv igen.", "Press and hold in the box above and choose Paste.": "Hold fingeren i feltet ovenfor og vælg Indsæt.", "Link copied. Open the app on your home screen and press Paste link.": "Linket er kopieret. Åbn appen på hjemmeskærmen og tryk Indsæt link.", "Invite by email": "Invitér med e-mail", "Anyone with the address can use the clock. Only invited emails get in once the new database rules are published.": "Alle med adressen kan bruge uret. Når de nye databaseregler er udgivet, kommer kun inviterede e-mails ind.", "You are invited to our poker clock. Open {u}, type {e} and press Send login link. You then get an email with a link: tap it and you are in. On iPhone you can add the clock to the home screen via Share, Add to Home Screen. In that app, copy the link from the email and press Paste link.": "Du er inviteret til vores pokerur. Åbn {u}, skriv {e} og tryk Send login-link. Så får du en mail med et link: tryk på det, så er du inde. På iPhone kan du lægge uret på hjemmeskærmen via Del, Føj til hjemmeskærm. I den app kopierer du linket fra mailen og trykker Indsæt link.", "Name": "Navn", "e.g. Anna": "fx Anna", "Hi {n}!": "Hej {n}!", "Invite sends the person a login email from Firebase right away. They tap the link in it and are in. Each device only has to log in once; on another device they type their email on the login page and get a new link. Firebase sends at most 5 login emails a day in total; past that, your own mail or share menu opens instead.": "Invitér sender med det samme personen en login-mail fra Firebase. De trykker på linket i den og er inde. Hver enhed skal kun logge ind én gang; på en anden enhed skriver de deres e-mail på login-siden og får et nyt link. Firebase sender højst 5 login-mails om dagen i alt; derefter åbner din egen mail eller del-menu i stedet.", "Send login email": "Send login-mail", "login email sent {t}": "login-mail sendt {t}", "Login email sent to {e}": "Login-mail sendt til {e}", "Firebase has used up today's login emails. Send the invitation from your own mail instead.": "Firebase har brugt dagens login-mails. Send invitationen fra din egen mail i stedet.", "The login email could not be sent ({e}). Send the invitation from your own mail instead.": "Login-mailen kunne ikke sendes ({e}). Send invitationen fra din egen mail i stedet."};
+DA['Avg stack']='Gns. stak';
 const tx=(k,o)=>{let t=LANG==='da'&&DA[k]!=null?DA[k]:k;if(o)for(const n in o)t=t.split('{'+n+'}').join(o[n]);return t};
 document.documentElement.lang=LANG;
 if(LANG==='da'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
@@ -657,6 +883,16 @@ const txt=(id,v)=>{const e=$(id);v=String(v);if(e.textContent!==v)e.textContent=
 /* phones: keep the tab title still. Mobile browsers redraw their bars on every title change, which moved the page while the clock ran */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 function setTitle(t){if(TOUCH)t=S.name||'Poker';if(document.title!==t)document.title=t}
+/* the dial: ring and gold dot show the time left in the level */
+{const tk=[];for(let i=0;i<120;i++){const mj=i%10===0,md=i%5===0,r1=mj?256:md?260:263,a=(i*3-90)*Math.PI/180,c=Math.cos(a),n=Math.sin(a);
+  tk.push('<line x1="'+(300+c*r1).toFixed(1)+'" y1="'+(300+n*r1).toFixed(1)+'" x2="'+(300+c*273).toFixed(1)+'" y2="'+(300+n*273).toFixed(1)+'" stroke="'+(mj?'rgba(236,207,138,.85)':'rgba(226,200,138,.28)')+'" stroke-width="'+(mj?2.6:1.2)+'" stroke-linecap="round"/>')}
+ $('dTicks').innerHTML=tk.join('');let rg='';for(let i=0;i<38;i++)rg+='<circle cx="300" cy="300" r="'+(46+i*4.8).toFixed(1)+'" fill="none" stroke="rgba(236,211,152,.032)"/>';$('dRings').innerHTML=rg}
+const ARC=2*Math.PI*244;
+function dialArc(f){f=Math.max(0,Math.min(1,f));const d=(f*ARC).toFixed(1)+' '+(ARC+20).toFixed(1),a=$('arc');if(a.getAttribute('stroke-dasharray')!==d)a.setAttribute('stroke-dasharray',d);
+  const t=$('tip'),tr='rotate('+(f*360).toFixed(1)+'deg)',op=f>.002?'1':'0';if(t.style.transform!==tr)t.style.transform=tr;if(t.style.opacity!==op)t.style.opacity=op}
+let ladKey='';
+function renderLadder(){const k=S.cur+'|'+S.levels.map(x=>x.t).join('');if(k===ladKey)return;ladKey=k;
+  $('ladder').innerHTML=S.levels.map((x,i)=>'<i class="'+(x.t==='B'?'b':'')+(i<S.cur?' p':i===S.cur?' c':'')+'" style="height:'+(i===S.cur?100:x.t==='B'?42:Math.max(38,Math.min(100,42+i*2.6)))+'%"></i>').join('')}
 function renderClock(){
   syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
@@ -664,11 +900,11 @@ function renderClock(){
   const s=Math.ceil(r/1000),tc=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');if(t.className!==tc)t.className=tc;
   {const av=mmss(r)+' '+tx('left');if($('bar').getAttribute('aria-valuetext')!==av)$('bar').setAttribute('aria-valuetext',av)}{const w=(100*(1-r/Math.max(1,dur(S.cur)))).toFixed(1)+'%';if($('prog').style.width!==w)$('prog').style.width=w};
   htm('lvl',l.t==='B'?'<b>'+tx(tx('Break'))+'</b>':tx('Level')+' <b>'+levelNo(S.cur)+'</b> '+tx('of')+' '+S.levels.filter(x=>x.t==='L').length);
-  txt('blinds',l.t==='B'?tx('Break'):fmtN(l.sb)+' / '+fmtN(l.bb));
-  txt('ante',l.t==='B'?tx('Back at')+' '+new Date(now()+Math.max(0,r)).toLocaleTimeString(LOC, {hour:'2-digit',minute:'2-digit'}):(l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):''));
+  htm('blinds',l.t==='B'?'<em>'+tx('Break')+'</em>':fmtN(l.sb)+'<i>/</i>'+fmtN(l.bb));
+  txt('ante',l.t!=='B'&&l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):'');txt('tsub',l.t==='B'?tx('Back at')+' '+new Date(now()+Math.max(0,r)).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):tx('Time left in this level'));dialArc(r/Math.max(1,dur(S.cur)));renderLadder();{const b=l.t==='B';if($('clock').classList.contains('brk')!==b)$('clock').classList.toggle('brk',b)}
   htm('next',!n?tx('Last level'):tx('Next:')+' <b>'+(n.t==='B'?tx(tx('Break'))+', '+n.min+' '+tx('min'):fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · '+tx('ante')+' '+fmtN(n.ante):''))+'</b>');
   txt('paused',S.running?'':(r<=0&&!n?tx('Tournament structure finished'):(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.'))));
-  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz)}
+  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running)}
   // break countdown
   const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
   if(l.t==='B'){txt('sBreakL',tx('On break'));txt('sBreak',mmss(r))}
@@ -680,12 +916,12 @@ function renderClock(){
 function renderOpen(){
   const l=lv(S.cur),e=played(),w=hasWinner(),t=$('time');
   txt('time',mmss(e));if(t.className!=='up')t.className='up';if(!$('bar').hidden)$('bar').hidden=true;
-  htm('lvl',w?'<b>'+tx('🏆 We have a winner')+'</b>':'<b>'+tx(tx('Last level'))+'</b> · '+tx('play until there is a winner'));
-  txt('blinds',fmtN(l.sb)+' / '+fmtN(l.bb));
+  htm('lvl',w?'<b>'+tx('🏆 We have a winner')+'</b>':'<b>'+tx(tx('Last level'))+'</b>');txt('tsub',tx('Time played on this level'));dialArc(1);renderLadder();if($('clock').classList.contains('brk'))$('clock').classList.remove('brk');
+  htm('blinds',fmtN(l.sb)+'<i>/</i>'+fmtN(l.bb));
   txt('ante',l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):'');
-  htm('next',w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):tx('Time played on this level'));
+  htm('next',w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):tx('play until there is a winner'));
   txt('paused',w?tx('Congratulations!'):S.running?'':(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.')));
-  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz)}
+  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running)}
   $('sBreak').parentElement.hidden=true;
   setTitle((w?tx('Winner'):mmss(e))+' · '+S.name)}
 /* time played so far, breaks included, and planned time until the last level */
@@ -705,7 +941,11 @@ function chipStyle(c){const light=chipInk(c.c);return '--c:'+c.c+';--s:'+(light?
 const short=v=>v>=1000&&v%1000===0?v/1000+'K':v>=1000&&v%100===0?(v/1000)+'K':fmtN(v);
 function renderChipRow(){const L=chipList().filter(c=>+c.v>0).slice().sort((a,b)=>a.v-b.v);
   $('chipBox').hidden=S.showChips==='0'||!L.length;
-  const ch=L.map(c=>'<div class="crow" title="'+fmtN(c.v)+'"><i class="pchip" style="'+chipStyle(c)+'"></i><b>'+short(+c.v)+'</b></div>').join('');if($('chipRow').innerHTML!==ch)htm('chipRow',ch)}
+  const ch=L.map(c=>chipSvg(c.c,+c.v)).join('');if($('chipRow').innerHTML!==ch)htm('chipRow',ch);txt('sStack',fmtN(S.startStack))}
+function shade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16&255,g=n>>8&255,b=n&255;if(p>=0){r+=(255-r)*p/100;g+=(255-g)*p/100;b+=(255-b)*p/100}else{const f=1+p/100;r*=f;g*=f;b*=f}return'rgb('+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x)))).join(',')+')'}
+function chipSvg(col,v){const c=/^#[0-9a-f]{6}$/i.test(col)?col:'#ffffff',dk=chipInk(c),spot=dk?shade(c,-50):'#f8f2e4',ink=dk?'#12151a':'#ffffff',t=short(v),fs=t.length>=5?21:t.length===4?26:t.length===3?32:39;
+  return '<svg class="cs" viewBox="-56 -56 112 112" role="img" aria-label="'+fmtN(v)+'"><circle r="50" fill="'+shade(c,-14)+'"/><circle r="43.5" fill="none" stroke="'+shade(c,-18)+'" stroke-width="13"/><circle r="43.5" fill="none" stroke="'+spot+'" stroke-width="13" stroke-dasharray="15 30.5" transform="rotate(-7)" opacity="'+(dk?.95:.85)+'"/><circle r="37" fill="'+c+'" stroke="'+shade(c,dk?-28:24)+'" stroke-width="1.3"/><circle r="33.5" fill="none" stroke="'+ink+'" stroke-opacity="'+(dk?.3:.38)+'" stroke-width="1.2" stroke-dasharray="2.5 3.6"/>'+
+   '<text y="1" text-anchor="middle" dominant-baseline="central" fill="'+ink+'" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="'+fs+'"'+(dk?'':' stroke="rgba(0,0,0,.32)" stroke-width="1.6" paint-order="stroke"')+'>'+t+'</text><path d="M -36,-26 A 44,44 0 0,1 25,-37" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2.8" stroke-linecap="round"/></svg>'}
 function sortChips(){if(Array.isArray(S.chips))S.chips.sort((a,b)=>(+a.v||0)-(+b.v||0))}
 function renderChips(){if($('chipTable').contains(document.activeElement))return;sortChips();
   htm('chipTable',chipList().map((c,i)=>'<tr><td><input type="color" data-ci="'+i+'" data-cf="c" value="'+(/^#[0-9a-f]{6}$/i.test(c.c)?c.c:'#ffffff')+'" aria-label="'+tx('Colour')+'"></td>'+
@@ -737,9 +977,9 @@ function renderStats(){queueMicrotask(()=>S&&renderPresets());
   $('tname').textContent=S.name+(MULTI&&Object.keys(clocks).length>1?'  ·  '+S.id:'');
   $('sAlive').textContent=S.alive;$('sEntries').textContent=tx('of {n} entries',{n:S.entries});
   $('sAvg').textContent=fmtN(c.avg);$('sAvgBB').textContent=bb&&c.avg?tx('{n} BB',{n:fmtN(Math.round(c.avg/bb))}):'';{const none=!S.entries;['aliveBox','avgBox','poolBox','payBox'].forEach(i=>$(i).hidden=none);$('noPlayers').hidden=!none}
-  $('sPool').textContent=money(c.pool);
+  $('sPool').textContent=money(c.pool);$('sBuyin').textContent=tx('Buy-in')+' '+money(S.buyin);$('aliveBar').style.width=(S.entries?Math.min(100,S.alive/S.entries*100):0)+'%';$('mAlive').textContent=S.alive;$('mAvg').textContent=fmtN(c.avg);$('mPool').textContent=fmtN(c.pool);$('mini').hidden=!S.entries;
   const P=payouts(c.pool);
-  $('pays').innerHTML=S.entries?P.map((x,i)=>'<li><span>'+ord(i+1)+'</span><span>'+money(x.a)+'</span></li>').join(''):'<li><span>Add entries to see payouts</span></li>';
+  $('pays').innerHTML=S.entries?P.map((x,i)=>'<li style="--p:'+Math.min(100,x.p).toFixed(1)+'%"><span>'+ord(i+1)+'</span><span>'+money(x.a)+'</span></li>').join(''):'<li><span>Add entries to see payouts</span></li>';
   document.querySelectorAll('[data-need]').forEach(e=>e.hidden=S[e.dataset.need]!=='1');
   const what=S.allowRebuy==='1'?tx('Late entry and rebuys'):tx('Late entry');
   const ll=+S.lateLevel,ln=levelNo(S.cur);
@@ -942,7 +1182,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211210';let newVersion=null;
+const APP_VERSION='202612211247';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
