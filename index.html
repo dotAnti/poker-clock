@@ -876,7 +876,7 @@ header.pickOpen #tChev{transform:rotate(180deg)}
 #tPick .tst{grid-column:3;grid-row:1}
 #tPick .tpAll{display:block;min-height:44px;margin-top:6px;border-top:1px solid rgba(226,200,138,.14);border-radius:0 0 10px 10px;color:#d6be85;font-size:13.5px;font-weight:600;text-align:center}
 header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cursor:default}
-#chipBox,#clock #blinds{cursor:pointer}#chipBox{transition:border-color .2s}#chipBox:hover{border-color:rgba(226,200,138,.4)}
+#chipBox,#aliveBox,#poolBox,#payBox,#clock #blinds{cursor:pointer}#chipBox,#aliveBox,#poolBox,#payBox{transition:border-color .2s}#chipBox:hover,#aliveBox:hover,#poolBox:hover,#payBox:hover{border-color:rgba(226,200,138,.4)}
 </style>
 </head>
 <body>
@@ -1661,10 +1661,13 @@ addEventListener('resize',()=>pickOpen(false));
 /* tap the chips panel or the blinds on the clock to edit them (Kim, Dec 21) */
 $('chipBox').addEventListener('click',()=>document.querySelector('[data-tab=chips]').click());
 $('blinds').addEventListener('click',()=>document.querySelector('[data-tab=structure]').click());
+$('aliveBox').addEventListener('click',()=>document.querySelector('[data-tab=players]').click());
+$('poolBox').addEventListener('click',()=>document.querySelector('[data-tab=prizes]').click());
+$('payBox').addEventListener('click',()=>document.querySelector('[data-tab=prizes]').click());
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211552';let newVersion=null;
+const APP_VERSION='202612211648';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
