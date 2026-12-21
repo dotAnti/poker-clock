@@ -13,11 +13,16 @@
       }
     },
     "clocks": {
+      ".read": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists()",
       "$id": {
         ".read": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists()",
         ".write": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && $id.matches(/^[A-Z2-9]{6}$/)",
         ".validate": "!newData.exists() || newData.hasChildren(['levels','rev'])"
       }
+    },
+    "presets": {
+      ".read": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists()",
+      ".write": "auth != null && auth.token.email_verified == true && root.child('members/' + auth.token.email.toLowerCase().replace('.', ',')).exists()"
     }
   }
 }
