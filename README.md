@@ -6,6 +6,7 @@ Open it at **https://pokerur.kjaer-jensen.dk**, then add it to the Dock (Safari:
 
 - Blind levels and breaks with sound and spoken announcements (English or Danish); "Shuffle up and deal!" when the tournament starts
 - The dial acts out the evening: one chip per player on the rim (knocked off when someone is out, with undo), a last minute that burns down like a fuse, a chip that flips over with the new blinds, a glass that empties during the break, a soap bubble one place from the money, heads-up, and a gold medal or a photo for the winner. Calm version for people who have asked their device for less motion
+- Full screen on a wide screen is a TV layout: the dial on the left, big blinds, chips and prizes on the right, the road with the break times at the bottom, and buttons that fade away until the mouse moves
 - Players, entries, optional rebuys and add-ons, optional antes
 - Prize pool, automatic or custom payouts, average stack
 - Menu in two groups like a tournament manager: Setup (Tournament, Players, Chips, Blinds) and During play (Prizes)
