@@ -9,7 +9,7 @@ Open it at **https://pokerur.kjaer-jensen.dk**, then add it to the Dock (Safari:
 - Full screen on a wide screen is a TV layout: the dial on the left, big blinds, chips and prizes on the right, the road with the break times at the bottom, and buttons that fade away until the mouse moves
 - Players, entries, optional rebuys and add-ons, optional antes
 - Prize pool, automatic or custom payouts, average stack
-- Menu in two groups like a tournament manager: Setup (Tournament, Players, Chips, Blinds) and During play (Prizes)
+- Setup is a hand of cards: rules, chips and blinds are saved with the tournament (10, J, Q), players and prizes are for tonight (K, A). A card shows the numbers it holds and lies face down while something is missing; with all five face up it is a royal flush and the tournament can start
 - Chip set with colours and values; the starting stack can be added up from the chips, and the chips show on the clock
 - Editable blind structure
 - Each tournament has its own felt (green, red or blue) on the clock, on all pages and in the lists; a new one gets the colour the others use least
