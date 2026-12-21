@@ -804,22 +804,30 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .dial.drag #tip .tipGlow{opacity:.45}
 .dial.cancel #time{opacity:.38!important;color:inherit}
 
-/* paused: an elegant band across the whole screen (Kim, Dec 21) */
-#pauseBand{display:none}
+
+/* paused: Kim's full-screen PAUSE veil (Dec 21, zip 3). Clock stays readable underneath; nothing here takes clicks */
 #clock.paused #pausedTag{display:none!important}
-#clock.paused .dial{z-index:6}
-#clock.paused #pauseBand{display:flex;align-items:center;justify-content:center;gap:max(14px,calc(var(--ds)*.05));position:absolute;z-index:6;pointer-events:none;left:calc(50% - 50vw);width:100vw;top:65%;height:max(64px,calc(var(--ds)*.19));transform:rotate(-5deg);
- background:linear-gradient(90deg,rgba(5,16,11,0),rgba(5,16,11,.9) 16%,rgba(5,16,11,.94) 50%,rgba(5,16,11,.9) 84%,rgba(5,16,11,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:bandIn .45s cubic-bezier(.2,.8,.2,1) both}
-#clock.paused #pauseBand::before,#clock.paused #pauseBand::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(240,207,130,.7) 20%,rgba(255,236,190,.95) 50%,rgba(240,207,130,.7) 80%,transparent)}
-#clock.paused #pauseBand::before{top:0}#clock.paused #pauseBand::after{bottom:0}
-#pauseBand span{font:600 max(30px,calc(var(--ds)*.115))/1.35 var(--num);padding:.12em 0 .04em;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff1c8,#e2bd6c 60%,#b8892f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(231,198,117,.25));animation:bandGlow 3.2s ease-in-out infinite}
-#pauseBand i{flex:0 1 min(16vw,220px);height:1px;background:linear-gradient(90deg,transparent,rgba(240,207,130,.8));position:relative}
-#pauseBand i:last-child{transform:scaleX(-1)}
-#pauseBand i::after{content:"";position:absolute;right:-4px;top:-4px;width:8px;height:8px;background:#e7c675;transform:rotate(45deg)}
-@keyframes bandIn{from{opacity:0;transform:rotate(-5deg) scaleX(.6)}to{opacity:1;transform:rotate(-5deg)}}
-@keyframes bandGlow{0%,100%{opacity:1}50%{opacity:.72}}
-@media(prefers-reduced-motion:reduce){#clock.paused #pauseBand,#pauseBand span{animation:none}}
-@media(max-height:500px){#clock.paused #pauseBand{left:-12px;width:calc(100% + 24px)}#pauseBand i{flex-basis:8%}}
+#clock.paused #arc{opacity:.3}#clock.paused #tip{opacity:.45!important}
+#pauseVeil{display:none;position:fixed;inset:0;z-index:6;pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden;animation:pvIn .35s ease both}
+body:has(#clock.on.paused) #pauseVeil{display:block}
+body:has(#menu.open) #pauseVeil,body:has(#dial.drag) #pauseVeil{display:none}
+.pvWash{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 50%,rgba(5,18,13,.42) 0%,rgba(3,12,9,.72) 55%,rgba(2,8,6,.88) 100%);-webkit-backdrop-filter:blur(2.5px) saturate(.82);backdrop-filter:blur(2.5px) saturate(.82)}
+#pauseVeil{--pvY:50%;--pvG:clamp(56px,11vw,146px)}
+.pvRule{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(226,200,138,.45) 22%,rgba(246,226,173,.8) 50%,rgba(226,200,138,.45) 78%,transparent);animation:pvRule .8s cubic-bezier(.16,1,.3,1) both}
+.pvRule.t{top:calc(var(--pvY) - var(--pvG))}.pvRule.b{top:calc(var(--pvY) + var(--pvG))}
+.pvRow{position:absolute;left:0;right:0;top:var(--pvY);transform:translateY(-50%);display:flex;align-items:center;justify-content:center;padding:0 24px}
+.pvLine{height:1px;flex:1;max-width:22vw;background:linear-gradient(90deg,transparent,rgba(226,200,138,.45) 22%,rgba(246,226,173,.8) 50%,rgba(226,200,138,.45) 78%,transparent);animation:pvRule .8s cubic-bezier(.16,1,.3,1) both}
+.pvIco{flex:none;width:clamp(16px,2.4vw,36px);height:clamp(16px,2.4vw,36px);margin:0 clamp(8px,1.8vw,28px);opacity:.75;background:linear-gradient(90deg,#e6c47a 0 30%,transparent 30% 70%,#e6c47a 70%);border-radius:2px}
+.pvWord{font:400 clamp(74px,22vw,330px)/.82 var(--serif);letter-spacing:.055em;white-space:nowrap;text-transform:uppercase;color:transparent;background:linear-gradient(180deg,#fdf3d8 0%,#e8c983 52%,#b58b41 100%);-webkit-background-clip:text;background-clip:text;padding:.08em 0 .04em;filter:drop-shadow(0 6px 34px rgba(0,0,0,.85)) drop-shadow(0 0 60px rgba(232,201,131,.18));animation:pvWord .6s cubic-bezier(.16,1,.3,1) both}
+.pvHint{position:absolute;left:0;right:0;bottom:clamp(18px,5dvh,48px);text-align:center;font-size:11px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#f0d89e}
+body.fs .pvHint{display:none}
+@media(hover:none){.pvHint{display:none}}
+@media(max-width:639px){#pauseVeil{--pvY:44%}.pvLine{display:none}.pvRow{padding:0 4px}.pvHint{font-size:10px}}
+#toast{z-index:20}
+@keyframes pvIn{from{opacity:0}to{opacity:1}}
+@keyframes pvWord{from{opacity:0;transform:scale(.965);letter-spacing:.16em;filter:blur(8px)}to{opacity:1;transform:scale(1);letter-spacing:.055em}}
+@keyframes pvRule{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#pauseVeil,.pvWord,.pvRule,.pvLine{animation:none}}
 </style>
 </head>
 <body>
@@ -845,6 +853,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
     <button role="tab" data-tab="settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>Sound &amp; settings</span></button>
   </nav>
 </header>
+<div id="pauseVeil" aria-hidden="true"><div class="pvWash"></div><div class="pvRule t"></div><div class="pvRule b"></div><div class="pvRow"><span class="pvLine"></span><i class="pvIco"></i><span class="pvWord">PAUSE</span><i class="pvIco"></i><span class="pvLine"></span></div><div class="pvHint"><span>Resume</span> · <span>Space</span></div></div>
 
 <section id="clocks">
   <div class="wrap">
@@ -869,7 +878,6 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
   </aside>
   <div class="main">
     <div class="dial" id="dial">
-      <div id="pauseBand" aria-hidden="true"><i></i><span>Paused</span><i></i></div>
       <svg class="face" viewBox="0 0 600 600" aria-hidden="true">
         <defs>
           <radialGradient id="dFace" cx="50%" cy="40%" r="62%"><stop offset="0%" stop-color="#153c2c"/><stop offset="55%" stop-color="#0b251b"/><stop offset="100%" stop-color="#05130d"/></radialGradient>
@@ -1197,13 +1205,12 @@ function setTitle(t){if(TOUCH)t=S.name||'Poker';if(document.title!==t)document.t
   tk.push('<line x1="'+(300+c*r1).toFixed(1)+'" y1="'+(300+n*r1).toFixed(1)+'" x2="'+(300+c*273).toFixed(1)+'" y2="'+(300+n*273).toFixed(1)+'" stroke="'+(mj?'rgba(236,207,138,.85)':'rgba(226,200,138,.28)')+'" stroke-width="'+(mj?2.6:1.2)+'" stroke-linecap="round"/>')}
  $('dTicks').innerHTML=tk.join('');let rg='';for(let i=0;i<38;i++)rg+='<circle cx="300" cy="300" r="'+(46+i*4.8).toFixed(1)+'" fill="none" stroke="rgba(236,211,152,.032)"/>';$('dRings').innerHTML=rg}
 const ARC=2*Math.PI*244;
-function bandText(){const e=document.querySelector('#pauseBand span'),t=LANG==='da'?'PAUSE':'Paused';if(e&&e.textContent!==t)e.textContent=t}
 function dialArc(f){f=Math.max(0,Math.min(1,f));const d=(f*ARC).toFixed(1)+' '+(ARC+20).toFixed(1),a=$('arc');if(a.getAttribute('stroke-dasharray')!==d)a.setAttribute('stroke-dasharray',d);
   const t=$('tip'),tr='rotate('+(f*360).toFixed(1)+'deg)',op=f>.002?'1':'0';if(t.style.transform!==tr)t.style.transform=tr;if(t.style.opacity!==op)t.style.opacity=op}
 let ladKey='';
 function renderLadder(){const k=S.cur+'|'+S.levels.map(x=>x.t).join('');if(k===ladKey)return;ladKey=k;
   $('ladder').innerHTML=S.levels.map((x,i)=>'<i class="'+(x.t==='B'?'b':'')+(i<S.cur?' p':i===S.cur?' c':'')+'" style="height:'+(i===S.cur?100:x.t==='B'?42:Math.max(38,Math.min(100,42+i*2.6)))+'%"></i>').join('')}
-function renderClock(){bandText();
+function renderClock(){
   syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
   const t=$('time');txt('time',mmss(r));
@@ -1559,7 +1566,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211356';let newVersion=null;
+const APP_VERSION='202612211403';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
