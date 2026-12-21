@@ -1016,7 +1016,6 @@ body.fs .pvHint{display:none}
       <div class="row newT"><label style="flex:1 1 220px">Name of the new tournament<input id="newName" maxlength="40" placeholder="e.g. Friday night poker"></label><button id="newClock" class="pri">Create tournament</button></div>
       <small class="mute">A new tournament copies the chips, blinds and settings of the one you have open, with no players yet.</small></div>
     <p class="note">Rebuys, add-ons and antes are off by default.</p>
-    <div class="pcard" data-pk="tournament"><div class="phead"><svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><h3>Saved tournaments</h3><span class="pshare">Shared with all tournaments</span><span class="presetCur" data-pc="tournament"></span><button type="button" class="pAct" data-p="upd" hidden></button><button type="button" class="pAct" data-p="saveas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg><span>Save as…</span></button></div><div class="pgrid"></div><div class="row presets saveRow" data-pk="tournament"><label style="flex:1 1 200px">Save the current setup as<input data-p="name" maxlength="40" placeholder="e.g. At home"></label><span class="pAsk" hidden></span><button data-p="save" class="gold">Save</button><button data-p="no" hidden>No</button></div></div>
     <div class="tGrid">
       <div class="gcard"><h3><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c-1.5 1.5-3 3.2-3 5.5A5.5 5.5 0 0 0 7.5 20c1.8 0 3-.5 4.5-2 1.5 1.5 2.7 2 4.5 2a5.5 5.5 0 0 0 5.5-5.5c0-2.3-1.5-4-3-5.5l-7-7-7 7Z"/><path d="M12 18v4"/></svg>Tournament details</h3>
         <label>Tournament name<input id="name" data-k="name"></label>
@@ -1582,7 +1581,7 @@ function renderClocks(){if(!S)return;const ids=listIds();
     const lv=l.t==='B'?tx('Break'):tx('Level')+' '+c.levels.slice(0,p.cur+1).filter(x=>x.t==='L').length+' · '+fmtN(l.sb||0)+'/'+fmtN(l.bb||0);
     const pl=c.entries?(c.alive||0)+' '+tx('of')+' '+c.entries+' '+tx('left'):tx('No players yet');
     return '<div class="tc'+(on?' on':'')+'" role="button" tabindex="0" data-open="'+id+'"><div class="tcTop"><b>'+(on?CHECK:'')+'<span>'+esc(c.name||tx('Poker tournament'))+'</span></b><em class="tst '+st[0]+'">'+st[1]+'</em></div>'
-      +'<div class="tcMid"><span class="tcTime">'+(st[0]==='win'?'🏆':mmss(p.rem))+'</span><span>'+esc(lv)+'</span></div>'
+      +'<div class="tcMid"><span class="tcTime">'+(st[0]==='win'?'🏆':mmss(c.open&&p.cur===c.cur?(c.running?now()-c.endAt:c.left):p.rem))+'</span><span>'+esc(lv)+'</span></div>'
       +'<small>'+esc(pl)+(on?' · '+tx('Open on this device'):'')+'</small>'
       +(on?'':'<button type="button" class="pdel'+(arm?' armed':'')+'" data-del="'+id+'" aria-label="'+(arm?tx('Press again to delete'):tx('Delete'))+'" title="'+(arm?tx('Press again to delete'):tx('Delete'))+'">'+(arm?tx('Delete')+'?':TRASH)+'</button>')+'</div>'}).join('');
   const g=$('clockList');if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h}
@@ -1602,7 +1601,7 @@ setInterval(()=>{if(document.getElementById('tournament').classList.contains('on
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211450';let newVersion=null;
+const APP_VERSION='202612211454';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
