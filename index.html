@@ -49,9 +49,7 @@ section.on{display:block}
 #lvl b{color:var(--ink)}
 #time{font:700 min(24vw,34vh)/.9 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #time.warn{color:var(--warn)}#time.end{color:var(--red)}
-.bar[hidden]{display:none}td.inf{text-align:center;font-size:22px;opacity:.8}
-.bar{width:min(100%,900px);height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;margin:10px 0 14px}
-.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
+td.inf{text-align:center;font-size:22px;opacity:.8}
 #blinds{font:700 min(11vw,15vh)/1 var(--num);font-variant-numeric:tabular-nums}
 #ante{font:600 clamp(22px,4vw,44px)/1.1 var(--num);color:var(--mute);min-height:1.1em}
 #next{font-size:clamp(16px,2vw,20px);color:var(--mute);margin-top:6px}
@@ -97,7 +95,7 @@ html.fs{overflow:hidden;overscroll-behavior:none}
 #sPlayed,#sBreak{display:block;contain:size layout style;height:1.1em;width:100%}
 #sPlayed+em{margin-left:0}
 body.fs{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
-body.fs button,body.fs .bar{touch-action:manipulation}
+body.fs button{touch-action:manipulation}
 body.fs #clock.on{height:100dvh;min-height:0;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));overflow:hidden}
 @media(max-width:860px){body.fs aside{display:none}body.fs #clock.on{grid-template-columns:1fr;align-content:center}}
 @media(max-width:860px){#clock.on{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,minmax(0,1fr))}aside .wide{grid-column:1/-1}}
@@ -123,19 +121,13 @@ nav button[aria-selected=true]{background:linear-gradient(180deg,#fffaf0,#e2dbc9
 #time.warn{text-shadow:0 1px 0 #e8b84d,0 2px 0 #d9a63a,0 3px 0 #c99429,0 4px 0 #b8821a,0 5px 0 #a6710e,0 8px 2px rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.55)}
 #time.end{text-shadow:0 1px 0 #e23a3a,0 2px 0 #c92c2c,0 3px 0 #b02020,0 4px 0 #961616,0 8px 2px rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.55)}
 #blinds{font-size:min(12.5cqi,11vh);text-shadow:0 1px 0 #cfc6b1,0 2px 0 #b5aa92,0 3px 0 #998d74,0 10px 18px rgba(0,0,0,.5)}
-.bar{contain:layout size style;position:relative;cursor:ew-resize;touch-action:none;height:14px;border-radius:999px;background:#04170f;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
-.bar i{border-radius:999px;background:linear-gradient(180deg,#ff8a8a,#ff4b4b 45%,#b81f1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .stat,.counter{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 rgba(0,0,0,.35),0 22px 40px -16px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .stat b,.counter b{text-shadow:0 2px 0 rgba(0,0,0,.35)}
 input,select,textarea{background:#05170f;border-color:rgba(255,255,255,.12);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
 #toast{box-shadow:0 4px 0 #9d9582,0 16px 30px rgba(0,0,0,.6)}
 @media(max-width:600px){.table{border-radius:48px;transform:none;padding:10px 16px 8px}#time{margin-top:2px}.ctl{margin-top:4px}.table::after{border-radius:36px}}
-.bar::before{content:"";position:absolute;inset:-16px 0}
-.bar i{position:relative}.bar i::after{content:"";position:absolute;right:-11px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#f0e9d8 60%,#c9bfa6);box-shadow:0 3px 8px rgba(0,0,0,.6)}
-.bar.drag i,.bar.drag i::after{transition:none}.bar.drag i::after{transform:scale(1.25)}
 html,button,a,input,select{touch-action:manipulation}
 #lvl{font-size:clamp(20px,min(3.4cqi,4.5vh),48px)}#next{font-size:clamp(16px,min(2.2cqi,3vh),30px)}#ante{font-size:clamp(22px,min(4cqi,5vh),56px)}
-.table .bar{width:min(100%,1200px)}
 @media(min-width:861px){#clock.on{grid-template-columns:minmax(0,1fr) minmax(0,300px);min-height:calc(100dvh - 64px)}}
 @media(min-height:700px){aside{align-content:center}}
 /* menu: two groups with counts, a sidebar while you set things up on a big screen */
@@ -184,7 +176,7 @@ td.worth{color:var(--mute);white-space:nowrap}
 button.icon{width:46px;height:46px;min-width:46px;padding:0;display:grid;place-items:center;flex:none}
 button.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 button.icon svg .f{fill:currentColor;stroke-width:1.6}
-header{flex-wrap:nowrap}@media(max-width:420px){.logo{display:none}}header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{flex-wrap:nowrap}@media(max-width:420px){.logo{display:none}}header h1{overflow-wrap:anywhere;text-wrap:balance}
 #full{margin-left:auto}#full .ico-out{display:none}body.fs #full .ico-in{display:none}body.fs #full .ico-out{display:block}
 #full[hidden]{display:none!important}
 body.inset #full{display:none}
@@ -195,12 +187,8 @@ body.fs #full{opacity:.35;transition:opacity .2s}body.fs #full:hover,body.fs #fu
 #liveDot[data-s=off]{width:auto;height:auto;margin-left:0;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.5;background:rgba(255,209,102,.14);color:var(--warn);border:1px solid rgba(255,209,102,.45);animation:lateShow .2s 3s both}
 @keyframes lateShow{from{opacity:0}to{opacity:1}}
 /* paused: visible from across the table */
-#pausedTag{display:none}
 #clock #time,#clock #blinds{transition:opacity .3s}
 #clock.paused #time,#clock.paused #blinds{opacity:.38}
-#clock.paused #pausedTag{display:block;position:absolute;left:50%;top:39%;transform:translate(-50%,-50%) rotate(-4deg);z-index:2;pointer-events:none;
- font:800 clamp(22px,min(7cqi,8vh),72px)/1 var(--num);letter-spacing:.14em;text-transform:uppercase;color:var(--warn);padding:.28em .7em .3em .84em;border:3px solid var(--warn);border-radius:14px;background:rgba(4,23,15,.72);box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pz 2.4s ease-in-out infinite}
-@keyframes pz{50%{opacity:.7}}
 /* controls: one transport row, then the in-play actions; Stop is quiet */
 .ctl{flex-wrap:wrap;align-items:center;gap:10px 22px}
 .ctl .tr,.ctl .act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -248,13 +236,11 @@ body.fs .main{position:static;min-height:0;align-self:center}
  .table::after{border-radius:34px;inset:7px}
  #time{font-size:min(20cqi,27vh);margin-top:0}
  #blinds{font-size:min(9cqi,13vh)}
- .table .bar{margin:6px 0 8px}
  #ante{min-height:0}
  #paused{grid-area:p;align-self:end;font-size:14px;line-height:1.3}
  .ctl{grid-area:c;align-self:start;flex-direction:column;align-items:stretch;margin:0;gap:8px}
  .ctl .tr{flex-wrap:nowrap}.ctl #play{flex:1;min-width:0}
  .ctl .act{flex-direction:column;align-items:stretch}
- #clock.paused #pausedTag{font-size:min(6cqi,9vh)}
 }
 /* menu: a calm list, the open page stands out; on big screens it stays as a sidebar while you set things up */
 nav button{background:transparent;border-color:transparent;box-shadow:none;min-height:46px}
@@ -283,15 +269,10 @@ header h1{font-size:24px;letter-spacing:.01em;text-shadow:0 2px 6px rgba(0,0,0,.
 .table::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23f)'/%3E%3C/svg%3E")}
 .table::after{border:2px solid rgba(231,198,117,.42);box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.2)}
 .table>*{position:relative;z-index:1}
-#pausedTag{z-index:3}
 #lvl{text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:rgba(245,240,228,.78)}
 #lvl b{color:var(--gold)}
 #time{color:var(--ivory)}
 #next{letter-spacing:.02em}#next b{color:var(--gold)}
-/* progress groove with a poker chip as the handle */
-.bar{background:linear-gradient(180deg,#020b07,#06190f);box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.14)}
-.bar i{background:linear-gradient(180deg,#ff9a8a,#f2473b 45%,#a8160f)}
-.bar i::after{width:28px;height:28px;margin-top:-14px;right:-14px;background:radial-gradient(circle,#f5f0e4 0 34%,#d92f2f 35% 40%,transparent 41%),repeating-conic-gradient(#d92f2f 0 30deg,#f5f0e4 30deg 45deg);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 3px 0 #6e0d0b,0 6px 12px rgba(0,0,0,.6)}
 /* buttons: glossy keycaps with a deeper edge */
 button{background:linear-gradient(180deg,#257a56 0%,#145238 55%,#0e4130 100%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 5px 0 #052016,0 12px 20px -6px rgba(0,0,0,.7)}
 button:active{transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 #052016,0 4px 8px -4px rgba(0,0,0,.6)}
@@ -324,7 +305,7 @@ button.stop.armed{box-shadow:0 5px 0 #6e0d0b}
 header nav{background:linear-gradient(160deg,rgba(24,78,58,.97),rgba(8,36,26,.98));border-color:rgba(231,198,117,.22)}
 .grp{color:var(--gold)}
 #scrim.on{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-@media(prefers-reduced-motion:reduce){.bar i,#toast,button{transition:none}#pausedTag{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#toast,button{transition:none}}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-500.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2')}
 @font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format('woff2')}
@@ -382,10 +363,8 @@ nav button[aria-selected=true] .badge{background:rgba(32,22,5,.85);color:#f8e4b0
 .dial::before{content:"";position:absolute;inset:-14%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(232,198,118,.16) 0%,rgba(44,120,86,.08) 45%,transparent 70%)}
 .dial .face{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-#arc{transition:stroke-dasharray .3s linear}
-#tip{transform-box:view-box;transform-origin:300px 300px;transition:transform .3s linear}
 .tipGlow{fill:#e7c677}.tipDot{stroke:#e7c677}
-.orbit{transform-box:view-box;transform-origin:300px 300px;animation:orbit 90s linear infinite;animation-play-state:paused}
+.orbit{will-change:transform;animation:orbit 90s linear infinite;animation-play-state:paused}
 #clock.run .orbit{animation-play-state:running}
 @keyframes orbit{to{transform:rotate(360deg)}}
 #clock #lvl{font:600 max(10px,calc(var(--ds) * .031))/1 var(--txt);letter-spacing:.18em;text-transform:uppercase;color:#e8cd8d;border:1px solid rgba(226,194,126,.25);background:rgba(0,0,0,.2);border-radius:999px;padding:.32em .95em;margin-bottom:calc(var(--ds) * .028);white-space:nowrap}
@@ -399,11 +378,9 @@ nav button[aria-selected=true] .badge{background:rgba(32,22,5,.85);color:#f8e4b0
 #clock:has(#time.end) #arc{stroke:#ff5140}#clock:has(#time.end) .tipGlow{fill:#ff5140}#clock:has(#time.end) .tipDot{stroke:#ff5140}
 #clock:has(#time.end) .dial::before{background:radial-gradient(circle,rgba(217,58,44,.3) 0%,rgba(217,58,44,.07) 48%,transparent 70%)}
 #clock.brk #arc{stroke:#e8b254}#clock.brk #lvl{color:#f3c775;border-color:rgba(232,178,84,.35);background:rgba(232,178,84,.1)}
-/* paused: the digits fade, a gold PAUSED pill sits in the dial, the ring and glow turn amber */
-#pausedTag{display:none}
+/* paused: the digits fade, the ring and glow turn amber */
 #clock.paused #time,#clock.paused #blinds{opacity:.38}
 #clock.paused #tsub{visibility:hidden}
-#clock.paused #pausedTag{display:block;position:static;left:auto;top:auto;transform:none;z-index:auto;margin-top:calc(var(--ds) * .02);font:700 max(16px,calc(var(--ds) * .056))/1 var(--num);letter-spacing:.2em;text-transform:uppercase;color:#1b1203;background:linear-gradient(180deg,#f8e4b0,#dcb666 58%,#c29641);border:0;border-radius:999px;padding:.34em 1em .3em 1.2em;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:pz 2.4s ease-in-out infinite}
 #clock.paused #arc{stroke:#f0b24a}#clock.paused .tipGlow{fill:#f0b24a}#clock.paused .tipDot{stroke:#f0b24a}
 #clock.paused .dial::before{background:radial-gradient(circle,rgba(240,178,74,.3) 0%,rgba(240,178,74,.08) 50%,transparent 70%)}
 /* under the dial */
@@ -416,9 +393,6 @@ nav button[aria-selected=true] .badge{background:rgba(32,22,5,.85);color:#f8e4b0
 #clock #next{font:500 15px/1.4 var(--txt);color:#a9c2b3;margin-top:6px;letter-spacing:0}
 #clock #next b{font:600 21px/1 var(--num);color:#f4e4bd;letter-spacing:.03em;margin-left:4px}
 #clock #paused{font:400 12.5px/1.4 var(--txt);color:#87a595;min-height:18px;margin-top:2px}
-#clock .bar{width:min(480px,88%);height:4px;margin:10px auto 6px;border-radius:9px;background:rgba(226,200,138,.11);box-shadow:none}
-#clock .bar i{background:linear-gradient(90deg,#9f7a34,#d8b46a,#f6dfa2);box-shadow:none;border-radius:9px}
-#clock .bar i::after{width:12px;height:12px;margin-top:-6px;right:-6px;background:#f6dfa2;box-shadow:0 0 0 4px rgba(246,223,162,.16)}
 #mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,520px);margin-top:6px;padding:10px 4px;border-radius:16px;background:linear-gradient(165deg,rgba(20,49,36,.36),rgba(8,23,17,.48));border:1px solid rgba(226,200,138,.1)}
 #mini>div{padding:0 6px;text-align:center}#mini>div+div{border-left:1px solid rgba(226,200,138,.1)}
 #mini span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9ab5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -466,9 +440,9 @@ nav button[aria-selected=true] .badge{background:rgba(32,22,5,.85);color:#f8e4b0
 #pays li span:last-child{font:600 21px/1.1 var(--num);color:#f7f0df}
 /* big screens: stats on the left, the dial in the middle, chips, break and payouts on the right */
 @media(min-width:1024px) and (min-height:501px){
- #clock{--ds:clamp(220px,min(calc(100vw - 720px),calc((100dvh - 350px) / 1.165)),820px)}
+ #clock{--ds:clamp(220px,min(calc(100vw - 720px),calc((100dvh - 362px) / 1.2)),820px)}
  body.fs #clock{--ds:clamp(240px,min(calc(100vw - 680px),calc((100dvh - 240px) / 1.165)),960px)}
- #clock.on{grid-template-columns:minmax(220px,272px) minmax(0,1fr) minmax(250px,316px);align-items:center;gap:clamp(16px,2.4vw,40px);min-height:calc(100dvh - 66px)}
+ #clock.on{grid-template-columns:minmax(220px,272px) minmax(0,1fr) minmax(250px,316px);align-items:center;gap:clamp(16px,2.4vw,40px);min-height:calc(100dvh - var(--hh,68px))}
  #clock .main,#clock aside.left,#clock aside.right{order:0}
  #mini{display:none}
  #clock aside{display:flex;flex-direction:column;gap:14px;width:auto;margin:0}
@@ -485,7 +459,7 @@ nav button[aria-selected=true] .badge{background:rgba(32,22,5,.85);color:#f8e4b0
  body.fs aside{padding-top:0}
 }
 @media(min-width:1024px) and (max-width:1199px) and (min-height:501px){#clock #play{min-width:0;width:184px}#clock #prev,#clock #nextb{width:56px;height:60px}#clock #play{height:60px;min-height:60px}#clock.on{grid-template-columns:minmax(210px,250px) minmax(0,1fr) minmax(230px,280px);gap:16px}}
-@media(min-width:1024px) and (min-height:501px) and (max-height:820px){#ladder{display:none}#clock #paused{display:none}#clock{--ds:clamp(220px,min(calc(100vw - 720px),calc((100dvh - 300px) / 1.165)),820px)}}
+@media(min-width:1024px) and (min-height:501px) and (max-height:820px){#ladder{display:none}#clock #paused{display:none}#clock{--ds:clamp(220px,min(calc(100vw - 720px),calc((100dvh - 304px) / 1.2)),820px)}}
 /* phones and tablets */
 @media(max-width:1023px) and (min-height:501px){
  #clock.on{padding-top:0}
@@ -499,7 +473,7 @@ nav button[aria-selected=true] .badge{background:rgba(32,22,5,.85);color:#f8e4b0
  #clock .act{flex-wrap:nowrap}#clock .act>button{flex:0 1 auto;min-width:0}
  #clock .stat em{display:block;margin:4px 0 0}
 }
-@media(max-height:720px) and (max-width:1023px) and (min-height:501px){#ladder,#clock #paused{display:none}#clock{--ds:clamp(190px,min(calc(100vw - 40px),calc((var(--vvh,100dvh) - 330px) / 1.165)),440px)}}
+@media(max-height:720px) and (max-width:1023px) and (min-height:501px){#ladder,#clock #paused{display:none}#clock{--ds:clamp(190px,min(calc(100vw - 40px),calc((var(--vvh,100dvh) - 336px) / 1.2)),440px)}}
 body.fs #clock{--ds:clamp(200px,min(calc(100vw - 40px),calc((100dvh - 330px) / 1.165)),700px)}
 /* phone on its side: dial on the left, blinds and buttons on the right, all on one screen */
 @media(orientation:landscape) and (max-height:500px){
@@ -513,11 +487,10 @@ body.fs #clock{--ds:clamp(200px,min(calc(100vw - 40px),calc((100dvh - 330px) / 1
  #clock .ctl .tr{gap:8px}#clock #play{flex:1;min-width:0;height:54px;min-height:54px;font-size:18px}#clock #prev,#clock #nextb{width:54px;height:54px}
  #clock .act{flex-direction:row;flex-wrap:nowrap}#clock .act>button{flex:1 1 0}
  #ladder,#clock #paused{display:none}
- #clock .bar{margin:8px auto 4px}
  #mini{padding:6px 2px;margin-top:4px}#mini b{font-size:22px}
  #clock #blinds{font-size:min(calc(var(--ds) * .19),64px)}
 }
-@media(prefers-reduced-motion:reduce){.orbit{animation:none}#arc,#tip{transition:none}#clock.paused #pausedTag{animation:none}}
+@media(prefers-reduced-motion:reduce){.orbit{animation:none}}
 
 
 /* ---- menu drawer + top bar, Kim's design Dec 21 ---- */
@@ -807,7 +780,6 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 
 
 /* paused: Kim's full-screen PAUSE veil (Dec 21, zip 3). Clock stays readable underneath; nothing here takes clicks */
-#clock.paused #pausedTag{display:none!important}
 #clock.paused #arc{opacity:.3}#clock.paused #tip{opacity:.45!important}
 #pauseVeil{display:none;position:fixed;inset:0;z-index:6;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overflow:hidden;animation:pvIn .35s ease both}
 body:has(#clock.on.paused) #pauseVeil{display:block}
@@ -818,7 +790,6 @@ body:has(#menu.open) #pauseVeil,body:has(#dial.drag) #pauseVeil{display:none}
 .pvRule.t{top:calc(var(--pvY) - var(--pvG))}.pvRule.b{top:calc(var(--pvY) + var(--pvG))}
 .pvRow{position:absolute;left:0;right:0;top:var(--pvY);transform:translateY(-50%);display:flex;align-items:center;justify-content:center;padding:0 24px}
 .pvLine{height:1px;flex:1;max-width:22vw;background:linear-gradient(90deg,transparent,rgba(226,200,138,.45) 22%,rgba(246,226,173,.8) 50%,rgba(226,200,138,.45) 78%,transparent);animation:pvRule .8s cubic-bezier(.16,1,.3,1) both}
-.pvIco{flex:none;width:clamp(16px,2.4vw,36px);height:clamp(16px,2.4vw,36px);margin:0 clamp(8px,1.8vw,28px);opacity:.75;background:linear-gradient(90deg,#e6c47a 0 30%,transparent 30% 70%,#e6c47a 70%);border-radius:2px}
 .pvWord{font:400 clamp(74px,22vw,330px)/.82 var(--serif);letter-spacing:.055em;white-space:nowrap;text-transform:uppercase;color:transparent;background:linear-gradient(180deg,#fdf3d8 0%,#e8c983 52%,#b58b41 100%);-webkit-background-clip:text;background-clip:text;padding:.08em 0 .04em;filter:drop-shadow(0 6px 34px rgba(0,0,0,.85)) drop-shadow(0 0 60px rgba(232,201,131,.18));animation:pvWord .6s cubic-bezier(.16,1,.3,1) both}
 .pvHint{position:absolute;left:0;right:0;bottom:clamp(18px,5dvh,48px);text-align:center;font-size:11px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#f0d89e}
 body.fs .pvHint{display:none}
@@ -831,12 +802,6 @@ body.fs .pvHint{display:none}
 @keyframes pvRule{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){#pauseVeil,.pvWord,.pvRule,.pvLine{animation:none}}
 
-/* winner: no transport, offer a new tournament or undo the last bust (Kim, Dec 21) */
-.win-only{display:none}
-#clock.win .tr,#clock.win #qBust,#clock.win #qStop,#clock.win #qRebuy,#clock.win #qAddon{display:none!important}
-#clock.win .win-only{display:inline-flex;align-items:center;justify-content:center}
-#clock.win #qNew{min-height:56px;padding:0 34px;font-size:18px}
-#clock.win .act{flex-direction:column;align-items:center;gap:10px}
 #qNew.armed{filter:brightness(1.15);box-shadow:0 0 0 3px rgba(217,58,44,.3)}
 #prev:disabled,#nextb:disabled{opacity:.3;cursor:default;filter:none;transform:none;box-shadow:none}
 /* tournaments list (Dec 21): one card per clock */
@@ -865,6 +830,7 @@ body.fs .pvHint{display:none}
 .tBarT{flex:1 1 200px;font-size:13.5px;color:#f3d79a}.tBarT::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#f0b24a;margin-right:8px;vertical-align:middle}
 /* quick tournament picker under the name in the top bar (Dec 21) */
 header .logo,#tname,#tChev{cursor:pointer}
+#tname.long{font-size:19px;line-height:1.08}
 #tChev{flex:none;width:18px;height:18px;margin-left:-6px;fill:none;stroke:#d6be85;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 header.pickOpen #tChev{transform:rotate(180deg)}
 #tPick{position:fixed;z-index:60;min-width:280px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;padding:8px;border-radius:18px;border:1px solid rgba(226,200,138,.28);background:rgba(12,32,24,.97);box-shadow:0 30px 70px -20px rgba(0,0,0,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -891,6 +857,153 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
 .newRow .tBarNew{flex-wrap:wrap}.newRow .tBarNew input{flex:1 1 100%}.newRow .tBarNew button{flex:1 1 0}
 .pc b span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}.pc b{align-items:flex-start}.pc b svg{margin-top:3px}
 .tBar[data-bar] .tBarNew{flex-wrap:wrap}.tBar[data-bar] .tBarNew input{flex:1 1 220px}
+/* ---- the moments (Kim, Dec 21): the dial acts out the evening. Resting looks are classes on #clock and #dial; the way there is animated in the script (MO) ---- */
+#clock{overflow-x:clip}
+.room{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.room i{position:absolute;inset:0;opacity:0;transition:opacity 1.1s}
+.room .warm{background:radial-gradient(95% 70% at 50% 20%,rgba(150,84,28,.62),rgba(66,33,12,.94) 46%,#110803)}
+.room .night{background:radial-gradient(70% 56% at 50% 34%,rgba(2,5,4,.35),rgba(2,5,4,.9) 90%)}
+.room .hot{background:radial-gradient(74% 58% at 50% 42%,rgba(226,62,46,0) 46%,rgba(226,62,46,.62) 100%)}
+/* rays from behind the dial. They sit in the room, so they never make the page taller */
+.room .rays{position:absolute;display:none;opacity:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,226,150,.2) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent)}
+body:not(.inset)[data-mood=warm] .room .warm,body:not(.inset)[data-mood=night] .room .night{opacity:1}
+/* sparks, drops, the bubble and falling chips are drawn on a canvas over the whole clock, a little up under the top bar too */
+#fx{position:absolute;left:0;top:-80px;width:100%;max-height:calc(100% + 80px);z-index:6;pointer-events:none}
+.dial{isolation:isolate;--f1:#153c2c;--f2:#0b251b;--f3:#05130d;--say:3,12,8;--sz:.082}
+.dial::before{z-index:-2}
+#dFace stop:nth-child(1){stop-color:var(--f1)}#dFace stop:nth-child(2){stop-color:var(--f2)}#dFace stop:nth-child(3){stop-color:var(--f3)}
+#dFace stop{transition:stop-color 1s}
+.coin,.fc{position:absolute;inset:0}
+.tip{transform-box:view-box;transform-origin:300px 300px}
+.glint{position:absolute;inset:-.4%;z-index:2;display:none;opacity:0;border-radius:50%;pointer-events:none;background:conic-gradient(transparent 0 76%,rgba(255,247,220,.95) 88%,transparent 96%);-webkit-mask:radial-gradient(closest-side,transparent 95%,#000 96.2% 99.4%,transparent);mask:radial-gradient(closest-side,transparent 95%,#000 96.2% 99.4%,transparent)}
+/* a new level: the dial is a chip with a red back. The third dimension is only there while it flips */
+.back,.rim{display:none}
+.dial.flip{perspective:calc(var(--ds)*3.1)}
+.flip .coin{--t:calc(var(--ds)*.062);transform-style:preserve-3d;transform-origin:50% 50% calc(var(--t)/-2)}
+.flip .fc{-webkit-backface-visibility:hidden;backface-visibility:hidden}.flip .front{transform:translateZ(.1px)}
+.flip .back{display:block;transform:translateZ(calc(var(--t)*-1)) rotateX(180deg)}
+.back>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flip .rim{display:block;position:absolute;inset:0;transform-style:preserve-3d}
+.rim i{position:absolute;left:50%;top:50%;width:calc(var(--ds)*.0795);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--ds)*-.03975);background:linear-gradient(#7b140c,#c93226 30%,#d8443a 50%,#b3271c 70%,#6d110a);transform:translateZ(calc(var(--t)/-2)) rotateZ(var(--r)) translateY(calc(var(--ds)*-.4845)) rotateX(90deg)}
+.rim i.w{background:linear-gradient(#a89f8d,#f3ead6 30%,#fffaf0 50%,#e4d9c2 70%,#978d7b)}
+.bc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff6e2}
+.bc span{font:italic 400 calc(var(--ds)*.088)/1 var(--serif);color:#ffe3a6}
+.bc b{font:700 calc(var(--ds)*var(--bs,.2))/1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 .03em 0 rgba(90,10,4,.75)}
+.bc b i{font:italic 400 .82em/1 var(--serif);color:#ffd98a;margin:0 .1em}
+.bc small{font:600 max(12px,calc(var(--ds)*.038))/1.3 var(--txt);color:#ffdccb;margin-top:calc(var(--ds)*.014)}
+/* the last minute: the ring burns a lap of its own and only the seconds are left */
+#dSecs line{stroke:#f6c563;stroke-width:3.4;stroke-linecap:round;opacity:0}#dSecs line.on{opacity:1}
+#clock .last #time{font-size:calc(var(--ds)*.4);height:.86em;width:1.6em;color:#f8c868}
+#clock .last #lvl{margin-bottom:calc(var(--ds)*.012)}
+#clock #dial.last .arc{stroke:#f0a83c}#clock #dial.last .tipGlow{fill:#f0a83c}#clock #dial.last .tipDot{stroke:#f0a83c}
+#clock #dial.end #time{color:#ff6b5b}#clock #dial.end .arc{stroke:#ff5140}#clock #dial.end #dSecs line{stroke:#ff6b5b}#clock #dial.end .tipGlow{fill:#ff5140}#clock #dial.end .tipDot{stroke:#ff5140}
+/* a break: the dial is a glass, and what is left of the break is what is left in the glass */
+#liq{position:absolute;inset:0;width:100%;height:100%}
+#clock.brk .dial{--f1:#4a2c14;--f2:#2c180b;--f3:#170b04}
+#clock.brk #lvl{color:#ffd99a;background:rgba(24,10,2,.5)}#clock.brk #lvl b{color:#ffe9c4;font-family:var(--txt);font-size:1em;letter-spacing:.17em}
+#clock.brk #time{text-shadow:0 0 .22em rgba(40,16,2,.85),0 .03em .06em rgba(40,16,2,.6)}
+#clock.brk #tsub{color:#ffe9c4}
+#clock #lvl{font-size:max(11px,calc(var(--ds)*.034))}#tsub{font-size:max(11px,calc(var(--ds)*.026));letter-spacing:.1em}
+#clock.brk .orbit{display:none}#clock.brk .suits{opacity:0}
+#clock.brk .seat svg{opacity:.45}
+/* the players: one chip each on the rim, in the seats they started in */
+.rimSeats{position:absolute;inset:0;z-index:3;pointer-events:none}
+.seat{position:absolute;left:50%;top:50%;width:calc(var(--ds)*var(--sz));height:calc(var(--ds)*var(--sz));margin:calc(var(--ds)*var(--sz)/-2);transform:rotate(var(--a)) translateY(calc(var(--ds)*-.4835)) rotate(calc(var(--a)*-1))}
+.seat u{position:absolute;inset:9%;border-radius:50%;background:rgba(3,12,8,.88);border:1px dashed rgba(226,200,138,.55);opacity:0;transition:opacity .3s}
+.seat svg{position:absolute;inset:-6%;width:112%;height:112%;overflow:visible;transition:opacity .3s}
+.seat.gone svg{visibility:hidden}.seat.gone u{opacity:1}
+/* before the start the chips wait in the shade */
+#clock.idle .seat svg{opacity:.34}#clock.idle .seat u{opacity:1}#clock.idle #qBust{visibility:hidden}#qBust.wait{opacity:.45}
+#clock .ctl,#clock .act{flex-wrap:nowrap}#clock .act>button{flex:0 0 auto;height:48px;min-height:48px;padding:0 14px;font-size:14.5px;white-space:nowrap}
+#clock .act #qBust{flex:0 1 auto;width:228px;min-width:112px;font-size:15px;color:#f3e6c8;border-color:rgba(226,200,138,.28);background:rgba(16,43,31,.55)}
+#clock.empty .under{display:none}
+/* a little air between the dial and the blinds, for the chips at the bottom of the rim */
+.info{padding-top:calc(var(--ds)*.03)}
+/* words over the dial */
+.words{position:absolute;inset:5%;border-radius:50%;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--ds)*.018);text-align:center;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--say),.95) 55%,rgba(var(--say),.82) 82%,rgba(var(--say),0))}
+.words b{font:400 calc(var(--ds)*var(--big,.2))/.98 var(--serif);background:linear-gradient(180deg,#fff0c4,#e2b95f 78%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.04em .06em .1em;white-space:nowrap}
+.words span{font:500 max(14px,calc(var(--ds)*.046))/1.35 var(--txt);color:#f5ead0;max-width:80%}
+/* heads-up: the dial breaks in two, and afterwards the ring has two colours */
+.halves{position:absolute;inset:0;z-index:1;pointer-events:none}
+.half{position:absolute;inset:0}
+.half.l{clip-path:polygon(-20% -20%,50% -20%,50% 120%,-20% 120%)}.half.r{clip-path:polygon(50% -20%,120% -20%,120% 120%,50% 120%)}
+.half::after{content:"";position:absolute;top:1%;bottom:1%;left:50%;width:3px;margin-left:-1.5px;background:linear-gradient(180deg,#8c6b2e,#f7e5b3 30%,#d8b46a 60%,#73551f)}
+.split .coin{visibility:hidden}
+.duoRing{opacity:0;transition:opacity .3s}.pair:not(.split) .duoRing{opacity:1}.gold .duoRing{opacity:0!important}
+.pair .seat{--sz:.132}.pair .seat.gone{opacity:0;transition:opacity .4s}
+/* the winner: a gold medal (or their photo) in the ring, the prizes, and chips to throw around */
+.medal{position:absolute;inset:3.6%;border-radius:50%;overflow:hidden;opacity:0;visibility:hidden;display:grid;place-items:center;background:radial-gradient(circle at 38% 28%,#fff0c2,#e9c777 38%,#b98a3a 74%,#7d5a20)}
+.medal svg{width:62%;height:62%}.medal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dial.gold .medal,#clock.win .medal{opacity:1;visibility:visible}
+#clock.win .dc,#clock.win .rimSeats,#dial.gold .rimSeats{opacity:0}
+#winner{display:none}
+#clock.win .info,#clock.win .ctl,#clock.win #ladder,#clock.win aside{display:none!important}
+#clock.win{--ds:clamp(150px,min(72vw,calc(var(--vvh,100dvh) - 500px)),560px)!important}
+#clock.win.on{display:flex;flex-direction:column;align-items:center;max-width:none;min-height:calc(var(--vvh,100dvh) - var(--hh,68px))}
+#clock.win .main{align-self:stretch;justify-content:flex-start;flex:1;order:0}
+#clock.win #winner{position:relative;z-index:7;display:flex;flex-direction:column;align-items:center;width:100%;margin-top:14px;text-align:center;pointer-events:none}
+#winner::before{content:"";position:absolute;inset:-18px -10px -10px;z-index:-1;border-radius:40px;background:rgba(3,11,8,.74);filter:blur(18px)}
+#winner h3{margin:0;font:400 clamp(38px,11vw,68px)/1 var(--serif);background:linear-gradient(180deg,#fff0c4,#e2b95f 78%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+#wPays{list-style:none;display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,4vw,38px);margin:6px 0 0;padding:0}
+/* --f makes big amounts fit on a phone (set in the script) */
+#wPays b{display:block;font:700 calc(clamp(28px,7.6vw,46px)*var(--f,1))/1.05 var(--num);font-variant-numeric:tabular-nums;color:#f7f0df;white-space:nowrap}
+#wPays .p1 b{font-size:calc(clamp(40px,11vw,70px)*var(--f,1));color:#f8dc98}
+#wPays span{font-size:14px;color:#bcd0c4}
+#winner p{margin:4px 0 0;font-size:14px;line-height:1.4;color:#bcd0c4}#winner p:empty{display:none}
+#wMore{font:600 18px/1.3 var(--num)!important;color:#efe3c2!important}
+.wBtns{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:11px;pointer-events:auto}
+.wBtns button,.wPhoto{display:inline-flex;align-items:center;justify-content:center;height:48px;min-height:48px;margin:0;padding:0 17px;border-radius:14px;font:600 15px/1 var(--txt);cursor:pointer}
+.wPhoto{position:relative;overflow:hidden;background:linear-gradient(180deg,#f8e4b0,#dcb666 58%,#c29641);color:#201605}
+.wPhoto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.wPhoto:focus-within{outline:2px solid #fff;outline-offset:2px}
+.wBtns #qNew{background:#0d2219;box-shadow:none}.wBtns #qNew.armed{background:linear-gradient(180deg,#ee5343,#a81f15);border-color:rgba(255,190,170,.5);color:#fff8f2}
+.wBtns .bust{height:44px;min-height:44px;font-size:14px;background:rgba(6,18,13,.8)}
+#clock.toy #fx{pointer-events:auto;cursor:grab}
+/* under the dial: one line that can carry a short note, and one tray for the numbers, the prizes or the chip swap */
+.nxt{position:relative;width:100%;min-height:32px;margin-top:6px;display:grid;place-items:center}
+#clock #next{margin-top:0}
+#note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;font:500 15.5px/1.2 var(--txt);color:#f6d894;white-space:nowrap}
+#note[hidden]{display:none}.noted #next{visibility:hidden}
+#note b{font:600 22px/1 var(--num);color:#f8f1e2;letter-spacing:.02em}
+#note button{position:relative;min-height:0;height:32px;padding:0 15px;border-radius:99px;font-size:14px;color:#201605;background:linear-gradient(180deg,#f8e4b0,#dcb666);border:0;box-shadow:none}
+#note button::after{content:"";position:absolute;inset:-9px -10px}
+.under{position:relative;width:min(100%,520px);height:62px;margin-top:6px}
+.under>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;margin:0!important;border-radius:16px;background:linear-gradient(165deg,rgba(20,49,36,.36),rgba(8,23,17,.48));border:1px solid rgba(226,200,138,.1)}
+.under>div.on{opacity:1;visibility:visible}
+#mini{width:100%!important;padding:0 4px!important;align-items:center}#mini b,#mPays b{height:1.15em;contain:size layout style}
+#mPays{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#mPays p{margin:0;display:flex;flex-direction:column;justify-content:center;border-radius:15px;transition:background .3s}
+#mPays p+p{border-left:1px solid rgba(226,200,138,.1)}
+#mPays span{font-size:12.5px;line-height:1.2;color:#9ab5a5}#mPays b{font:700 25px/1.15 var(--num);color:#f7f0e1}
+#mPays .hit{background:linear-gradient(180deg,rgba(248,228,176,.95),rgba(208,164,82,.95));border-color:transparent}#mPays .hit span{color:#4a3408}#mPays .hit b{color:#1f1504}
+#clock #pays li{transition:background .3s}#clock #pays li.hit{background:linear-gradient(180deg,rgba(248,228,176,.95),rgba(208,164,82,.95))}#clock #pays li.hit::after{opacity:0}#clock #pays li.hit span{color:#1f1504!important}
+#swap{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 12px}
+.ex{position:relative;width:112px;height:44px;flex:none}
+.ex svg{position:absolute;top:2px;left:0;width:40px;height:40px;overflow:visible}
+.ex svg:nth-child(2){left:32px}.ex svg:nth-child(3){left:72px}
+.swapT{text-align:left;font-size:13.5px;line-height:1.3;color:#f7dfb8}.swapT b{font:600 1.12em/1.1 var(--num);letter-spacing:.02em}
+#swapCard{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,200,138,.11)}#swapCard[hidden]{display:none}
+#clock aside #swapCard .swapT{font-size:13.5px}
+.pEmpty{margin:0;font-size:13.5px;line-height:1.5;color:#93ae9e}.pgrid:not([hidden])+.pEmpty{display:none}
+#tset{position:absolute;inset:0;border-radius:50%;pointer-events:none}#tset:focus{outline:none}#tset:focus-visible{outline:2px solid rgba(240,207,130,.85);outline-offset:14px}
+/* Stop sits in the menu */
+nav #qStop{display:flex;align-items:center;gap:14px;min-height:50px;margin-top:auto;padding:0 16px;border-radius:16px;font-size:15.5px;font-weight:600;color:#ffb3a8;background:transparent;border:1px solid rgba(255,120,120,.28);text-align:left}
+nav #qStop[hidden]{display:none}nav #qStop.armed{background:linear-gradient(180deg,#ee5343,#a81f15);border-color:rgba(255,190,170,.5);color:#fff8f2}
+header nav{display:flex;flex-direction:column}header nav>*{flex:none}
+@media(min-width:1024px) and (min-height:501px){.under{display:none}
+ /* the payouts are the box that gives way when the column gets taller than the screen */
+ #clock aside.right{max-height:calc(100dvh - var(--hh,68px) - 40px)}#clock aside.right>*{flex:none}#clock aside.right #payBox{flex:0 1 auto;min-height:150px;display:flex;flex-direction:column}#clock aside.right #payBox[hidden]{display:none}#pays{flex:0 1 auto;min-height:0}}
+@media(min-width:1024px) and (max-width:1199px) and (min-height:501px){#clock .act #qBust{width:184px}}
+@media(orientation:landscape) and (max-height:500px){
+ #clock.win{--ds:min(calc(var(--vvh,100dvh) - var(--hh,62px) - 54px),42vw)!important}
+ #clock.win .main{align-items:center;grid-template-areas:"d w"}#clock.win #winner{grid-area:w;margin:0}#winner h3{font-size:clamp(28px,5vw,44px)}#wPays b{font-size:calc(clamp(22px,3.6vw,34px)*var(--f,1))}#wPays .p1 b{font-size:calc(clamp(30px,5vw,46px)*var(--f,1))}
+}
+/* full screen on a phone or a tablet: only the dial, the blinds and the buttons */
+@media(max-width:1023px),(max-height:500px){body.fs #clock aside{display:none}}
+@media(max-width:1023px) and (min-height:501px){body.fs #clock:not(.win){--ds:clamp(200px,min(calc(100vw - 40px),calc((100dvh - 332px)/1.2)),760px)}}
+@media(prefers-reduced-motion:reduce){.room i,#dFace stop,.under>div{transition:none}}
+
+.pvLine{margin:0 clamp(12px,3vw,52px)}
 </style>
 </head>
 <body>
@@ -918,9 +1031,11 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
     <button role="tab" data-tab="prizes"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>Prizes</span><em class="badge" id="bPaid"></em></button>
     <div class="grp gold"></div>
     <button role="tab" data-tab="settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>Sound &amp; settings</span></button>
+    <button id="qStop" type="button" class="stop" hidden title="Stops the tournament and resets the clock, press twice"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/></svg><span>Stop tournament</span></button>
   </nav>
 </header>
-<div id="pauseVeil" aria-hidden="true"><div class="pvWash"></div><div class="pvRule t"></div><div class="pvRule b"></div><div class="pvRow"><span class="pvLine"></span><i class="pvIco"></i><span class="pvWord">PAUSE</span><i class="pvIco"></i><span class="pvLine"></span></div><div class="pvHint"><span>Tap anywhere to resume</span></div></div>
+<div class="room" aria-hidden="true"><div class="rays"></div><i class="warm"></i><i class="night"></i><i class="hot" id="hot"></i></div>
+<div id="pauseVeil" aria-hidden="true"><div class="pvWash"></div><div class="pvRule t"></div><div class="pvRule b"></div><div class="pvRow"><span class="pvLine"></span><span class="pvWord">PAUSE</span><span class="pvLine"></span></div><div class="pvHint"><span>Tap anywhere to resume</span></div></div>
 
 
 <section id="clock" class="on">
@@ -933,42 +1048,57 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
   </aside>
   <div class="main">
     <div class="dial" id="dial">
-      <svg class="face" viewBox="0 0 600 600" aria-hidden="true">
-        <defs>
-          <radialGradient id="dFace" cx="50%" cy="40%" r="62%"><stop offset="0%" stop-color="#153c2c"/><stop offset="55%" stop-color="#0b251b"/><stop offset="100%" stop-color="#05130d"/></radialGradient>
-          <linearGradient id="dBezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8c6b2e"/><stop offset="25%" stop-color="#f7e5b3"/><stop offset="50%" stop-color="#a9823b"/><stop offset="75%" stop-color="#f1d591"/><stop offset="100%" stop-color="#73551f"/></linearGradient>
-          <linearGradient id="dArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b99044"/><stop offset="50%" stop-color="#f6e1a7"/><stop offset="100%" stop-color="#e7c677"/></linearGradient>
-        </defs>
-        <circle cx="300" cy="300" r="295" fill="#020906" opacity=".7"/>
-        <circle cx="300" cy="300" r="290" fill="url(#dFace)" stroke="url(#dBezel)" stroke-width="2.5"/>
-        <circle cx="300" cy="300" r="283" fill="none" stroke="rgba(255,246,220,.07)"/>
-        <g id="dTicks"></g>
-        <circle cx="300" cy="300" r="244" fill="none" stroke="rgba(226,200,138,.08)" stroke-width="7"/>
-        <circle id="arc" cx="300" cy="300" r="244" fill="none" stroke="url(#dArc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 300 300)" stroke-dasharray="1533 1560"/>
-        <g class="orbit"><circle cx="300" cy="300" r="205" fill="none" stroke="rgba(232,198,118,.16)" stroke-width="1.4" stroke-dasharray="2 11"/></g>
-        <g id="dRings"></g>
-        <g fill="#e2c27e">
-          <path transform="translate(300 86)" opacity=".5" d="M0,-13 C-7.5,-3.5 -13,1 -13,6.5 C-13,11.5 -9.5,14.5 -5.5,14.5 C-3,14.5 -1,13 0,10.5 C-0.8,14 -2.8,17 -5.5,18.5 L5.5,18.5 C2.8,17 0.8,14 0,10.5 C1,13 3,14.5 5.5,14.5 C9.5,14.5 13,11.5 13,6.5 C13,1 7.5,-3.5 0,-13 Z"/>
-          <path transform="translate(514 300)" opacity=".24" d="M0,13 C-12,3 -15,-2.5 -15,-7 C-15,-12 -11,-15 -7,-15 C-3,-15 -1,-12 0,-9.5 C1,-12 3,-15 7,-15 C11,-15 15,-12 15,-7 C15,-2.5 12,3 0,13 Z"/>
-          <path transform="translate(300 514)" opacity=".24" d="M0,-15 C-5,-15 -9,-11 -9,-6.5 C-9,-3.5 -7,-1 -4.5,0.2 C-8,-1.8 -13,0 -13.5,4.5 C-14,9 -10.5,12 -6.8,12 C-4,12 -2,10 -1,8 C-1,13 -3,17 -6,19 L6,19 C3,17 1,13 1,8 C2,10 4,12 6.8,12 C10.5,12 14,9 13.5,4.5 C13,0 8,-1.8 4.5,0.2 C7,-1 9,-3.5 9,-6.5 C9,-11 5,-15 0,-15 Z"/>
-          <path transform="translate(86 300)" opacity=".24" d="M0,-16 L11,0 L0,16 L-11,0 Z"/>
-        </g>
-        <g id="tip"><circle cx="300" cy="56" r="17" class="tipGlow" opacity=".16"/><circle cx="300" cy="56" r="6.5" fill="#fff8e6" class="tipDot" stroke-width="3"/></g>
-      </svg>
-      <div class="dc">
-        <div id="lvl">Level <b>1</b></div>
-        <div id="time">20:00</div>
-        <div id="tsub">Time left in this level</div>
-        <div id="pausedTag" aria-hidden="true">Paused</div>
+      <div class="coin" id="coin">
+        <div class="rim" aria-hidden="true"></div>
+        <div class="fc back" aria-hidden="true"></div>
+        <div class="fc front">
+          <svg class="face base" viewBox="0 0 600 600" aria-hidden="true">
+            <defs>
+              <radialGradient id="dFace" cx="50%" cy="40%" r="62%"><stop offset="0%"/><stop offset="55%"/><stop offset="100%"/></radialGradient>
+              <linearGradient id="dBezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8c6b2e"/><stop offset="25%" stop-color="#f7e5b3"/><stop offset="50%" stop-color="#a9823b"/><stop offset="75%" stop-color="#f1d591"/><stop offset="100%" stop-color="#73551f"/></linearGradient>
+              <linearGradient id="dArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b99044"/><stop offset="50%" stop-color="#f6e1a7"/><stop offset="100%" stop-color="#e7c677"/></linearGradient>
+            </defs>
+            <circle cx="300" cy="300" r="295" fill="#020906" opacity=".7"/>
+            <circle cx="300" cy="300" r="290" fill="url(#dFace)" stroke="url(#dBezel)" stroke-width="3"/>
+            <circle cx="300" cy="300" r="283" fill="none" stroke="rgba(255,246,220,.07)"/>
+            <g id="dTicks"></g>
+            <circle cx="300" cy="300" r="244" fill="none" stroke="rgba(226,200,138,.09)" stroke-width="7"/>
+            <g id="dRings"></g>
+            <g class="suits" fill="#e2c27e">
+              <path transform="translate(300 86)" opacity=".5" d="M0,-13 C-7.5,-3.5 -13,1 -13,6.5 C-13,11.5 -9.5,14.5 -5.5,14.5 C-3,14.5 -1,13 0,10.5 C-0.8,14 -2.8,17 -5.5,18.5 L5.5,18.5 C2.8,17 0.8,14 0,10.5 C1,13 3,14.5 5.5,14.5 C9.5,14.5 13,11.5 13,6.5 C13,1 7.5,-3.5 0,-13 Z"/>
+              <path transform="translate(514 300)" opacity=".24" d="M0,13 C-12,3 -15,-2.5 -15,-7 C-15,-12 -11,-15 -7,-15 C-3,-15 -1,-12 0,-9.5 C1,-12 3,-15 7,-15 C11,-15 15,-12 15,-7 C15,-2.5 12,3 0,13 Z"/>
+              <path transform="translate(300 514)" opacity=".24" d="M0,-15 C-5,-15 -9,-11 -9,-6.5 C-9,-3.5 -7,-1 -4.5,0.2 C-8,-1.8 -13,0 -13.5,4.5 C-14,9 -10.5,12 -6.8,12 C-4,12 -2,10 -1,8 C-1,13 -3,17 -6,19 L6,19 C3,17 1,13 1,8 C2,10 4,12 6.8,12 C10.5,12 14,9 13.5,4.5 C13,0 8,-1.8 4.5,0.2 C7,-1 9,-3.5 9,-6.5 C9,-11 5,-15 0,-15 Z"/>
+              <path transform="translate(86 300)" opacity=".24" d="M0,-16 L11,0 L0,16 L-11,0 Z"/>
+            </g>
+          </svg>
+          <svg class="face orbit" viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="205" fill="none" stroke="rgba(232,198,118,.16)" stroke-width="1.4" stroke-dasharray="2 11"/></svg>
+          <canvas id="liq" aria-hidden="true" hidden></canvas>
+          <svg class="face ring" viewBox="0 0 600 600" aria-hidden="true">
+            <g class="duoRing" fill="none" stroke-width="9"><path d="M300 10a290 290 0 0 0 0 580" stroke="#e5483a"/><path d="M300 10a290 290 0 0 1 0 580" stroke="#f6efdd"/></g>
+            <g id="dSecs"></g>
+            <circle id="arc" class="arc" cx="300" cy="300" r="244" fill="none" stroke="url(#dArc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 300 300)" stroke-dasharray="1533 1560"/>
+            <g id="tip" class="tip"><circle cx="300" cy="56" r="17" class="tipGlow" opacity=".16"/><circle cx="300" cy="56" r="6.5" fill="#fff8e6" class="tipDot" stroke-width="3"/></g>
+          </svg>
+          <div class="dc">
+            <div id="lvl">Level <b>1</b></div>
+            <div id="time">20:00</div>
+            <div id="tsub">Time left in this level</div>
+          </div>
+          <div class="medal" id="medal"><svg viewBox="-20 -20 40 44" aria-hidden="true"><path d="M0,-13 C-7.5,-3.5 -13,1 -13,6.5 C-13,11.5 -9.5,14.5 -5.5,14.5 C-3,14.5 -1,13 0,10.5 C-0.8,14 -2.8,17 -5.5,18.5 L5.5,18.5 C2.8,17 0.8,14 0,10.5 C1,13 3,14.5 5.5,14.5 C9.5,14.5 13,11.5 13,6.5 C13,1 7.5,-3.5 0,-13 Z" transform="scale(1.24) translate(.35 .5)" fill="#fff3cc" opacity=".75"/><path d="M0,-13 C-7.5,-3.5 -13,1 -13,6.5 C-13,11.5 -9.5,14.5 -5.5,14.5 C-3,14.5 -1,13 0,10.5 C-0.8,14 -2.8,17 -5.5,18.5 L5.5,18.5 C2.8,17 0.8,14 0,10.5 C1,13 3,14.5 5.5,14.5 C9.5,14.5 13,11.5 13,6.5 C13,1 7.5,-3.5 0,-13 Z" transform="scale(1.24)" fill="#5b3f10"/><text y="9.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="15" fill="#f6dc9a">1</text></svg></div>
+        </div>
       </div>
+      <div class="glint"></div>
+      <div class="halves"></div>
+      <div class="rimSeats" aria-hidden="true"></div>
+      <div class="words" aria-hidden="true"><b></b><span></span></div>
+      <span id="tset" role="slider" tabindex="0" aria-label="Time left in this level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></span>
     </div>
     <div class="info">
       <div id="blinds">25 / 50</div>
       <div id="ante"></div>
-      <div id="next"></div>
+      <div class="nxt"><div id="next"></div><div id="note" aria-live="polite" hidden></div></div>
       <div id="paused">Press start or the space bar to begin.</div>
-      <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Time left in this level"><i id="prog"></i></div>
-      <div id="mini"><div><span>Players</span><b id="mAlive">0</b></div><div><span>Avg stack</span><b id="mAvg">0</b></div><div><span>Prize pool</span><b id="mPool">0</b></div></div>
+      <div class="under"><div id="mini" class="on"><div><span>Players</span><b id="mAlive">0</b></div><div><span>Avg stack</span><b id="mAvg">0</b></div><div><span>Prize pool</span><b id="mPool">0</b></div></div><div id="mPays"></div><div id="swap"></div></div>
     </div>
     <div class="ctl">
       <div class="tr">
@@ -977,20 +1107,23 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
       <button id="nextb" class="icon" title="Next level (→)" aria-label="Next level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 8 7-8 7zM18 5v14"/></svg></button>
       </div>
       <div class="act">
-      <button id="qNew" class="pri win-only">New tournament</button><button id="qUndo" class="bust win-only">Undo last bust</button><button id="qBust" class="bust" title="Bust a player (B), press twice">Bust player</button>
+      <button id="qBust" class="bust" title="Bust a player (B)">Bust player</button>
       <button id="qRebuy" data-need="allowRebuy">Rebuy</button>
       <button id="qAddon" data-need="allowAddon">Add-on</button>
-      <button id="qStop" class="stop" hidden title="Stops the tournament and resets the clock, press twice">Stop tournament</button>
       </div>
     </div>
     <div id="ladder" aria-hidden="true"></div>
+    <div id="winner"><h3>We have a winner</h3><ol id="wPays"></ol><p id="wMore"></p><p id="wLine"></p>
+      <div class="wBtns"><label class="wPhoto"><span id="wPhotoT">Photo of the winner</span><input type="file" id="photo" accept="image/*"></label><button id="qNew">New tournament</button></div>
+      <div class="wBtns"><button id="qUndo" class="bust">Undo last bust</button><button id="wPhotoX" class="bust" hidden>Remove the photo</button></div></div>
   </div>
   <aside class="right">
-    <div class="stat wide" id="chipBox"><span>Chips</span><div id="chipRow"></div><div class="srow"><small>Starting stack</small><b id="sStack"></b></div></div>
+    <div class="stat wide" id="chipBox"><span>Chips</span><div id="chipRow"></div><div class="srow"><small>Starting stack</small><b id="sStack"></b></div><div id="swapCard" hidden></div></div>
     <div class="duo"><div class="stat"><span id="sBreakL">Next break in</span><b id="sBreak">–</b></div>
     <div class="stat"><span>Time played</span><b id="sPlayed">0:00</b></div></div>
     <div class="stat wide" id="payBox"><span>Payouts</span><ol id="pays"></ol></div>
   </aside>
+  <canvas id="fx" aria-hidden="true" hidden></canvas>
 </section>
 
 <section id="players">
@@ -999,7 +1132,7 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
     <p class="note">Each new entry also adds a player left.</p>
     <div id="counters"></div>
     <div class="gcard"><h3>Active field</h3><div id="field"></div></div>
-    <p class="kbNote"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg><span>Bust players from the clock screen with the Bust player button (press it twice), or press B twice.</span></p>
+    <p class="kbNote"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg><span>Tap Bust player on the clock when someone is out, or press B. You can undo it right after.</span></p>
   </div>
 </section>
 
@@ -1029,7 +1162,7 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
   <div class="wrap">
     <div class="eyebrow">Setup</div><h2>Blinds</h2>
     <p class="note">The last level is open-ended and counts up until there is a winner.</p>
-    <div class="pcard" data-pk="blinds"><div class="phead"><svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><h3>Saved blind structures</h3><span class="pshare">Shared with all tournaments</span><span class="presetCur" data-pc="blinds"></span></div><div class="pgrid"></div></div>
+    <div class="pcard" data-pk="blinds"><div class="phead"><svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><h3>Saved blind structures</h3><span class="pshare">Shared with all tournaments</span><span class="presetCur" data-pc="blinds"></span></div><div class="pgrid"></div><p class="note pEmpty">Nothing saved yet. Give your blinds a name with Save as new, and you can use them again in every tournament.</p></div>
     <div class="tBar" data-bar="blinds" hidden><span class="tBarT"></span><button type="button" class="gold" data-b="upd"></button><button type="button" data-b="new">Save as new…</button><button type="button" data-b="undo">Undo changes</button><div class="tBarNew" hidden><input maxlength="40" placeholder="Name of the new set"><button type="button" class="gold" data-b="save">Save</button><button type="button" data-b="cancel">Cancel</button></div></div>
     <div class="tgRow">
       <div class="swCard tg"><div><span>Antes</span><p>Antes are off by default. Turn on big blind ante to include ante in blind announcements.</p></div><button type="button" class="sw" role="switch" data-sw="useAnte" aria-label="Big blind ante"></button><select id="useAnte" data-k="useAnte" hidden><option value="0">No antes</option><option value="1">Big blind ante</option></select></div>
@@ -1078,7 +1211,7 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
   <div class="wrap">
     <div class="eyebrow">Setup</div><h2>Chips</h2>
     <p class="note">The chips in your set and how many of each every player starts with.</p>
-    <div class="pcard" data-pk="chips"><div class="phead"><svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><h3>Saved chip sets</h3><span class="pshare">Shared with all tournaments</span><span class="presetCur" data-pc="chips"></span></div><div class="pgrid"></div></div>
+    <div class="pcard" data-pk="chips"><div class="phead"><svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><h3>Saved chip sets</h3><span class="pshare">Shared with all tournaments</span><span class="presetCur" data-pc="chips"></span></div><div class="pgrid"></div><p class="note pEmpty">Nothing saved yet. Give your chips a name with Save as new, and you can use them again in every tournament.</p></div>
     <div class="tBar" data-bar="chips" hidden><span class="tBarT"></span><button type="button" class="gold" data-b="upd"></button><button type="button" data-b="new">Save as new…</button><button type="button" data-b="undo">Undo changes</button><div class="tBarNew" hidden><input maxlength="40" placeholder="Name of the new set"><button type="button" class="gold" data-b="save">Save</button><button type="button" data-b="cancel">Cancel</button></div></div>
     <div class="trayHead"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>Chip tray</span><span class="note">Click a stack or row to edit</span></div>
     <div class="tray"><div class="felt"><div id="trayRow"></div></div></div>
@@ -1119,7 +1252,7 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
     </div>
     </div>
     <div class="gcard"><h3><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>Keyboard</h3>
-      <div class="keys"><div><span><kbd>Space</kbd></span><p>Start or pause</p></div><div><span><kbd>←</kbd><kbd>→</kbd></span><p>Previous or next level</p></div><div><span><kbd>F</kbd></span><p>Full screen</p></div><div><span><kbd>B</kbd><kbd>B</kbd></span><p>Bust a player, press twice</p></div></div>
+      <div class="keys"><div><span><kbd>Space</kbd></span><p>Start or pause</p></div><div><span><kbd>←</kbd><kbd>→</kbd></span><p>Previous or next level</p></div><div><span><kbd>F</kbd></span><p>Full screen</p></div><div><span><kbd>B</kbd></span><p>Bust a player</p></div></div>
     </div>
     <p class="note mute" id="verLine"></p>
     <p class="note">Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.</p>
@@ -1146,7 +1279,7 @@ header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cu
 /* language: per device, Danish or English */
 const LANG=(()=>{try{const v=localStorage.getItem('pc.lang');if(v==='da'||v==='en')return v}catch(e){}return 'da'})();
 const LOC=LANG==='da'?'da-DK':'en-GB';
-const DA={"Paused": "På pause", "Previous level": "Forrige niveau", "Next level": "Næste niveau", "Played, incl. breaks": "Spillet, inkl. pauser", "No players yet": "Ingen spillere endnu", "Add the entries to see players left, average stack, prize pool and payouts.": "Tilføj tilmeldingerne for at se spillere tilbage, gennemsnitsstak, præmiepulje og udbetaling.", "Add players": "Tilføj spillere", "{n} BB": "{n} BB", "Offline": "Offline", "Poker tournament": "Pokerturnering", "← Clock": "← Ur", "Clocks": "Ure", "Clock": "Ur", "Setup": "Opsætning", "Tournament": "Turnering", "Players": "Spillere", "Chips": "Chips", "Blinds": "Blinds", "During play": "Under spillet", "Prizes": "Præmier", "Sound & settings": "Lyd og indstillinger", "Run several tournaments at once. Each clock has its own code, structure, players and payouts.": "Kør flere turneringer på én gang. Hvert ur har sin egen kode, struktur, spillere og udbetaling.", "New clock": "Nyt ur", "A new clock copies the structure and settings of the one you have open.": "Et nyt ur kopierer strukturen og indstillingerne fra det ur, du har åbent.", "Share the open clock": "Del det åbne ur", "Copy link": "Kopiér link", "Anyone with the code or link can follow and control this clock on their own phone or computer.": "Alle med koden eller linket kan følge og styre uret fra deres egen telefon eller computer.", "Join a clock with its code": "Gå til et ur med dets kode", "Join": "Åbn", "Level": "Niveau", "Press start or the space bar to begin.": "Tryk Start eller mellemrum for at begynde.", "Start": "Start", "Pause": "Pause", "Resume": "Fortsæt", "Full screen": "Fuld skærm", "Exit full screen": "Luk fuld skærm", "Bust player": "Spiller ude", "Press again to bust": "Tryk igen for at bekræfte", "Rebuy": "Rebuy", "Add-on": "Add-on", "Players left": "Spillere tilbage", "Average stack": "Gennemsnitsstak", "Prize pool": "Præmiepulje", "Next break in": "Næste pause om", "On break": "Pause", "No more breaks": "Ingen flere pauser", "Time played": "Spilletid", "breaks included": "inkl. pauser", "Payouts": "Udbetaling", "Each new entry also adds a player left. Bust players from the clock screen with the Bust player button (press it twice), or press B twice.": "Hver ny tilmelding giver også en spiller mere tilbage. Meld spillere ude fra urets skærm med knappen Spiller ude (tryk to gange) eller tryk B to gange.", "Collected": "Indsamlet", "Rake / fees": "Rake / gebyrer", "Chips in play": "Chips i spil", "Place": "Plads", "Share": "Andel", "Amount": "Beløb", "Payout split in %, comma separated. Edit it to use your own.": "Fordeling i %, adskilt med komma. Ret den for at bruge din egen.", "Use automatic split": "Brug automatisk fordeling", "Round amounts to": "Afrund beløb til", "Breaks": "Pauser", "Yes": "Ja", "No": "Nej", "No breaks": "Ingen pauser", "Antes": "Antes", "No antes": "Ingen antes", "Big blind ante": "Big blind-ante", "Planned time to the last level": "Planlagt tid til sidste niveau", "+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.": "+ tilføjer et niveau nedenunder med blinds mellem naboerne. ☕ sætter en pause efter niveauet eller fjerner den igen.", "Minutes": "Minutter", "Small blind": "Small blind", "Big blind": "Big blind", "Ante": "Ante", "Tournament name": "Turneringens navn", "Currency": "Valuta", "Buy-in": "Buy-in", "Starting stack": "Startstak", "Rake or fees, %": "Rake eller gebyr, %", "Late entry ends after level": "Sen tilmelding slutter efter niveau", "Rebuys": "Rebuys", "Rebuys allowed": "Rebuys tilladt", "Rebuy price": "Pris for rebuy", "Rebuy chips": "Chips ved rebuy", "Add-ons": "Add-ons", "Add-ons allowed": "Add-ons tilladt", "Add-on price": "Pris for add-on", "Add-on chips": "Chips ved add-on", "The chips in your set and how many of each every player starts with.": "Chipsene i dit sæt, og hvor mange af hver alle spillere starter med.", "Colour": "Farve", "Value": "Værdi", "Per player": "Pr. spiller", "Worth per player": "Værdi pr. spiller", "+ Add chip": "+ Tilføj chip", "Each player starts with": "Hver spiller starter med", "Typed in": "Skrevet ind", "From the chips": "Fra chipsene", "Show chips on the clock": "Vis chips på uret", "Warning before level end, sec": "Advarsel før niveauets slut, sek", "Spoken announcements": "Oplæsning", "Voice": "Stemme", "Best available": "Bedste tilgængelige", "Speaking speed": "Talehastighed", "Slow": "Langsom", "Normal": "Normal", "Fast": "Hurtig", "Test sound and voice": "Test lyd og stemme", "Test start sound": "Test startlyd", "Language": "Sprog", "The voice comes from your computer or phone. Announcements follow the language you choose, if your device has a voice for it. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.": "Stemmen kommer fra din computer eller telefon. Oplæsningen følger det sprog, du vælger, hvis din enhed har en stemme til det. Den mest naturlige lyd på en Mac får du ved at hente en Premium- eller Forbedret stemme under Systemindstillinger, Tilgængelighed, Oplæst indhold, Systemstemme, Administrer stemmer. På Windows har Microsoft Edge de mest naturlige stemmer.", "Keyboard": "Tastatur", "Space start or pause · ← → previous or next level · F full screen · B twice to bust a player": "Mellemrum start eller pause · ← → forrige eller næste niveau · F fuld skærm · B to gange for at melde en spiller ude", "Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.": "Alt gemmes løbende, og uret holder tiden, selv om skærmen slukker, eller du skifter app.", "A new version is ready.": "En ny version er klar.", "Update now": "Opdater nu", "Menu": "Menu", "Tap anywhere to resume": "Tryk hvor som helst for at fortsætte", "New tournament": "Ny turnering", "Undo last bust": "Fortryd sidste ude", "Press again to start over": "Tryk igen for at starte forfra", "Update {n}": "Opdater {n}", "Updated {n}": "{n} er opdateret", "Save as…": "Gem som…", "Edit chips": "Rediger chips", "Rebuys, add-ons and antes are off by default.": "Rebuy, add-on og ante er slået fra som standard.", "Tournament details": "Turneringsdetaljer", "Per device. Danish or English only on this device.": "Pr. enhed. Dansk eller engelsk kun på denne enhed.", "Sound and voice": "Lyd og stemme", "Start or pause": "Start eller pause", "Previous or next level": "Forrige eller næste niveau", "Bust a player, press twice": "Meld en spiller ude, tryk to gange", "Space": "Mellemrum", "Each new entry also adds a player left.": "Hver ny tilmelding giver også en spiller mere tilbage.", "Active field": "Feltet lige nu", "remaining": "tilbage", "out": "ude", "Bust players from the clock screen with the Bust player button (press it twice), or press B twice.": "Meld spillere ude fra urets skærm med knappen Spiller ude (tryk to gange), eller tryk B to gange.", "Payout split": "Præmiefordeling", "Add entries to see payouts": "Tilføj tilmeldte for at se udbetalingen", "The last level is open-ended and counts up until there is a winner.": "Sidste niveau er åbent og tæller op, til der er en vinder.", "Breaks are optional. Switch them off to keep your breaks stored aside and play straight through.": "Pauser er valgfrie. Slå dem fra for at gemme pauserne til side og spille i træk.", "Antes are off by default. Turn on big blind ante to include ante in blind announcements.": "Ante er slået fra som standard. Slå big blind-ante til for at medtage ante i uret og oplæsningen.", "Blind roadmap": "Blindstigen", "Click any bar to jump straight to that level.": "Klik på en søjle for at hoppe direkte til niveauet.", "Settings": "Indstillinger", "Shared with all tournaments": "Delt med alle turneringer", "Chip tray": "Chipbakke", "Click a stack or row to edit": "Klik på en stak eller række for at redigere", "Your starting stack is always the sum of your chips.": "Startstakken er altid summen af dine chips.", "per player": "pr. spiller", "pcs": "stk", "levels": "niveauer", "Choose a preset to load it immediately.": "Vælg en for at indlæse den med det samme.", "Close menu": "Luk menu", "Poker clock": "Pokerur", "Back to clock": "Tilbage til uret", "Time left in this level": "Tid tilbage af niveauet", "Previous level (←)": "Forrige niveau (←)", "Start or pause (space)": "Start eller pause (mellemrum)", "Next level (→)": "Næste niveau (→)", "Full screen (F)": "Fuld skærm (F)", "Bust a player (B), press twice": "Meld en spiller ude (B), tryk to gange", "Break": "Pause", "Back at": "Tilbage kl.", "Last level": "Sidste niveau", "Next:": "Næste:", "min": "min", "ante": "ante", "of": "af", "Tournament structure finished": "Turneringsstrukturen er slut", "Paused. Press resume or the space bar.": "På pause. Tryk Fortsæt eller mellemrum.", "🏆 We have a winner": "🏆 Vi har en vinder", "Congratulations!": "Tillykke!", "play until there is a winner": "spil til der er en vinder", "Time played on this level": "Spilletid på dette niveau", "Winner": "Vinder", "left": "tilbage", "of {n} entries": "af {n} tilmeldte", "{n} big blinds": "{n} big blinds", "Late entry and rebuys": "Sen tilmelding og rebuys", "Late entry": "Sen tilmelding", "{w} open until the end of level {l}.": "{w} er åben til slutningen af niveau {l}.", "{w} closed.": "{w} er lukket.", "Using your own split.": "Bruger din egen fordeling.", "Automatic split for {n} entries: {p} paid.": "Automatisk fordeling for {n} tilmeldte: {p} får præmie.", "Entries": "Tilmeldte", "minus one": "minus én", "plus one": "plus én", "The last level runs until there is a winner": "Sidste niveau kører, til der er en vinder", "Add a level below": "Tilføj et niveau nedenunder", "Break after this level": "Pause efter dette niveau", "Break after level {n}": "Pause efter niveau {n}", "Jump here": "Hop hertil", "Go": "Gå", "Remove": "Fjern", "Remove row": "Fjern række", "Remove chip": "Fjern chip", "The starting stack is added up from the chips. Change it under Chips.": "Startstakken lægges sammen fra chipsene. Ret den under Chips.", "Clock reset to the start, all {n} players back in": "Uret er sat tilbage til start, alle {n} spillere er med igen", "Only one player left": "Der er kun én spiller tilbage", "{n} players left": "{n} spillere tilbage", "Rebuy added: {n} rebuys": "Rebuy tilføjet: {n} rebuys", "Add-on added: {n} add-ons": "Add-on tilføjet: {n} add-ons", "Keep at least one chip": "Behold mindst én chip", "Automatic split restored": "Automatisk fordeling er slået til igen", "Jumped to this level": "Hoppede til dette niveau", "Menu hidden. Press F to show it.": "Menuen er skjult. Tryk F for at vise den.", "Menu shown": "Menuen vises", "Saved chip sets": "Gemte chipsæt", "Saved blind structures": "Gemte blindstrukturer", "Load": "Indlæs", "Delete": "Slet", "Save": "Gem", "Save the current setup as": "Gem den nuværende opsætning som", "e.g. At home": "fx Hjemme", "Nothing saved yet": "Intet gemt endnu", "Press again to delete": "Tryk igen for at slette", "Give it a name first": "Giv den et navn først", "Saved as {n}": "Gemt som {n}", "Loaded {n}": "{n} er indlæst", "Deleted {n}": "{n} er slettet", "Pick one to load first": "Vælg en først", "In use: {n}": "I brug: {n}", "In use: {n}, with changes": "I brug: {n}, med ændringer", "Not saved under a name yet": "Ikke gemt under et navn endnu", "Saved tournaments": "Gemte turneringer", "Start tournament": "Start turnering", "Stop tournament": "Stop turnering", "Press again to stop": "Tryk igen for at stoppe", "Tournament stopped. Ready for a new start.": "Turneringen er stoppet. Klar til en ny start.", "Stops the tournament and resets the clock, press twice": "Stopper turneringen og nulstiller uret, tryk to gange", "{n} already exists. Update it?": "{n} findes allerede. Vil du opdatere den?", "Yes, update": "Ja, opdater", "Access": "Adgang", "Sign out": "Log ud", "Invite": "Invitér", "You are the first member and the admin": "Du er det første medlem og administrator", "{e} is not invited yet. Ask the person who runs the clock to invite this email under Sound & settings, Access.": "{e} er ikke inviteret endnu. Bed den, der styrer uret, om at invitere denne e-mail under Lyd og indstillinger, Adgang.", "This address is not allowed yet in Firebase (Authorized domains).": "Adressen er ikke tilladt i Firebase endnu (Authorized domains).", "Sign-in failed:": "Login mislykkedes:", "Signed in as {e}": "Logget ind som {e}", "admin": "administrator", "invited": "inviteret", "Press again to remove": "Tryk igen for at fjerne", "Removed": "Fjernet", "Could not remove: {e}": "Kunne ikke fjerne: {e}", "That does not look like an email address": "Det ligner ikke en e-mailadresse", "{e} is invited": "{e} er inviteret", "Could not invite: {e}": "Kunne ikke invitere: {e}", "Invitation to the poker clock": "Invitation til pokeruret", "Never signed in": "Har aldrig logget ind", "Last seen {t}": "Sidst set {t}", "Player": "Spiller", "Admin": "Admin", "You cannot change your own type": "Du kan ikke ændre din egen type", "Saved": "Gemt", "Could not save: {e}": "Kunne ikke gemme: {e}", "Type the email you were invited with. We send you a login link.": "Skriv den e-mail, du er inviteret med. Så sender vi dig et login-link.", "Email": "E-mail", "Send login link": "Send login-link", "Send a new link": "Send et nyt link", "Paste the link from the email here": "Indsæt linket fra mailen her", "Login link": "Login-link", "Paste link": "Indsæt link", "Log in": "Log ind", "Log in here": "Log ind her", "Copy link for the home-screen app": "Kopiér link til appen på hjemmeskærmen", "Use another email": "Brug en anden e-mail", "We sent a login link to {e}. Open the email and tap the link. Using the app from the iPhone home screen? Hold your finger on the link in the email, choose Copy, come back here and press Paste link. Check spam if nothing arrives.": "Vi har sendt et login-link til {e}. Åbn mailen og tryk på linket. Bruger du appen fra iPhonens hjemmeskærm? Hold fingeren på linket i mailen, vælg Kopiér, kom tilbage hertil og tryk Indsæt link. Kig i spam, hvis der ikke kommer noget.", "Type your email once more to finish logging in.": "Skriv din e-mail én gang til for at logge ind.", "Log in as {e} in this browser, or copy the link and paste it into the app on your home screen.": "Log ind som {e} i denne browser, eller kopiér linket og indsæt det i appen på din hjemmeskærm.", "Email link login is not switched on in Firebase yet.": "Login med e-maillink er ikke slået til i Firebase endnu.", "Firebase has sent all the login emails it may today. Try again tomorrow, or log in on a device that already is.": "Firebase har sendt alle de login-mails, den må i dag. Prøv igen i morgen, eller brug en enhed, der allerede er logget ind.", "That link is used or too old. Send a new one.": "Linket er brugt eller for gammelt. Send et nyt.", "That is not the login link from the email. Copy the whole link and try again.": "Det er ikke login-linket fra mailen. Kopiér hele linket og prøv igen.", "Press and hold in the box above and choose Paste.": "Hold fingeren i feltet ovenfor og vælg Indsæt.", "Link copied. Open the app on your home screen and press Paste link.": "Linket er kopieret. Åbn appen på hjemmeskærmen og tryk Indsæt link.", "Invite by email": "Invitér med e-mail", "Anyone with the address can use the clock. Only invited emails get in once the new database rules are published.": "Alle med adressen kan bruge uret. Når de nye databaseregler er udgivet, kommer kun inviterede e-mails ind.", "You are invited to our poker clock. Open {u}, type {e} and press Send login link. You then get an email with a link: tap it and you are in. On iPhone you can add the clock to the home screen via Share, Add to Home Screen. In that app, copy the link from the email and press Paste link.": "Du er inviteret til vores pokerur. Åbn {u}, skriv {e} og tryk Send login-link. Så får du en mail med et link: tryk på det, så er du inde. På iPhone kan du lægge uret på hjemmeskærmen via Del, Føj til hjemmeskærm. I den app kopierer du linket fra mailen og trykker Indsæt link.", "Name": "Navn", "e.g. Anna": "fx Anna", "Hi {n}!": "Hej {n}!", "Invite sends the person a login email from Firebase right away. They tap the link in it and are in. Each device only has to log in once; on another device they type their email on the login page and get a new link. Firebase sends at most 5 login emails a day in total; past that, your own mail or share menu opens instead.": "Invitér sender med det samme personen en login-mail fra Firebase. De trykker på linket i den og er inde. Hver enhed skal kun logge ind én gang; på en anden enhed skriver de deres e-mail på login-siden og får et nyt link. Firebase sender højst 5 login-mails om dagen i alt; derefter åbner din egen mail eller del-menu i stedet.", "Send login email": "Send login-mail", "login email sent {t}": "login-mail sendt {t}", "Login email sent to {e}": "Login-mail sendt til {e}", "Firebase has used up today's login emails. Send the invitation from your own mail instead.": "Firebase har brugt dagens login-mails. Send invitationen fra din egen mail i stedet.", "The login email could not be sent ({e}). Send the invitation from your own mail instead.": "Login-mailen kunne ikke sendes ({e}). Send invitationen fra din egen mail i stedet.", "Tournaments": "Turneringer", "Each tournament has its own clock, so several can run at once. Everyone invited sees and controls all of them.": "Hver turnering har sit eget ur, så flere kan køre på samme tid. Alle inviterede kan se og styre dem alle.", "Name of the new tournament": "Navn på den nye turnering", "e.g. Friday night poker": "fx Fredagspoker", "Create tournament": "Opret turnering", "A new tournament copies the chips, blinds and settings of the one you have open, with no players yet.": "En ny turnering kopierer chips, blinds og indstillinger fra den, du har åben, men uden spillere.", "The list only shows the tournaments this device knows. It shows all of them once the new database rules are published in Firebase.": "Listen viser kun de turneringer, denne enhed kender. Den viser dem alle, når de nye databaseregler er udgivet i Firebase.", "Winner found": "Vinder fundet", "Running": "Kører", "Not started": "Ikke startet", "Open on this device": "Åben på denne enhed", "{n} is ready": "{n} er klar", "{n} is open": "{n} er åben", "{n} was deleted on another device": "{n} blev slettet på en anden enhed", "No tournament found with code {n}": "Ingen turnering fundet med koden {n}", "Could not reach the clock. Check the internet connection.": "Kunne ikke nå uret. Tjek internetforbindelsen.", "All tournaments": "Alle turneringer", "Save as new tournament": "Gem som ny turnering", "{n} has changes": "Ændringer i {n}", "A new tournament copies the chips, blinds and settings of the one you have open, with no players yet. Give it a name under Tournament name below.": "En ny turnering kopierer chips, blinds og indstillinger fra den, du har åben, men uden spillere. Giv den et navn under Turneringens navn herunder.", "Create new tournament": "Opret ny turnering", "Undo changes": "Fortryd ændringer", "Changes undone": "Ændringerne er fortrudt", "Buy-in, kr": "Buy-in, kr", "Choose tournament": "Vælg turnering", "Save as new…": "Gem som ny…", "Cancel": "Annuller", "{n} already exists": "{n} findes allerede", "The tournament uses": "Turneringen bruger", "Chip set": "Chipsæt", "Blind structure": "Blindstruktur", "Edit": "Rediger", "Own, not saved": "Egen, ikke gemt", "with changes": "med ændringer", "in the starting stack": "i startstak", "Updated {n} · {m} other tournaments follow": "{n} er opdateret · {m} andre turneringer følger med", "Updated {n} · 1 other tournament follows": "{n} er opdateret · 1 anden turnering følger med", "Create": "Opret", "Name of the new set": "Navn på det nye sæt"};
+const DA={"Paused": "På pause", "Previous level": "Forrige niveau", "Next level": "Næste niveau", "Played, incl. breaks": "Spillet, inkl. pauser", "No players yet": "Ingen spillere endnu", "Add the entries to see players left, average stack, prize pool and payouts.": "Tilføj tilmeldingerne for at se spillere tilbage, gennemsnitsstak, præmiepulje og udbetaling.", "Add players": "Tilføj spillere", "{n} BB": "{n} BB", "Offline": "Offline", "Poker tournament": "Pokerturnering", "← Clock": "← Ur", "Clocks": "Ure", "Clock": "Ur", "Setup": "Opsætning", "Tournament": "Turnering", "Players": "Spillere", "Chips": "Chips", "Blinds": "Blinds", "During play": "Under spillet", "Prizes": "Præmier", "Sound & settings": "Lyd og indstillinger", "Run several tournaments at once. Each clock has its own code, structure, players and payouts.": "Kør flere turneringer på én gang. Hvert ur har sin egen kode, struktur, spillere og udbetaling.", "New clock": "Nyt ur", "A new clock copies the structure and settings of the one you have open.": "Et nyt ur kopierer strukturen og indstillingerne fra det ur, du har åbent.", "Share the open clock": "Del det åbne ur", "Copy link": "Kopiér link", "Anyone with the code or link can follow and control this clock on their own phone or computer.": "Alle med koden eller linket kan følge og styre uret fra deres egen telefon eller computer.", "Join a clock with its code": "Gå til et ur med dets kode", "Join": "Åbn", "Level": "Niveau", "Press start or the space bar to begin.": "Tryk Start eller mellemrum for at begynde.", "Start": "Start", "Pause": "Pause", "Resume": "Fortsæt", "Full screen": "Fuld skærm", "Exit full screen": "Luk fuld skærm", "Bust player": "Spiller ude", "Rebuy": "Rebuy", "Add-on": "Add-on", "Players left": "Spillere tilbage", "Average stack": "Gennemsnitsstak", "Prize pool": "Præmiepulje", "Next break in": "Næste pause om", "On break": "Pause", "Time played": "Spilletid", "breaks included": "inkl. pauser", "Payouts": "Udbetaling", "Collected": "Indsamlet", "Rake / fees": "Rake / gebyrer", "Chips in play": "Chips i spil", "Place": "Plads", "Share": "Andel", "Amount": "Beløb", "Payout split in %, comma separated. Edit it to use your own.": "Fordeling i %, adskilt med komma. Ret den for at bruge din egen.", "Use automatic split": "Brug automatisk fordeling", "Round amounts to": "Afrund beløb til", "Breaks": "Pauser", "Yes": "Ja", "No": "Nej", "No breaks": "Ingen pauser", "Antes": "Antes", "No antes": "Ingen antes", "Big blind ante": "Big blind-ante", "Planned time to the last level": "Planlagt tid til sidste niveau", "+ adds a level below with blinds between its neighbours. ☕ puts a break after that level, or takes it away again.": "+ tilføjer et niveau nedenunder med blinds mellem naboerne. ☕ sætter en pause efter niveauet eller fjerner den igen.", "Minutes": "Minutter", "Small blind": "Small blind", "Big blind": "Big blind", "Ante": "Ante", "Tournament name": "Turneringens navn", "Currency": "Valuta", "Buy-in": "Buy-in", "Starting stack": "Startstak", "Rake or fees, %": "Rake eller gebyr, %", "Late entry ends after level": "Sen tilmelding slutter efter niveau", "Rebuys": "Rebuys", "Rebuys allowed": "Rebuys tilladt", "Rebuy price": "Pris for rebuy", "Rebuy chips": "Chips ved rebuy", "Add-ons": "Add-ons", "Add-ons allowed": "Add-ons tilladt", "Add-on price": "Pris for add-on", "Add-on chips": "Chips ved add-on", "The chips in your set and how many of each every player starts with.": "Chipsene i dit sæt, og hvor mange af hver alle spillere starter med.", "Colour": "Farve", "Value": "Værdi", "Per player": "Pr. spiller", "Worth per player": "Værdi pr. spiller", "+ Add chip": "+ Tilføj chip", "Each player starts with": "Hver spiller starter med", "Typed in": "Skrevet ind", "From the chips": "Fra chipsene", "Show chips on the clock": "Vis chips på uret", "Warning before level end, sec": "Advarsel før niveauets slut, sek", "Spoken announcements": "Oplæsning", "Voice": "Stemme", "Best available": "Bedste tilgængelige", "Speaking speed": "Talehastighed", "Slow": "Langsom", "Normal": "Normal", "Fast": "Hurtig", "Test sound and voice": "Test lyd og stemme", "Test start sound": "Test startlyd", "Language": "Sprog", "The voice comes from your computer or phone. Announcements follow the language you choose, if your device has a voice for it. For the most natural sound on a Mac, add a Premium or Enhanced voice under System Settings, Accessibility, Spoken Content, System voice, Manage voices. On Windows, Microsoft Edge offers the most natural voices.": "Stemmen kommer fra din computer eller telefon. Oplæsningen følger det sprog, du vælger, hvis din enhed har en stemme til det. Den mest naturlige lyd på en Mac får du ved at hente en Premium- eller Forbedret stemme under Systemindstillinger, Tilgængelighed, Oplæst indhold, Systemstemme, Administrer stemmer. På Windows har Microsoft Edge de mest naturlige stemmer.", "Keyboard": "Tastatur", "Everything is saved in this browser as you go, per clock, and the clock keeps time even if the screen sleeps or you switch apps.": "Alt gemmes løbende, og uret holder tiden, selv om skærmen slukker, eller du skifter app.", "A new version is ready.": "En ny version er klar.", "Update now": "Opdater nu", "Menu": "Menu", "Tap anywhere to resume": "Tryk hvor som helst for at fortsætte", "New tournament": "Ny turnering", "Undo last bust": "Fortryd sidste ude", "Press again to start over": "Tryk igen for at starte forfra", "Update {n}": "Opdater {n}", "Updated {n}": "{n} er opdateret", "Save as…": "Gem som…", "Edit chips": "Rediger chips", "Rebuys, add-ons and antes are off by default.": "Rebuy, add-on og ante er slået fra som standard.", "Tournament details": "Turneringsdetaljer", "Per device. Danish or English only on this device.": "Pr. enhed. Dansk eller engelsk kun på denne enhed.", "Sound and voice": "Lyd og stemme", "Start or pause": "Start eller pause", "Previous or next level": "Forrige eller næste niveau", "Space": "Mellemrum", "Each new entry also adds a player left.": "Hver ny tilmelding giver også en spiller mere tilbage.", "Active field": "Feltet lige nu", "remaining": "tilbage", "out": "ude", "Payout split": "Præmiefordeling", "Add entries to see payouts": "Tilføj tilmeldte for at se udbetalingen", "The last level is open-ended and counts up until there is a winner.": "Sidste niveau er åbent og tæller op, til der er en vinder.", "Breaks are optional. Switch them off to keep your breaks stored aside and play straight through.": "Pauser er valgfrie. Slå dem fra for at gemme pauserne til side og spille i træk.", "Antes are off by default. Turn on big blind ante to include ante in blind announcements.": "Ante er slået fra som standard. Slå big blind-ante til for at medtage ante i uret og oplæsningen.", "Blind roadmap": "Blindstigen", "Click any bar to jump straight to that level.": "Klik på en søjle for at hoppe direkte til niveauet.", "Settings": "Indstillinger", "Shared with all tournaments": "Delt med alle turneringer", "Chip tray": "Chipbakke", "Click a stack or row to edit": "Klik på en stak eller række for at redigere", "Your starting stack is always the sum of your chips.": "Startstakken er altid summen af dine chips.", "per player": "pr. spiller", "pcs": "stk", "levels": "niveauer", "Choose a preset to load it immediately.": "Vælg en for at indlæse den med det samme.", "Close menu": "Luk menu", "Poker clock": "Pokerur", "Back to clock": "Tilbage til uret", "Time left in this level": "Tid tilbage af niveauet", "Previous level (←)": "Forrige niveau (←)", "Start or pause (space)": "Start eller pause (mellemrum)", "Next level (→)": "Næste niveau (→)", "Full screen (F)": "Fuld skærm (F)", "Break": "Pause", "Last level": "Sidste niveau", "Next:": "Næste:", "min": "min", "ante": "ante", "of": "af", "Tournament structure finished": "Turneringsstrukturen er slut", "Paused. Press resume or the space bar.": "På pause. Tryk Fortsæt eller mellemrum.", "play until there is a winner": "spil til der er en vinder", "Time played on this level": "Spilletid på dette niveau", "Winner": "Vinder", "left": "tilbage", "of {n} entries": "af {n} tilmeldte", "{n} big blinds": "{n} big blinds", "Late entry and rebuys": "Sen tilmelding og rebuys", "Late entry": "Sen tilmelding", "{w} open until the end of level {l}.": "{w} er åben til slutningen af niveau {l}.", "{w} closed.": "{w} er lukket.", "Using your own split.": "Bruger din egen fordeling.", "Automatic split for {n} entries: {p} paid.": "Automatisk fordeling for {n} tilmeldte: {p} får præmie.", "Entries": "Tilmeldte", "minus one": "minus én", "plus one": "plus én", "The last level runs until there is a winner": "Sidste niveau kører, til der er en vinder", "Add a level below": "Tilføj et niveau nedenunder", "Break after this level": "Pause efter dette niveau", "Break after level {n}": "Pause efter niveau {n}", "Jump here": "Hop hertil", "Go": "Gå", "Remove": "Fjern", "Remove row": "Fjern række", "Remove chip": "Fjern chip", "The starting stack is added up from the chips. Change it under Chips.": "Startstakken lægges sammen fra chipsene. Ret den under Chips.", "Clock reset to the start, all {n} players back in": "Uret er sat tilbage til start, alle {n} spillere er med igen", "Only one player left": "Der er kun én spiller tilbage", "{n} players left": "{n} spillere tilbage", "Rebuy added: {n} rebuys": "Rebuy tilføjet: {n} rebuys", "Add-on added: {n} add-ons": "Add-on tilføjet: {n} add-ons", "Keep at least one chip": "Behold mindst én chip", "Automatic split restored": "Automatisk fordeling er slået til igen", "Jumped to this level": "Hoppede til dette niveau", "Menu hidden. Press F to show it.": "Menuen er skjult. Tryk F for at vise den.", "Menu shown": "Menuen vises", "Saved chip sets": "Gemte chipsæt", "Saved blind structures": "Gemte blindstrukturer", "Load": "Indlæs", "Delete": "Slet", "Save": "Gem", "Save the current setup as": "Gem den nuværende opsætning som", "e.g. At home": "fx Hjemme", "Nothing saved yet": "Intet gemt endnu", "Press again to delete": "Tryk igen for at slette", "Give it a name first": "Giv den et navn først", "Saved as {n}": "Gemt som {n}", "Loaded {n}": "{n} er indlæst", "Deleted {n}": "{n} er slettet", "Pick one to load first": "Vælg en først", "In use: {n}": "I brug: {n}", "In use: {n}, with changes": "I brug: {n}, med ændringer", "Not saved under a name yet": "Ikke gemt under et navn endnu", "Saved tournaments": "Gemte turneringer", "Start tournament": "Start turnering", "Stop tournament": "Stop turnering", "Press again to stop": "Tryk igen for at stoppe", "Tournament stopped. Ready for a new start.": "Turneringen er stoppet. Klar til en ny start.", "Stops the tournament and resets the clock, press twice": "Stopper turneringen og nulstiller uret, tryk to gange", "{n} already exists. Update it?": "{n} findes allerede. Vil du opdatere den?", "Yes, update": "Ja, opdater", "Access": "Adgang", "Sign out": "Log ud", "Invite": "Invitér", "You are the first member and the admin": "Du er det første medlem og administrator", "{e} is not invited yet. Ask the person who runs the clock to invite this email under Sound & settings, Access.": "{e} er ikke inviteret endnu. Bed den, der styrer uret, om at invitere denne e-mail under Lyd og indstillinger, Adgang.", "This address is not allowed yet in Firebase (Authorized domains).": "Adressen er ikke tilladt i Firebase endnu (Authorized domains).", "Sign-in failed:": "Login mislykkedes:", "Signed in as {e}": "Logget ind som {e}", "admin": "administrator", "invited": "inviteret", "Press again to remove": "Tryk igen for at fjerne", "Removed": "Fjernet", "Could not remove: {e}": "Kunne ikke fjerne: {e}", "That does not look like an email address": "Det ligner ikke en e-mailadresse", "{e} is invited": "{e} er inviteret", "Could not invite: {e}": "Kunne ikke invitere: {e}", "Invitation to the poker clock": "Invitation til pokeruret", "Never signed in": "Har aldrig logget ind", "Last seen {t}": "Sidst set {t}", "Player": "Spiller", "Admin": "Admin", "You cannot change your own type": "Du kan ikke ændre din egen type", "Saved": "Gemt", "Could not save: {e}": "Kunne ikke gemme: {e}", "Type the email you were invited with. We send you a login link.": "Skriv den e-mail, du er inviteret med. Så sender vi dig et login-link.", "Email": "E-mail", "Send login link": "Send login-link", "Send a new link": "Send et nyt link", "Paste the link from the email here": "Indsæt linket fra mailen her", "Login link": "Login-link", "Paste link": "Indsæt link", "Log in": "Log ind", "Log in here": "Log ind her", "Copy link for the home-screen app": "Kopiér link til appen på hjemmeskærmen", "Use another email": "Brug en anden e-mail", "We sent a login link to {e}. Open the email and tap the link. Using the app from the iPhone home screen? Hold your finger on the link in the email, choose Copy, come back here and press Paste link. Check spam if nothing arrives.": "Vi har sendt et login-link til {e}. Åbn mailen og tryk på linket. Bruger du appen fra iPhonens hjemmeskærm? Hold fingeren på linket i mailen, vælg Kopiér, kom tilbage hertil og tryk Indsæt link. Kig i spam, hvis der ikke kommer noget.", "Type your email once more to finish logging in.": "Skriv din e-mail én gang til for at logge ind.", "Log in as {e} in this browser, or copy the link and paste it into the app on your home screen.": "Log ind som {e} i denne browser, eller kopiér linket og indsæt det i appen på din hjemmeskærm.", "Email link login is not switched on in Firebase yet.": "Login med e-maillink er ikke slået til i Firebase endnu.", "Firebase has sent all the login emails it may today. Try again tomorrow, or log in on a device that already is.": "Firebase har sendt alle de login-mails, den må i dag. Prøv igen i morgen, eller brug en enhed, der allerede er logget ind.", "That link is used or too old. Send a new one.": "Linket er brugt eller for gammelt. Send et nyt.", "That is not the login link from the email. Copy the whole link and try again.": "Det er ikke login-linket fra mailen. Kopiér hele linket og prøv igen.", "Press and hold in the box above and choose Paste.": "Hold fingeren i feltet ovenfor og vælg Indsæt.", "Link copied. Open the app on your home screen and press Paste link.": "Linket er kopieret. Åbn appen på hjemmeskærmen og tryk Indsæt link.", "Invite by email": "Invitér med e-mail", "Anyone with the address can use the clock. Only invited emails get in once the new database rules are published.": "Alle med adressen kan bruge uret. Når de nye databaseregler er udgivet, kommer kun inviterede e-mails ind.", "You are invited to our poker clock. Open {u}, type {e} and press Send login link. You then get an email with a link: tap it and you are in. On iPhone you can add the clock to the home screen via Share, Add to Home Screen. In that app, copy the link from the email and press Paste link.": "Du er inviteret til vores pokerur. Åbn {u}, skriv {e} og tryk Send login-link. Så får du en mail med et link: tryk på det, så er du inde. På iPhone kan du lægge uret på hjemmeskærmen via Del, Føj til hjemmeskærm. I den app kopierer du linket fra mailen og trykker Indsæt link.", "Name": "Navn", "e.g. Anna": "fx Anna", "Hi {n}!": "Hej {n}!", "Invite sends the person a login email from Firebase right away. They tap the link in it and are in. Each device only has to log in once; on another device they type their email on the login page and get a new link. Firebase sends at most 5 login emails a day in total; past that, your own mail or share menu opens instead.": "Invitér sender med det samme personen en login-mail fra Firebase. De trykker på linket i den og er inde. Hver enhed skal kun logge ind én gang; på en anden enhed skriver de deres e-mail på login-siden og får et nyt link. Firebase sender højst 5 login-mails om dagen i alt; derefter åbner din egen mail eller del-menu i stedet.", "Send login email": "Send login-mail", "login email sent {t}": "login-mail sendt {t}", "Login email sent to {e}": "Login-mail sendt til {e}", "Firebase has used up today's login emails. Send the invitation from your own mail instead.": "Firebase har brugt dagens login-mails. Send invitationen fra din egen mail i stedet.", "The login email could not be sent ({e}). Send the invitation from your own mail instead.": "Login-mailen kunne ikke sendes ({e}). Send invitationen fra din egen mail i stedet.", "Tournaments": "Turneringer", "Each tournament has its own clock, so several can run at once. Everyone invited sees and controls all of them.": "Hver turnering har sit eget ur, så flere kan køre på samme tid. Alle inviterede kan se og styre dem alle.", "Name of the new tournament": "Navn på den nye turnering", "e.g. Friday night poker": "fx Fredagspoker", "Create tournament": "Opret turnering", "A new tournament copies the chips, blinds and settings of the one you have open, with no players yet.": "En ny turnering kopierer chips, blinds og indstillinger fra den, du har åben, men uden spillere.", "The list only shows the tournaments this device knows. It shows all of them once the new database rules are published in Firebase.": "Listen viser kun de turneringer, denne enhed kender. Den viser dem alle, når de nye databaseregler er udgivet i Firebase.", "Winner found": "Vinder fundet", "Running": "Kører", "Not started": "Ikke startet", "Open on this device": "Åben på denne enhed", "{n} is ready": "{n} er klar", "{n} is open": "{n} er åben", "{n} was deleted on another device": "{n} blev slettet på en anden enhed", "No tournament found with code {n}": "Ingen turnering fundet med koden {n}", "Could not reach the clock. Check the internet connection.": "Kunne ikke nå uret. Tjek internetforbindelsen.", "All tournaments": "Alle turneringer", "Save as new tournament": "Gem som ny turnering", "{n} has changes": "Ændringer i {n}", "A new tournament copies the chips, blinds and settings of the one you have open, with no players yet. Give it a name under Tournament name below.": "En ny turnering kopierer chips, blinds og indstillinger fra den, du har åben, men uden spillere. Giv den et navn under Turneringens navn herunder.", "Create new tournament": "Opret ny turnering", "Undo changes": "Fortryd ændringer", "Changes undone": "Ændringerne er fortrudt", "Buy-in, kr": "Buy-in, kr", "Choose tournament": "Vælg turnering", "Save as new…": "Gem som ny…", "Cancel": "Annuller", "{n} already exists": "{n} findes allerede", "The tournament uses": "Turneringen bruger", "Chip set": "Chipsæt", "Blind structure": "Blindstruktur", "Edit": "Rediger", "Own, not saved": "Egen, ikke gemt", "with changes": "med ændringer", "in the starting stack": "i startstak", "Updated {n} · {m} other tournaments follow": "{n} er opdateret · {m} andre turneringer følger med", "Updated {n} · 1 other tournament follows": "{n} er opdateret · 1 anden turnering følger med", "Create": "Opret", "Name of the new set": "Navn på det nye sæt", "Bust a player (B)": "Meld en spiller ude (B)", "Bust a player": "Meld en spiller ude", "Tap Bust player on the clock when someone is out, or press B. You can undo it right after.": "Tryk Spiller ude på uret, når en spiller ryger ud, eller tryk B. Du kan fortryde lige efter.", "Undo": "Fortryd", "{n} left": "{n} tilbage", "<b>Break</b> time": "<b>Pause</b> i spillet", "after the break": "efter pausen", "We play again at {t}": "Vi spiller igen kl. {t}", "seconds until {b}": "sekunder til {b}", "seconds until the break": "sekunder til pausen", "New level": "Nyt niveau", "We play on": "Vi spiller igen", "The bubble": "Boblen", "One place from the money": "Én plads fra pengene", "The bubble: the next one out gets nothing": "Boblen: den næste ud får ingenting", "In the money": "I pengene", "All {n} get at least {k}": "Alle {n} får mindst {k}", "All {n} now go home with money": "Alle {n} får nu penge med hjem", "{a} or {b}": "{a} eller {b}", "The winner takes {a}": "Vinderen får {a}", "Heads-up: {n} at stake": "Heads-up: {n} på spil", "We have a winner": "Vi har en vinder", "place": "plads", "{n} players · {l} levels · {t}": "{n} spillere · {l} niveauer · {t}", "Photo of the winner": "Billede af vinderen", "Change the photo": "Skift billede", "Remove the photo": "Fjern billedet", "That picture could not be read": "Billedet kunne ikke læses", "the {v}s": "{v}’erne", "and": "og", "are finished:": "er færdige:", "swap": "byt", "swap them for {v}s": "byt dem til {v}’ere", "for": "til", "Nothing saved yet. Give your blinds a name with Save as new, and you can use them again in every tournament.": "Intet gemt endnu. Giv dine blinds et navn med Gem som ny, så kan du bruge dem igen i alle turneringer.", "Nothing saved yet. Give your chips a name with Save as new, and you can use them again in every tournament.": "Intet gemt endnu. Giv dine chips et navn med Gem som ny, så kan du bruge dem igen i alle turneringer."};
 DA['Avg stack']='Gns. stak';
 const tx=(k,o)=>{let t=LANG==='da'&&DA[k]!=null?DA[k]:k;if(o)for(const n in o)t=t.split('{'+n+'}').join(o[n]);return t};
 document.documentElement.lang=LANG;
@@ -1174,8 +1307,10 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 let clocks=ls.get(CK)||{};
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newId=()=>{let id;do{id=Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('')}while(clocks[id]);return id};
+/* a photo of the winner takes room: if this browser's storage is full, keep the clocks and leave the photos to the database */
+const keepClocks=()=>{try{localStorage.setItem(CK,JSON.stringify(clocks))}catch(e){try{localStorage.setItem(CK,JSON.stringify(clocks,(k,v)=>k==='photo'?undefined:v))}catch(x){}}};
 function clockRecord(st){const r={...st};DEV.forEach(k=>delete r[k]);r.updated=now();return r}
-function flush(){if(!S)return;clocks[S.id]=clockRecord(S);ls.set(CK,clocks);ls.set(CUR,S.id);const d={};DEV.forEach(k=>d[k]=S[k]);ls.set(DK,d)}
+function flush(){if(!S)return;clocks[S.id]=clockRecord(S);keepClocks();ls.set(CUR,S.id);const d={};DEV.forEach(k=>d[k]=S[k]);ls.set(DK,d)}
 function load(){return null}
 let saveT,quiet=false,remoteApplying=false,dirty=false;
 function save(){if(!S)return;if(!quiet&&!remoteApplying){S.rev=now();S.by=ME;dirty=true}clearTimeout(saveT);saveT=setTimeout(()=>{flush();if(dirty){dirty=false;push()}},150)}
@@ -1229,8 +1364,8 @@ const T={
 const tr=()=>T[isDa()?'da':'en'];
 function say(t,delay=1300){if(!amSpeaker()||S.voice!=='1'||!synth)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=+S.voiceRate||1;setTimeout(()=>synth.speak(u),delay)}catch(e){}}
 let lastAnn={cur:-1,t:0};
-function announce(){if(!testing&&lastAnn.cur===S.cur&&Date.now()-lastAnn.t<30000)return;if(!testing)lastAnn={cur:S.cur,t:Date.now()};const l=lv(S.cur),p=lv(S.cur-1),x=tr();if(l.t==='B'){say(x.brk(l.min));return}
-  let t=(p&&p.t==='B'?x.back+' ':'')+x.lvl(levelNo(S.cur),l.sb,l.bb,S.useAnte==='1'?l.ante:0);if(S.cur===S.levels.length-1)t+=' '+x.last;say(t)}
+function announce(wait){if(!testing&&lastAnn.cur===S.cur&&Date.now()-lastAnn.t<30000)return;if(!testing)lastAnn={cur:S.cur,t:Date.now()};const l=lv(S.cur),p=lv(S.cur-1),x=tr();if(l.t==='B'){say(x.brk(l.min),wait);return}
+  let t=(p&&p.t==='B'?x.back+' ':'')+x.lvl(levelNo(S.cur),l.sb,l.bb,S.useAnte==='1'?l.ante:0);if(S.cur===S.levels.length-1)t+=' '+x.last;say(t,wait)}
 /* start of the tournament: an excited announcer calls "Shuffle up and deal!", like the big tournament apps do. Our own voice, made by the device: always an English voice, a little higher and quicker */
 /* the start call is Kim's own recording, sounds/shuffle-up.mp3, played through Web Audio (unlocked on the first tap, also on iPhone); if it can't load, the device voice says it */
 let startBuf=null,startLoad=null;
@@ -1251,9 +1386,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* clock control */
 function setRunning(on){if(on===S.running)return;syncOpen();if(on&&freshStart())shuffleUp();if(on){S.started=true;S.runFrom=now();actx();S.endAt=S.open?now()-S.left:now()+S.left}else{stopPlayed();S.left=Math.max(0,S.open?now()-S.endAt:S.endAt-now())}S.running=on;wake(on);renderClock();save()}
-function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;S.open=isOpen(i);if(S.open){if(S.running)S.endAt=now();else S.left=0}else if(S.running)S.endAt=now()+dur(i);else S.left=dur(i);lastSec=null;if(sound){sLevel();announce()}renderAll()}
-function advanceAuto(){syncOpen();let moved=false;while(S.running&&!S.open&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.open=isOpen(S.cur);if(!S.open)S.endAt+=dur(S.cur);moved=true}else{stopPlayed();S.running=false;S.left=0;wake(false)}}
-  if(moved){sLevel();announce()}lastSec=null;renderAll()}
+function goto(i,sound){if(i<0||i>=S.levels.length)return;S.cur=i;S.open=isOpen(i);if(S.open){if(S.running)S.endAt=now();else S.left=0}else if(S.running)S.endAt=now()+dur(i);else S.left=dur(i);lastSec=null;if(sound)loud=1;renderAll()}
+function advanceAuto(){syncOpen();let moved=false;const late=S.endAt-now()<-4000;while(S.running&&!S.open&&S.endAt<=now()){if(S.cur<S.levels.length-1){S.cur++;S.open=isOpen(S.cur);if(!S.open)S.endAt+=dur(S.cur);moved=true}else{stopPlayed();S.running=false;S.left=0;wake(false)}}
+  if(moved)loud=late?2:1;lastSec=null;renderAll()}
 function bump(ms){if(S.running)S.endAt+=ms;else S.left=Math.max(0,S.left+ms);if(rem()<0){S.running?S.endAt=now():S.left=0}renderClock();save()}
 
 /* render */
@@ -1275,37 +1410,43 @@ function dialArc(f){f=Math.max(0,Math.min(1,f));const d=(f*ARC).toFixed(1)+' '+(
 let ladKey='';
 function renderLadder(){const k=S.cur+'|'+S.levels.map(x=>x.t).join('');if(k===ladKey)return;ladKey=k;
   $('ladder').innerHTML=S.levels.map((x,i)=>'<i class="'+(x.t==='B'?'b':'')+(i<S.cur?' p':i===S.cur?' c':'')+'" style="height:'+(i===S.cur?100:x.t==='B'?42:Math.max(38,Math.min(100,42+i*2.6)))+'%"></i>').join('')}
+/* the last minute of a level gets a lap of its own on the ring, and only the seconds are left in the middle */
+const lastMin=()=>!S.open&&!!S.started&&!hasWinner()&&lv(S.cur).t==='L'&&rem()<=60000;
+const lap=()=>Math.min(60000,Math.max(1000,dur(S.cur)));
+const cls=(e,k,on)=>{if(e.classList.contains(k)!==!!on)e.classList.toggle(k,!!on)};
+/* the ring and the digits. The ring moves on once a second; while something happens the moments draw them for every picture (MO) */
+function face(){const r=rem(),s=Math.ceil(r/1000),q=MO.live()?r:s*1000,la=lastMin(),t=$('time'),d=$('dial');
+  txt('time',S.open?mmss(played()*MO.tk):la?Math.max(0,s):mmss(r*MO.tk));
+  const c=S.open?'up':r<=0?'end':!la&&S.warnSec>0&&s<=S.warnSec?'warn':'';if(t.className!==c)t.className=c;
+  cls(d,'last',la);cls(d,'end',la&&s<=10);
+  dialArc(MO.ring(S.open||hasWinner()?1:la?q/lap():q/Math.max(1,dur(S.cur))));MO.secs(la?s:0)}
+/* the small line in the dial must stay inside the ring, also with big blinds on a small phone */
+let subK='';
+function fitSub(){const e=$('tsub'),d=$('dial').offsetWidth,k=[e.textContent,d,$('dial').classList.contains('last')].join();if(!d||k===subK)return;subK=k;e.style.fontSize='';const y=e.offsetTop+e.offsetHeight-d/2,room=2*Math.sqrt(Math.max(1,(d*.4)**2-y*y))-14;if(e.offsetWidth>room)e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*room/e.offsetWidth).toFixed(2)+'px'}
 function renderClock(){
-  syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
-  const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
-  const t=$('time');txt('time',mmss(r));
-  const s=Math.ceil(r/1000),tc=r<=0?'end':(s<=S.warnSec&&S.warnSec>0?'warn':'');if(t.className!==tc)t.className=tc;
-  {const av=mmss(r)+' '+tx('left');if($('bar').getAttribute('aria-valuetext')!==av)$('bar').setAttribute('aria-valuetext',av)}{const w=(100*(1-r/Math.max(1,dur(S.cur)))).toFixed(1)+'%';if($('prog').style.width!==w)$('prog').style.width=w};
-  htm('lvl',l.t==='B'?'<b>'+tx(tx('Break'))+'</b>':tx('Level')+' <b>'+levelNo(S.cur)+'</b> '+tx('of')+' '+S.levels.filter(x=>x.t==='L').length);
-  htm('blinds',l.t==='B'?'<em>'+tx('Break')+'</em>':fmtN(l.sb)+'<i>/</i>'+fmtN(l.bb));
-  txt('ante',l.t!=='B'&&l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):'');txt('tsub',l.t==='B'?tx('Back at')+' '+new Date(now()+Math.max(0,r)).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):tx('Time left in this level'));dialArc(r/Math.max(1,dur(S.cur)));renderLadder();{const b=l.t==='B';if($('clock').classList.contains('brk')!==b)$('clock').classList.toggle('brk',b)}
-  htm('next',!n?tx('Last level'):tx('Next:')+' <b>'+(n.t==='B'?tx(tx('Break'))+', '+n.min+' '+tx('min'):fmtN(n.sb)+' / '+fmtN(n.bb)+(n.ante&&S.useAnte==='1'?' · '+tx('ante')+' '+fmtN(n.ante):''))+'</b>');
-  txt('paused',S.running?'':(r<=0&&!n?tx('Tournament structure finished'):(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.'))));
-  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running);const wn=hasWinner();if($('clock').classList.contains('win')!==wn)$('clock').classList.toggle('win',wn);const nl=S.cur>=S.levels.length-1,fl=S.cur<=0;if($('nextb').disabled!==nl)$('nextb').disabled=nl;if($('prev').disabled!==fl)$('prev').disabled=fl}
-  // break countdown
-  const anyBrk=S.levels.slice(S.cur).some(x=>x.t==='B');$('sBreak').parentElement.hidden=!anyBrk;
-  if(l.t==='B'){txt('sBreakL',tx('On break'));txt('sBreak',mmss(r))}
-  else{let ms=Math.max(0,r),i=S.cur+1;while(i<S.levels.length&&S.levels[i].t!=='B'){ms+=dur(i);i++}txt('sBreakL',tx('Next break in'));txt('sBreak',i<S.levels.length?mmss(ms):tx('No more breaks'))}
-  if(hasWinner()){htm('lvl','<b>'+tx('🏆 We have a winner')+'</b>');htm('next',payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '));txt('paused',tx('Congratulations!'))}
-  setTitle(mmss(r)+' · '+S.name);
-  renderLive();
+  syncOpen();MO.sync();
+  const c=$('clock'),l=lv(S.cur),n=lv(S.cur+1),r=rem(),op=!!S.open,b=l.t==='B',w=hasWinner(),la=lastMin(),left=op?played():r;
+  cls(c,'idle',!S.started);cls(c,'empty',!S.entries);cls(c,'paused',S.started&&!S.running&&!w);cls(c,'brk',b&&!w);cls(c,'win',w&&!MO.holdWin);
+  if(!MO.holdWin){cls(c,'run',S.running);txt('play',S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament'))}
+  {const qs=$('qStop'),nl=S.cur>=S.levels.length-1,fl=S.cur<=0;if(qs.hidden!==!S.started)qs.hidden=!S.started;if($('nextb').disabled!==nl)$('nextb').disabled=nl;if($('prev').disabled!==fl)$('prev').disabled=fl}
+  /* while the chip is in the air the old level stays on the screen. In a break the blinds are the ones play starts again with */
+  if(!MO.frozen){const x=b&&S.levels.slice(S.cur+1).find(y=>y.t==='L')||l,bl=y=>fmtN(y.sb)+' / '+fmtN(y.bb),ante=y=>y.ante&&S.useAnte==='1'?fmtN(y.ante):'';
+    face();
+    htm('lvl',b?tx('<b>Break</b> time'):op?'<b>'+tx('Last level')+'</b>':tx('Level')+' <b>'+levelNo(S.cur)+'</b> '+tx('of')+' '+S.levels.filter(y=>y.t==='L').length);
+    txt('tsub',b?tx('We play again at {t}',{t:new Date(now()+Math.max(0,r)).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}):op?tx('Time played on this level'):la&&n?n.t==='B'?tx('seconds until the break'):tx('seconds until {b}',{b:bl(n)}):tx('Time left in this level'));
+    htm('blinds',x.t==='B'?'<em>'+tx('Break')+'</em>':fmtN(x.sb)+'<i>/</i>'+fmtN(x.bb));
+    txt('ante',x.t!=='B'&&ante(x)?tx('Ante')+' '+ante(x):'');
+    htm('next',x!==l?tx('after the break'):op?tx('play until there is a winner'):!n?tx('Last level'):tx('Next:')+' <b>'+(n.t==='B'?tx('Break')+', '+n.min+' '+tx('min'):bl(n)+(ante(n)?' · '+tx('ante')+' '+ante(n):''))+'</b>');
+    txt('paused',S.running||w?'':r<=0&&!n&&!op?tx('Tournament structure finished'):S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.'));
+    fitSub();renderLadder()}
+  /* the card with the next break */
+  {const any=!op&&S.levels.slice(S.cur).some(y=>y.t==='B'),p=$('sBreak').parentElement;if(p.hidden===any)p.hidden=!any;
+   if(b){txt('sBreakL',tx('On break'));txt('sBreak',mmss(r))}
+   else if(any){let ms=Math.max(0,r),i=S.cur+1;while(S.levels[i].t!=='B')ms+=dur(i++);txt('sBreakL',tx('Next break in'));txt('sBreak',mmss(ms))}}
+  {const a=$('tset'),v=op?mmss(left):mmss(r)+' '+tx('left');if(a.getAttribute('aria-valuetext')!==v){a.setAttribute('aria-valuetext',v);a.setAttribute('aria-valuenow',op?100:Math.round(100*Math.max(0,r)/Math.max(1,dur(S.cur))))}}
+  MO.burn(la&&S.running&&MO.vis()?(r<=10000?1.5:.8):0);MO.tray();MO.winner();
+  setTitle((w?tx('Winner'):mmss(left))+' · '+S.name);renderLive();
 }
-function renderOpen(){
-  const l=lv(S.cur),e=played(),w=hasWinner(),t=$('time');
-  txt('time',mmss(e));if(t.className!=='up')t.className='up';if(!$('bar').hidden)$('bar').hidden=true;
-  htm('lvl',w?'<b>'+tx('🏆 We have a winner')+'</b>':'<b>'+tx(tx('Last level'))+'</b>');txt('tsub',tx('Time played on this level'));dialArc(1);renderLadder();if($('clock').classList.contains('brk'))$('clock').classList.remove('brk');
-  htm('blinds',fmtN(l.sb)+'<i>/</i>'+fmtN(l.bb));
-  txt('ante',l.ante&&S.useAnte==='1'?tx('Ante')+' '+fmtN(l.ante):'');
-  htm('next',w?payouts(calc().pool).map((x,i)=>ord(i+1)+' <b>'+money(x.a)+'</b>').join(' · '):tx('play until there is a winner'));
-  txt('paused',w?tx('Congratulations!'):S.running?'':(S.started?tx('Paused. Press resume or the space bar.'):tx('Press start or the space bar to begin.')));
-  {const pl=S.running?tx('Pause'):S.started?tx('Resume'):tx('Start tournament');if($('play').textContent!==pl)txt('play',pl);const qs=$('qStop');if(qs.hidden!==!S.started)qs.hidden=!S.started;const pz=!!S.started&&!S.running&&!hasWinner();if($('clock').classList.contains('paused')!==pz)$('clock').classList.toggle('paused',pz);if($('clock').classList.contains('run')!==S.running)$('clock').classList.toggle('run',S.running);const wn=hasWinner();if($('clock').classList.contains('win')!==wn)$('clock').classList.toggle('win',wn);const nl=S.cur>=S.levels.length-1,fl=S.cur<=0;if($('nextb').disabled!==nl)$('nextb').disabled=nl;if($('prev').disabled!==fl)$('prev').disabled=fl}
-  $('sBreak').parentElement.hidden=true;
-  setTitle((w?tx('Winner'):mmss(e))+' · '+S.name)}
 /* time played so far, breaks included, and planned time until the last level */
 /* real time the clock has run since the start, so skipping levels doesn't add their minutes */
 function timePlayed(){return (S.playedMs||0)+(S.running&&S.runFrom?Math.max(0,now()-S.runFrom):0)}
@@ -1376,14 +1517,22 @@ function autoSplit(){const n=S.entries;
 }
 function payouts(pool){const sp=split(),r=+S.round||1;let a=sp.map(p=>Math.round(pool*p/100/r)*r);a[0]+=pool-a.reduce((x,y)=>x+y,0);return sp.map((p,i)=>({p,a:a[i]}))}
 const ord=n=>LANG==='da'?n+'.':n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
+/* a number that counts to its new value when the clock is on the screen */
+const rolls={};
+function roll(k,v,draw){const o=rolls[k]||(rolls[k]={});if(o.id===S.id&&o.to===v){if(!o.raf)draw(v);return}
+  const from=o.id===S.id&&MO.vis()&&!matchMedia('(prefers-reduced-motion: reduce)').matches?o.v:v,t0=performance.now();cancelAnimationFrame(o.raf);o.id=S.id;o.to=v;
+  const step=n=>{const q=from===v?1:Math.min(1,Math.max(0,n-t0)/700);o.v=from+(v-from)*(1-(1-q)**3);draw(o.v);o.raf=q<1?requestAnimationFrame(step):0};step(t0)}
 function renderStats(){queueMicrotask(()=>S&&renderPresets());
   const c=calc(),l=lv(S.cur),bb=l.t==='L'?l.bb:(S.levels.slice(S.cur).find(x=>x.t==='L')?.bb||0);
-  $('tname').textContent=S.name;
-  $('sAlive').textContent=S.alive;$('sEntries').textContent=tx('of {n} entries',{n:S.entries});
-  $('sAvg').textContent=fmtN(c.avg);$('sAvgBB').textContent=bb&&c.avg?tx('{n} BB',{n:fmtN(Math.round(c.avg/bb))}):'';{const none=!S.entries;['aliveBox','avgBox','poolBox','payBox'].forEach(i=>$(i).hidden=none);$('noPlayers').hidden=!none}
-  $('sPool').textContent=money(c.pool);$('sBuyin').textContent=tx('Buy-in')+' '+money(S.buyin);$('aliveBar').style.width=(S.entries?Math.min(100,S.alive/S.entries*100):0)+'%';$('mAlive').textContent=S.alive;$('mAvg').textContent=fmtN(c.avg);$('mPool').textContent=fmtN(c.pool);$('mini').hidden=!S.entries;
+  txt('tname',S.name);cls($('tname'),'long',S.name.length>20);
+  txt('sAlive',S.alive);txt('mAlive',S.alive);txt('sEntries',tx('of {n} entries',{n:S.entries}));
+  roll('avg',c.avg,v=>{txt('sAvg',fmtN(v));txt('mAvg',fmtN(v))});roll('pool',c.pool,v=>{txt('sPool',money(v));txt('mPool',fmtN(v))});$('sAvgBB').textContent=bb&&c.avg?tx('{n} BB',{n:fmtN(Math.round(c.avg/bb))}):'';{const none=!S.entries;['aliveBox','avgBox','poolBox','payBox'].forEach(i=>$(i).hidden=none);$('noPlayers').hidden=!none}
+  $('sBuyin').textContent=tx('Buy-in')+' '+money(S.buyin);$('aliveBar').style.width=(S.entries?Math.min(100,S.alive/S.entries*100):0)+'%';
   const P=payouts(c.pool);
-  $('pays').innerHTML=S.entries?P.map((x,i)=>'<li style="--p:'+Math.min(100,x.p).toFixed(1)+'%"><span>'+ord(i+1)+'</span><span>'+money(x.a)+'</span></li>').join(''):'<li><span>Add entries to see payouts</span></li>';
+  /* the tray has room for four prizes: the first three and the lowest one */
+  {const tray=(id,h)=>{const e=$(id);if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;delete $('pays').dataset.hit}},L=S.entries?P:[],few=L.length<4;
+   tray('pays',L.map((x,i)=>'<li style="--p:'+Math.min(100,x.p).toFixed(1)+'%"><span>'+ord(i+1)+'</span><span>'+money(x.a)+'</span></li>').join(''));
+   tray('mPays',L.map((x,i)=>L.length<5||i<3||i===L.length-1?'<p data-i="'+i+'"><span>'+ord(i+1)+' '+tx('place')+'</span><b>'+(few?money(x.a):fmtN(x.a))+'</b></p>':'').join(''))}
   document.querySelectorAll('[data-need]').forEach(e=>e.hidden=S[e.dataset.need]!=='1');
   document.querySelectorAll('[data-dis]').forEach(e=>{const off=S[e.dataset.dis]!=='1';e.classList.toggle('off',off);const i=e.querySelector('input');if(i&&i.disabled!==off)i.disabled=off});
   document.querySelectorAll('[data-pill]').forEach(e=>{const on=S[e.dataset.pill]==='1',t=on?tx('Yes'):tx('No');if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',on)});
@@ -1400,7 +1549,7 @@ function renderStats(){queueMicrotask(()=>S&&renderPresets());
   const nL=S.levels.filter(x=>x.t==='L').length;
   $('bPlayers').textContent=S.entries?S.alive:'';$('bChips').textContent=chipList().length||'';$('bLevels').textContent=nL||'';$('bPaid').textContent=S.entries?P.length:'';
   {const m=Math.round(planTotal()/60000),h=Math.floor(m/60),r=m%60;txt('planTime',LANG==='da'?(h?(r?h+' t. '+r+' min':h+(h===1?' time':' timer')):r+' min'):(h?(r?h+'h '+r+'m':h+'h'):r+'m'));txt('planN',nL)}
-  renderChipRow();
+  renderChipRow();if(l.t==='B')MO.swapShow();
   const CN=[['entries',tx('Entries'),''],['alive',tx('Players left'),''],['rebuys',tx('Rebuys'),''],['addons',tx('Add-ons'),'']];
   const CI={entries:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',alive:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>'},SUB={entries:tx('Each new entry also adds a player left.'),alive:tx('of {n} entries',{n:S.entries})};
   htm('counters',CN.filter(([k])=>k==='rebuys'?S.allowRebuy==='1':k==='addons'?S.allowAddon==='1':true).map(([k,t])=>'<div class="cc"><div class="ccTop"><span class="eyebrow">'+t+'</span><svg viewBox="0 0 24 24" aria-hidden="true">'+(CI[k]||'<path d="M12 5v14M5 12h14"/>')+'</svg></div><b>'+S[k]+'</b><p>'+(SUB[k]||'')+'</p><div class="ccB"><button data-c="'+k+'" data-d="-1"'+(S[k]<=0?' disabled':'')+' aria-label="'+t+' '+tx('minus one')+'">−</button><button class="gold" data-c="'+k+'" data-d="1" aria-label="'+t+' '+tx('plus one')+'">+</button></div></div>').join(''));
@@ -1449,7 +1598,7 @@ function followSet(k,n,v){let m=0;const cp=x=>JSON.parse(JSON.stringify(x));
     if(k==='chips'){c.chips=cp(v.chips||[]);c.startStack=c.chips.reduce((a,x)=>a+(+x.v||0)*(+x.q||0),0)}
     else{if(!Array.isArray(v.levels)||!v.levels.length)return;c.levels=cp(v.levels);c.useAnte=v.useAnte||'0';c.useBreaks=v.useBreaks||'1';c.brkStash=cp(v.brkStash||[]);c.cur=0;c.open=false;c.running=false;c.left=(c.levels[0]?.min||0)*60000}
     c.rev=now();c.by=ME;c.updated=now();m++;if(db&&authed)db.ref('clocks/'+id).set(cp(c)).catch(e=>console.warn('follow',e))});
-  if(m){ls.set(CK,clocks);renderClocks()}return m}
+  if(m){keepClocks();renderClocks()}return m}
 function setBar(b,o){if(b.hidden!==!o.show)b.hidden=!o.show;if(!o.show)return;const T=b.querySelector('.tBarT'),U=b.querySelector('[data-b=upd]'),D=b.querySelector('[data-b=undo]'),N=b.querySelector('.tBarNew'),W=b.querySelector('[data-b=new]');
   if(T.textContent!==o.text)T.textContent=o.text;if(U.textContent!==o.upd)U.textContent=o.upd;U.hidden=!o.upd;D.hidden=!o.undo;if(N){const sa=b.dataset.saveas==='1';N.hidden=!sa;W.hidden=sa;U.hidden=U.hidden||sa;D.hidden=D.hidden||sa}}
 function renderTBar(){const b=$('tBar');if(!b||!S)return;if(!S.tBase){S.tBase=tSnap();save()}else{try{const nb=tSnapOf(JSON.parse(S.tBase));if(nb!==S.tBase)S.tBase=nb}catch(e){S.tBase=tSnap()}}let ch=S.tBase!==tSnap();
@@ -1492,9 +1641,316 @@ document.querySelectorAll('.pcard[data-pk]').forEach(box=>{const k=box.dataset.p
     if(act==='save')saveNew()});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')saveNew();else if(e.key==='Escape'){e.stopPropagation();delete bar.dataset.saveas;renderPresets()}})});
 
+/* ---- the moments (Kim, Dec 21): the dial acts out what happens at the table ----
+   MO.sync() runs first in every renderClock() and compares the tournament with how it stood a moment ago, so a tap here and a change from another device look the same.
+   The resting looks (glass, bubble, heads-up, winner) follow from the tournament itself and are right after a reload too; the scenes only play the way there. */
+/* sounds for the moments, made in the browser like the others */
+const snd=(()=>{let bus=null,nb=null;
+  const on=()=>{const a=actx();if(!a||a.state!=='running')return null;
+    if(!bus){bus=a.createGain();bus.gain.value=.75;const cp=a.createDynamicsCompressor();bus.connect(cp);cp.connect(a.destination);nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return a};
+  const env=(a,t,up,d,v)=>{const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+up);g.gain.exponentialRampToValueAtTime(.0001,t+up+d);g.connect(bus);return g};
+  const ton=(f,d,v=.2,o={})=>{const a=on();if(!a)return;const t=a.currentTime+(o.at||0),s=a.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+d);s.connect(env(a,t,o.a||.004,d,v));s.start(t);s.stop(t+d+.1)};
+  const hiss=(d,v,f,o={})=>{const a=on();if(!a)return;const t=a.currentTime+(o.at||0),s=a.createBufferSource(),b=a.createBiquadFilter();s.buffer=nb;s.loop=true;b.type='bandpass';b.frequency.setValueAtTime(f,t);if(o.to)b.frequency.exponentialRampToValueAtTime(o.to,t+d);b.Q.value=o.q||1;s.connect(b);b.connect(env(a,t,o.a||.003,d,v));s.start(t,Math.random());s.stop(t+d+.1)};
+  const X={
+    chip(v=1,at=0){hiss(.028,.5*v,3600+Math.random()*1600,{q:2,at});ton(2200+Math.random()*700,.05,.1*v,{at})},
+    toss(){ton(1650,1.05,.1,{to:2300,a:.03});ton(1662,1.05,.08,{to:2330,a:.03});hiss(.7,.12,900,{to:4200,q:.8,a:.12})},
+    land(){ton(95,.22,.6,{to:48});X.chip(1.4);X.chip(.8,.09);X.chip(.5,.15);[1180,1770,2650].forEach((f,i)=>ton(f,1.3-i*.25,.07))},
+    level(at=0){[392,523.3,659.3,784].forEach((f,i)=>{ton(f,1.5,.13,{type:'triangle',at:at+i*.07});ton(f*2,.9,.035,{at:at+i*.07})})},
+    tick(){ton(1500,.03,.09,{type:'square'})},beat(v=1){ton(62,.16,.75*v,{to:42});ton(58,.16,.5*v,{to:40,at:.17})},
+    knock(){hiss(.09,.45,500,{to:1800,q:.7});X.chip(1.2);X.chip(.7,.22);X.chip(.4,.34)},
+    pour(at=0){hiss(1.5,.2,420,{to:1500,q:1.6,a:.2,at});ton(210,1.5,.05,{to:520,a:.2,at})},ice(){ton(3100,.16,.09);ton(4300,.1,.06,{at:.02});hiss(.03,.2,5200,{q:3})},
+    bubble(){ton(210,.34,.24,{to:640,a:.03})},pop(){hiss(.05,.8,1800,{q:.6});ton(900,.09,.4,{to:180})},
+    money(){[659.3,784,1046.5].forEach((f,i)=>ton(f,.8,.13,{type:'triangle',at:i*.09}))},
+    open(){hiss(.8,.3,240,{to:900,q:.7,a:.05});ton(70,.7,.4,{to:45})},clash(){hiss(.3,.9,1400,{q:.4});ton(80,.45,.9,{to:36});[820,1240,1890,2710].forEach(f=>ton(f,1.1,.06))},
+    win(){[[523.3,0],[659.3,.13],[784,.26],[1046.5,.42]].forEach(([f,at])=>{const d=.42+(at>.4?1.6:0);ton(f,d,.17,{type:'sawtooth',at,a:.02});ton(f/2,d,.13,{type:'triangle',at,a:.02})})}};
+  return X})();
+let loud=0; /* a new level that should be heard: 1 it happens now, 2 this device found out late */
+const MO=(()=>{
+const dl=$('dial'),ck=$('clock'),fx=$('fx'),liq=$('liq'),fc=fx.getContext('2d'),lc=liq.getContext('2d'),el=s=>dl.querySelector(s);
+const coin=$('coin'),front=el('.front'),seatBox=el('.rimSeats'),words=el('.words'),halves=el('.halves'),dc=el('.dc'),medalEl=$('medal'),RED='#cf3326',IVORY='#f4f1ea';
+const TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a,b)=>v<a?a:v>b?b:v,out3=t=>1-(1-t)**3,inout=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const vis=()=>document.visibilityState==='visible'&&ck.classList.contains('on')&&$('login').hidden;
+const onLevel=()=>lv(S.cur).t==='L',paidN=()=>split().length,prizes=()=>payouts(calc().pool).map(x=>x.a);
+
+/* the parts of the dial that are easier to count than to write */
+const suits=[...el('.suits').children].map(p=>p.getAttribute('d')),range=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+{const ln=(deg,r1,r2)=>{const a=(deg-90)*Math.PI/180,c=Math.cos(a),n=Math.sin(a);return 'x1="'+(300+c*r1).toFixed(1)+'" y1="'+(300+n*r1).toFixed(1)+'" x2="'+(300+c*r2).toFixed(1)+'" y2="'+(300+n*r2).toFixed(1)+'"'};
+ $('dSecs').innerHTML=range(60,i=>'<line '+ln(i*6+3,257,272)+'/>');
+ el('.rim').innerHTML=range(40,i=>'<i'+(i%5<2?' class="w"':'')+' style="--r:'+i*9+'deg"></i>');
+ el('.back').innerHTML='<svg viewBox="0 0 600 600"><defs><radialGradient id="dBack" cx=".42" cy=".32" r=".78"><stop offset="0" stop-color="#ea5244"/><stop offset=".55" stop-color="#bd281c"/><stop offset="1" stop-color="#7a130c"/></radialGradient></defs><circle cx="300" cy="300" r="291" fill="#8d1a10"/><circle cx="300" cy="300" r="262" fill="none" stroke="#b3271c" stroke-width="54"/><circle cx="300" cy="300" r="262" fill="none" stroke="#fbf4e2" stroke-width="54" stroke-dasharray="82.3 123.47" transform="rotate(-94.5 300 300)"/><circle cx="300" cy="300" r="289.5" fill="none" stroke="url(#dBezel)" stroke-width="3"/><circle cx="300" cy="300" r="234" fill="url(#dBack)" stroke="url(#dBezel)" stroke-width="5"/><circle cx="300" cy="300" r="222" fill="none" stroke="#ffd98a" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 7"/><g fill="#ffd98a" opacity=".5">'+range(24,i=>'<path transform="rotate('+i*15+' 300 300) translate(300 96) scale(.62)" d="'+suits[i%4]+'"/>')+'</g></svg><div class="bc"><span></span><b></b><small></small></div>';
+ $('brandMark').parentNode.insertAdjacentHTML('beforeend',[['seatR',RED],['seatI',IVORY]].map(([id,c])=>'<symbol id="'+id+'" viewBox="-53 -52 106 106"><circle r="50" cy="2.6" fill="'+shade(c,-58)+'"/>'+chipTop(c,1,false)+'</symbol>').join(''))}
+const secL=[...$('dSecs').children],bc=el('.bc');
+
+/* ------ seats: one chip per player on the rim. The order in which they empty is fixed, so every device shows the same */
+const CAP=72,order={};
+const leave=n=>order[n]||(order[n]=(()=>{const a=Array.from({length:n},(_,i)=>i).slice(1),o=[];let k=3;while(a.length){k=(k+2)%a.length;o.push(a.splice(k,1)[0])}return[...o,0]})());
+const seatN=()=>Math.min(S.entries,CAP),outN=()=>{const n=seatN(),a=S.entries<=CAP?Math.min(S.alive,n):S.alive<3?S.alive:clamp(Math.round(S.alive*n/S.entries),3,n);return n-a};
+const left2=()=>{const n=seatN(),g=new Set(leave(n).slice(0,outN()));return Array.from({length:n},(_,i)=>i).filter(i=>!g.has(i)).sort((a,b)=>Math.sin(a/n*TAU)-Math.sin(b/n*TAU))};
+let seat=[];
+const USE=id=>'<use href="#'+id+'" x="-53" y="-52" width="106" height="106"/>';
+function seats(){const n=seatN(),g=new Set(leave(n).slice(0,outN())),duo=amb()==='duo',two=duo?left2():[];
+  if(seat.length!==n){dl.style.setProperty('--sz',Math.min(.082,2.64/Math.max(1,n)).toFixed(4));seatBox.innerHTML=range(n,()=>'<i class="seat"><u></u><svg viewBox="-53 -52 106 106">'+USE('seatR')+'</svg></i>');seat=[...seatBox.children]}
+  seat.forEach((e,i)=>{e.classList.toggle('gone',g.has(i));e.style.removeProperty('--sz');e.style.setProperty('--a',(duo&&i===two[0]?270:duo&&i===two[1]?90:i*360/n).toFixed(2)+'deg');const id=duo&&i===two[1]?'seatI':'seatR';if(e._c!==id){e._c=id;e.lastElementChild.innerHTML=USE(id)}})}
+const angOf=i=>parseFloat(seat[i].style.getPropertyValue('--a')),seatXY=i=>{const a=angOf(i)*Math.PI/180,r=C.d*.4835;return{x:C.x+Math.sin(a)*r,y:C.y-Math.cos(a)*r,a}};
+
+/* ------ drawing on top: sparks, drops, the bubble, chips that fall */
+const parts=[],chips=[],bub={on:false,a:0,s:1,w:0},glass={on:false,a:0,l:0,slosh:0,ice:[],pour:null},FILM=['#ff8fd0','#b99bff','#7fe3ff','#9dffd0','#fff09a','#ffb38a','#ff8fd0'],TOP=80,FULL=.83;
+let W=0,H=0,DPR=1,C={x:0,y:0,d:300,r:170},raf=0,t0=0,burning=0,shown=1;
+function measure(){let x=dl.offsetWidth/2,y=dl.offsetHeight/2,e=dl;if(!x)return;while(e&&e!==ck){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}
+  const d=dl.offsetWidth;C={x,y:y+TOP,d,r:clamp((innerHeight-ck.offsetTop-y)/d-.008,.53,.566)*d}; /* r: the bubble, no bigger than there is room for */
+  W=ck.offsetWidth;H=Math.min(ck.offsetHeight,Math.max(innerHeight,C.d*1.7))+TOP;DPR=Math.min(2,devicePixelRatio||1,Math.sqrt(7e6/(W*H)));if(!fx.hidden)sheet(H)}
+/* the canvas over the clock is only there while something is drawn on it, and no taller than needed */
+function sheet(h){if(!h){if(!fx.hidden){fx.hidden=true;fx.width=fx.height=1}return}
+  const w=Math.round(W*DPR),z=Math.round(h*DPR);if(fx.width!==w||fx.height!==z){fx.width=w;fx.height=z;fx.style.height=h+'px'}if(fx.hidden)fx.hidden=false}
+function kick(){if(raf||!S||!vis())return;measure();t0=performance.now();raf=requestAnimationFrame(loop)}
+function loop(n){raf=0;if(!S)return;
+  /* only the glass or the bubble moving: 20 pictures a second is plenty, and none while the clock stands still */
+  const quiet=!parts.length&&!chips.length&&!burning&&!job;if(quiet&&n-t0<45){raf=requestAnimationFrame(loop);return}
+  const dt=clamp((n-t0)/1000,0,.07);t0=n;const t=n/1000;
+  const film=bub.on||bub.a>0;sheet(parts.length||chips.length||burning?H:film?Math.min(H,Math.ceil(C.y+C.r*1.05)):0);if(!fx.hidden){fc.setTransform(DPR,0,0,DPR,0,0);fc.clearRect(0,0,W,H)}let go=false;
+  if(glass.on||glass.a>0)go=drawGlass(dt,t)||go;
+  if(film)go=drawBubble(dt,t)||go;
+  if(quiet&&!S.running)go=bub.a>0&&bub.a<1||glass.a>0&&glass.a<1;
+  if(burning){if(!dialDrag)face();sparks(dt);go=true}
+  if(chips.length)go=drawChips(Math.min(dt,.034))||go;
+  if(parts.length){drawParts(dt);go=true}
+  if(go&&vis())raf=requestAnimationFrame(loop);
+  else if(!chips.length&&!parts.length&&bub.a<=0)sheet(0)}
+function drawParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t=(p.t||0)+dt;const k=p.t/p.life;if(k>=1){parts.splice(i,1);continue}
+    if(p.wave){fc.globalAlpha=(1-k)*p.al;fc.lineWidth=p.lw*(1-k)+.5;fc.strokeStyle=p.c;fc.beginPath();fc.arc(p.x,p.y,p.r+(p.r2-p.r)*out3(k),0,TAU);fc.stroke();continue}
+    p.vy+=(p.g||0)*dt;p.vx*=1-(p.drag||0)*dt;p.vy*=1-(p.drag||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.spr){p.a=(p.a||0)+p.va*dt;const s=p.r*(1+k*(p.gr||0));fc.globalAlpha=k>.8?(1-k)*5:1;fc.save();fc.translate(p.x,p.y);fc.rotate(p.a);fc.scale(1,Math.abs(Math.cos(p.a*.7))*.75+.25);fc.drawImage(p.spr,-s*1.06,-s*1.06,s*2.12,s*2.12);fc.restore();continue}
+    fc.globalAlpha=1-k*k;
+    if(p.line){fc.strokeStyle=k<.25?'#fffbe6':k<.6?p.c:p.c2;fc.lineWidth=p.r*(1-k*.6);fc.lineCap='round';fc.beginPath();fc.moveTo(p.x,p.y);fc.lineTo(p.x-p.vx*.028,p.y-p.vy*.028);fc.stroke()}
+    else{fc.fillStyle=p.c;fc.beginPath();fc.arc(p.x,p.y,p.r*(1-k*.5),0,TAU);fc.fill()}}
+  fc.globalAlpha=1}
+const wave=(x,y,r,r2,c,al=.8,lw=4,life=.7)=>{if(calm.matches)return;parts.push({wave:1,x,y,r,r2,c,al,lw,life});kick()};
+const burst=(x,y,n,v,cs,o={})=>{if(calm.matches)return;for(let i=0;i<n;i++){const a=Math.random()*TAU,s=v*(.25+Math.random()*.75);parts.push({line:1,x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:o.g??900,drag:1.5,r:1.4+Math.random()*2.2,c:cs[i%cs.length],c2:cs[(i+1)%cs.length],life:.45+Math.random()*(o.life||.7)})}kick()};
+function sparks(dt){const a0=shown*TAU,r=C.d*.4067,x=C.x+Math.sin(a0)*r,y=C.y-Math.cos(a0)*r,n=burning*dt*95+Math.random();
+  for(let i=1;i<n;i++){const a=a0+Math.random()*2.6-1.3,v=C.d*(.25+Math.random()*.75);parts.push({line:1,x,y,vx:Math.cos(a)*v*.9+(Math.random()-.5)*60,vy:Math.sin(a)*v*.9-40,g:C.d*1.7,drag:1.2,r:1.2+Math.random()*1.6,c:'#ffd27a',c2:'#ff7a3a',life:.3+Math.random()*.55})}
+  fc.globalAlpha=.55+Math.random()*.45;const g=fc.createRadialGradient(x,y,0,x,y,C.d*.075);g.addColorStop(0,'rgba(255,250,225,1)');g.addColorStop(.25,'rgba(255,205,110,.75)');g.addColorStop(1,'rgba(255,120,40,0)');fc.fillStyle=g;fc.beginPath();fc.arc(x,y,C.d*.075,0,TAU);fc.fill();fc.globalAlpha=1}
+/* the soap bubble around the dial */
+function drawBubble(dt,t){bub.a=clamp(bub.a+(bub.on?dt*3:-dt*12),0,1);bub.w*=1-dt*2.2;if(bub.a<=0)return bub.on;
+  const x=C.x,y=C.y,R=C.r*bub.s,w=1+(calm.matches?0:bub.w*7),N=80,tt=calm.matches?1:t,A=bub.a;
+  const rr=a=>R*(1+.010*w*Math.sin(2*a+tt*1.3)+.007*w*Math.sin(3*a-tt*1.9)+.0045*w*Math.sin(5*a+tt*2.7));
+  const path=k=>{fc.beginPath();for(let i=0;i<=N;i++){const a=i/N*TAU,r=rr(a)*k;fc.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}fc.closePath()};
+  const bow=(k,a,b,lw,al)=>{fc.globalAlpha=A*al;fc.lineWidth=R*lw;fc.beginPath();fc.arc(x,y,R*k,a,b);fc.stroke()};
+  fc.save();const g=fc.createRadialGradient(x-R*.2,y-R*.25,R*.25,x,y,R*1.02);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(190,225,255,.035)');g.addColorStop(.86,'rgba(255,175,232,.13)');g.addColorStop(1,'rgba(170,255,240,.34)');fc.globalAlpha=A;fc.fillStyle=g;path(1);fc.fill();
+  let film='#cfe9ff';if(fc.createConicGradient){film=fc.createConicGradient(tt*.35,x,y);FILM.forEach((c,i)=>film.addColorStop(i/(FILM.length-1),c))}
+  fc.strokeStyle=film;[[.955,R*.085,.13],[.978,R*.04,.3],[.996,Math.max(2,R*.013),.95]].forEach(([k,lw,al])=>{fc.globalAlpha=A*al;fc.lineWidth=lw;path(k);fc.stroke()});
+  fc.lineCap='round';[[.8,.9,2.0,.06,.12],[.7,3.7,4.7,.05,.1],[.86,5.3,6.0,.045,.14]].forEach(([k,a,b,lw,al],i)=>bow(k,a+Math.sin(tt*.5+i)*.25,b+Math.sin(tt*.5+i)*.25,lw,al));
+  fc.strokeStyle='#fff';[[.86,3.62,4.32,.052,.72],[.86,4.46,4.6,.05,.6],[.88,.55,.95,.026,.4]].forEach(b=>bow(...b));
+  fc.restore();return !calm.matches||bub.on&&bub.a<1}
+function popBubble(){if(!bub.on&&bub.a<=0)return;const R=C.r;bub.on=false;bub.a=0;snd.pop();wave(C.x,C.y,R,R*1.3,'#ffffff',.9,6,.45);wave(C.x,C.y,R*.98,R*1.55,'#a8f0ff',.5,3,.7);
+  if(!calm.matches)for(let i=0;i<110;i++){const a=i/110*TAU+Math.random()*.06,v=C.d*(.15+Math.random()*1.05);parts.push({x:C.x+Math.cos(a)*R,y:C.y+Math.sin(a)*R,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,g:C.d*1.6,drag:2.4,r:1.4+Math.random()*3.4,c:FILM[i%6],life:.5+Math.random()*.7})}
+  kick()}
+/* the glass: the time left in the break is what is left in it */
+const level=()=>glass.pour??(.03+(FULL-.03)*clamp(rem()/Math.max(1,dur(S.cur)),0,1));
+function drawGlass(dt,t){const c=lc,Z=Math.round(C.d*Math.min(2,devicePixelRatio||1)),R=Z*.393,cx=Z/2,cy=Z/2,k0=Z/C.d;glass.a=clamp(glass.a+(glass.on?dt*2.6:-dt*3),0,1);glass.slosh*=1-dt*1.1;glass.l=level();if(liq.width!==Z)liq.width=liq.height=Z;c.clearRect(0,0,Z,Z);
+  if(glass.a<=0){if(!glass.on){liq.hidden=true;liq.width=liq.height=1}return glass.on}if(liq.hidden)liq.hidden=false;
+  const tt=calm.matches?0:t,A=R*.017,sl=glass.slosh*R*.16,y0=cy+R-2*R*glass.l;
+  const wy=(x,o,k,s,ph)=>y0+o+Math.sin((x-cx)/R*k+tt*s+ph)*A+Math.sin((x-cx)/R*k*2.3-tt*s*1.4)*A*.5+sl*Math.sin((x-cx)/R*1.35+t*5.2);
+  c.save();c.globalAlpha=glass.a;c.beginPath();c.arc(cx,cy,R,0,TAU);c.clip();
+  let g=c.createRadialGradient(cx,cy-R*.35,R*.1,cx,cy,R);g.addColorStop(0,'#41250f');g.addColorStop(1,'#140903');c.fillStyle=g;c.fillRect(0,0,Z,Z);
+  const body=(o,k,s,ph,fill)=>{c.beginPath();c.moveTo(cx-R,cy+R);for(let x=cx-R;x<=cx+R+4;x+=R/22)c.lineTo(x,wy(x,o,k,s,ph));c.lineTo(cx+R,cy+R);c.closePath();c.fillStyle=fill;c.fill()};
+  body(-R*.035,3.1,1.2,1.7,'rgba(140,78,26,.85)');
+  for(const i of glass.ice){const x=cx+i.x*R,ty=wy(x,0,2.4,1.5,0)+i.s*R*.16;if(i.y===null){i.y=ty;i.wet=true}
+    if(!i.wet){i.vy+=R*7*dt;i.y+=i.vy*dt;if(i.y>ty){i.wet=true;i.vy*=.35;glass.slosh=Math.min(1,glass.slosh+.35);snd.ice();for(let k=0;k<8&&!calm.matches;k++)parts.push({x:C.x+(x-cx)/k0,y:C.y+(ty-cy)/k0-6,vx:(Math.random()-.5)*150,vy:-90-Math.random()*170,g:900,r:1.5+Math.random()*2,c:'#e9a951',life:.55})}}else{i.vy+=((ty-i.y)*38-i.vy*3.4)*dt;i.y+=i.vy*dt}
+    if(calm.matches)i.y=ty;const sz=i.s*R;c.save();c.translate(x,i.y);c.rotate(i.r+Math.sin(tt*.9+i.x*9)*.07+(wy(x+6,0,2.4,1.5,0)-wy(x-6,0,2.4,1.5,0))/14);c.beginPath();if(c.roundRect)c.roundRect(-sz/2,-sz/2,sz,sz,sz*.2);else c.rect(-sz/2,-sz/2,sz,sz);c.fillStyle='rgba(255,236,205,.2)';c.fill();c.lineWidth=Math.max(1,R*.008);c.strokeStyle='rgba(255,247,230,.6)';c.stroke();c.beginPath();c.moveTo(-sz*.3,-sz*.12);c.lineTo(-sz*.06,-sz*.32);c.moveTo(-sz*.3,sz*.14);c.lineTo(sz*.16,-sz*.32);c.strokeStyle='rgba(255,255,255,.38)';c.stroke();c.restore()}
+  g=c.createLinearGradient(0,y0-A,0,cy+R);g.addColorStop(0,'rgba(196,120,36,.86)');g.addColorStop(.12,'rgba(160,90,26,.88)');g.addColorStop(1,'rgba(66,29,8,.97)');body(0,2.4,1.5,0,g);
+  c.beginPath();for(let x=cx-R;x<=cx+R+4;x+=R/22){const y=wy(x,0,2.4,1.5,0);x===cx-R?c.moveTo(x,y):c.lineTo(x,y)}c.lineWidth=R*.014;c.strokeStyle='rgba(255,222,150,.9)';c.stroke();
+  c.lineCap='round';c.strokeStyle='#fff';[[.9,2.75,3.75,.03,.2],[.9,3.9,4.02,.03,.16],[.92,-.4,.35,.014,.13]].forEach(([k,a,b,lw,al])=>{c.globalAlpha=glass.a*al;c.lineWidth=R*lw;c.beginPath();c.arc(cx,cy,R*k,a,b);c.stroke()});
+  c.restore();return true}
+/* chips that fall, roll and pile up; grab one and throw it */
+const sprites=new Map();
+function sprite(c,v,r){const k=c+v+'/'+Math.round(r)+'/'+DPR;if(sprites.has(k))return sprites.get(k);if(sprites.size>40)sprites.clear();const s=document.createElement('canvas'),z=Math.ceil(r*2.12*DPR),dk=chipInk(c),ink=dk?'#15181c':'#fffaf0';s.width=s.height=z;const x=s.getContext('2d');x.translate(z/2,z/2);x.scale(r*DPR/50,r*DPR/50);
+  const disc=(cy,rr,f)=>{x.beginPath();x.arc(0,cy,rr,0,TAU);x.fillStyle=f;x.fill()},ring=(rr,w,st,d,a)=>{x.save();if(a)x.rotate(a);x.beginPath();x.setLineDash(d||[]);x.arc(0,0,rr,0,TAU);x.lineWidth=w;x.strokeStyle=st;x.stroke();x.restore()};
+  disc(2,50,shade(c,-58));disc(0,50,shade(c,-16));ring(44.6,10.8,shade(c,-20));ring(44.6,10.8,dk?shade(c,-50):'#f8f2e4',[16.2,30.5],.34);disc(0,39.4,c);ring(39.4,1.2,shade(c,dk?-28:24));x.globalAlpha=.25;ring(37.3,.9,ink,[2.2,2.9]);x.globalAlpha=1;
+  if(v>1){const t=chipLabel(v);x.fillStyle=ink;x.font='700 '+clamp(60/chipEm(t),14,50)+'px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,0,3)}
+  x.globalAlpha=.3;x.beginPath();x.arc(0,0,44,-2.5,-.98);x.lineWidth=3;x.lineCap='round';x.strokeStyle='#fff';x.stroke();sprites.set(k,s);return s}
+let grab=null,medal=null,still=0,raining=false;
+function stepChips(dt){const n=chips.length,h=dt/3,fl=H-3;for(let s=0;s<3;s++){
+    for(const b of chips){if(grab&&grab.b===b){b.vx=(grab.x-b.x)*16;b.vy=(grab.y-b.y)*16}else b.vy+=2300*h;b.px=b.x;b.py=b.y;b.x+=b.vx*h;b.y+=b.vy*h}
+    for(let k=0;k<3;k++)for(let i=0;i<n;i++){const a=chips[i];for(let j=i+1;j<n;j++){const c=chips[j],dx=c.x-a.x,dy=c.y-a.y,m=a.r+c.r;if(dx>m||dx<-m||dy>m||dy<-m)continue;const q=dx*dx+dy*dy;if(q>=m*m||q<1e-6)continue;const l=Math.sqrt(q),p=(m-l)/l*.5;a.x-=dx*p;a.y-=dy*p;c.x+=dx*p;c.y+=dy*p}
+      if(medal){const dx=a.x-medal.x,dy=a.y-medal.y,m=a.r+medal.r,q=dx*dx+dy*dy;if(q<m*m&&q>1){const l=Math.sqrt(q);a.x=medal.x+dx/l*m;a.y=medal.y+dy/l*m;if(!a.hit&&Math.random()<.5)snd.chip(.35);a.hit=1}}
+      a.x=clamp(a.x,a.r,W-a.r);if(a.y>fl-a.r){a.y=fl-a.r;if(!a.down){a.down=1;if(Math.random()<.6)snd.chip(.5)}}}
+    for(const b of chips){b.vx=clamp((b.x-b.px)/h,-2600,2600)*.996;b.vy=clamp((b.y-b.py)/h,-2600,2600)*.996;if(b.y>fl-b.r-1)b.vx*=.965;b.va+=(b.vx/b.r-b.va)*.12;b.a+=b.va*h}}
+  let e=0;for(const b of chips)e+=b.vx*b.vx+b.vy*b.vy;return e/Math.max(1,n)}
+function drawChips(dt){const e=stepChips(dt);still=e<90&&!grab&&!raining?still+dt:0;for(const b of chips){fc.save();fc.translate(b.x,b.y);fc.rotate(b.a);fc.drawImage(b.spr,-b.r*1.06,-b.r*1.06,b.r*2.12,b.r*2.12);fc.restore()}return still<.7}
+{const at=e=>{const r=fx.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return[p.clientX-r.left,p.clientY-r.top]};
+ const chipAt=(x,y)=>{let best=null,bd=1e9;for(const b of chips){const d=(b.x-x)**2+(b.y-y)**2;if(d<bd&&d<(b.r+9)**2){bd=d;best=b}}return best};
+ fx.addEventListener('touchstart',e=>{if(chipAt(...at(e)))e.preventDefault()},{passive:false});
+ fx.addEventListener('pointerdown',e=>{const[x,y]=at(e),b=chipAt(x,y);if(!b){if(medal&&!raining&&(x-medal.x)**2+(y-medal.y)**2<medal.r**2){chips.length=0;snd.win();rain()}return}grab={b,x,y};try{fx.setPointerCapture(e.pointerId)}catch(_){}still=0;kick()});
+ fx.addEventListener('pointermove',e=>{if(grab){[grab.x,grab.y]=at(e)}});
+ const drop=()=>{grab=null;still=0;kick()};fx.addEventListener('pointerup',drop);fx.addEventListener('pointercancel',drop)}
+function rain(){measure();medal={x:C.x,y:C.y,r:C.d*.485};const own=chipList().filter(c=>+c.v>0).map(c=>[chipCol(c.c),+c.v]),L=own.length?own:[[RED,1]],b=$('winner'),side=b.offsetLeft>C.x,r=side?clamp(W*.021,15,46):clamp(W*.047,17,30);
+  let bot=b.offsetHeight,e=b;while(e&&e!==ck){bot+=e.offsetTop;e=e.offsetParent}const free=H-TOP-bot+6,N=clamp(Math.round((side?W-C.d*.7:W)*Math.max(70,free)*.7/(Math.PI*r*r)),16,110),my=tok;ck.classList.add('toy');raining=true;still=0;let k=0;
+  const add=()=>{const[c,v]=L[(k*3+(k>>2))%L.length];chips.push({spr:sprite(c,v,r),r:r*(.98+Math.random()*.04),x:W*(.12+.76*Math.random()),y:-r-Math.random()*60,vx:(Math.random()-.5)*260,vy:200,a:Math.random()*6,va:(Math.random()-.5)*8});k++};
+  if(calm.matches){while(k<N){add();chips.at(-1).y=H-r-(k%7)*r}for(let i=0;i<260;i++)stepChips(.016);raining=false;kick();return}
+  const go=()=>{if(my!==tok){raining=false;return}add();if(k>12&&k%3===0&&k<N)add();kick();if(k<N)setTimeout(go,k<8?120:58);else raining=false};go()}
+
+/* ------ small tools for the scenes */
+const STOP={},live=new Set();let tok=0,job=null,line=[],frozen=false,holdWin=false,rk=1,rf=0,tk=1;
+const an=(e,kf,o)=>{const a=e.animate(kf,{fill:'both',easing:'ease',...o,...(calm.matches?{duration:1,delay:0}:{})});live.add(a);return a};
+const flick=(e,kf,o)=>{if(!calm.matches)e.animate(kf,o)};
+const tween=(ms,f,g)=>new Promise((res,rej)=>{if(calm.matches){f(1);return res()}const s=performance.now(),step=n=>{if(g&&!g())return rej(STOP);const k=clamp((n-s)/ms,0,1);f(k);k<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)});
+const mood=m=>{if(m)document.body.dataset.mood=m;else delete document.body.dataset.mood};
+function shake(p=6,ms=380){const k=[{transform:'none'}];for(let i=0;i<7;i++){const f=(1-i/7)*p;k.push({transform:'translate('+(i%2?-1:1)*f+'px,'+(i%3-1)*f*.6+'px)'})}k.push({transform:'none'});flick(ck.querySelector('.main'),k,{duration:ms})}
+function glint(n=1,ms=1500){if(calm.matches)return;const e=el('.glint');e.style.display='block';e.animate([{opacity:0,transform:'rotate(-60deg)'},{opacity:1,offset:.18},{opacity:1,offset:.8},{opacity:0,transform:'rotate('+(360*n-40)+'deg)'}],{duration:ms*n,easing:'cubic-bezier(.4,.1,.5,1)'}).onfinish=()=>{e.style.display=''}}
+const rayBox=document.querySelector('.room .rays'),aim=()=>{const r=dl.getBoundingClientRect(),d=r.width*2.24;Object.assign(rayBox.style,{left:r.left+r.width/2-d/2+'px',top:r.top+r.height/2-d/2+'px',width:d+'px',height:d+'px'})};
+function rays(on,ms=600){if(on){rayBox.style.display='block';aim();an(rayBox,[{rotate:'0deg'},{rotate:'120deg'}],{duration:26000,easing:'linear'});an(rayBox,[{opacity:0},{opacity:1}],{duration:ms})}else an(rayBox,[{opacity:1},{opacity:0}],{duration:ms})}
+async function talk(w,big,small,hold=1800,size=.2){const b=words.firstElementChild,s=words.lastElementChild;words.style.setProperty('--big',size);b.textContent=big;s.textContent=small||'';s.hidden=!small;
+  an(words,[{opacity:0},{opacity:1}],{duration:260});an(dc,[{opacity:1},{opacity:0}],{duration:220});an(b,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:520});an(s,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:220});
+  await w(hold);an(words,[{opacity:1},{opacity:0}],{duration:320});an(dc,[{opacity:0},{opacity:1}],{duration:320})}
+/* one short line in place of the next blinds. The undo button always gets its time; other lines wait for it */
+let noteT=0,noteNext=null,noteUndo=false;
+function note(h,ms,undo){const n=$('note');if(noteUndo&&!undo&&h){noteNext=[h,ms];return}clearTimeout(noteT);noteUndo=!!undo;if(undo)noteNext=null;n.innerHTML=h||'';n.hidden=!h;n.parentNode.classList.toggle('noted',!!h);if(h)noteT=setTimeout(()=>{noteUndo=false;const x=noteNext;noteNext=null;x?note(...x):note('')},ms)}
+const clearNote=()=>{noteUndo=false;noteNext=null;note('')};
+/* which box shows under the dial on a phone, and which prizes are lit */
+let payT=0,hits=[];
+function tray(){const sw=!!$('swap').dataset.k&&lv(S.cur).t==='B',p=!sw&&performance.now()<payT,k=sw?'swap':p?'mPays':S.entries?'mini':'';for(const i of['mini','mPays','swap']){const e=$(i),on=i===k;if(e.classList.contains('on')!==on)e.classList.toggle('on',on)}
+  const h=p?hits.join():'';if($('pays').dataset.hit!==h){$('pays').dataset.hit=h;['mPays','pays'].forEach(id=>[...$(id).children].forEach((e,i)=>e.classList.toggle('hit',p&&hits.includes(+(e.dataset.i??i)))))}}
+const lit=(L,ms)=>{hits=L;payT=performance.now()+ms;tray()};
+
+/* ------ the scenes */
+const land=(i,d=0,big=2.4)=>{const e=seat[i];if(!e)return;flick(e.lastElementChild,[{transform:'scale('+big+')',opacity:0},{transform:'scale(.86)',opacity:1,offset:.75},{transform:'none',opacity:1}],{duration:380,delay:d,fill:'backwards'});setTimeout(()=>snd.chip(.8),d+260)};
+/* start: every player lands on the rim, the ring winds up */
+async function scStart(w,on){const n=seat.length,st=clamp(1170/Math.max(1,n),30,130);rk=rf=tk=0;face();
+  seat.forEach((e,i)=>{const a=i*360/n*Math.PI/180,o=C.d*.55;an(e.lastElementChild,[{transform:'translate('+Math.sin(a)*o+'px,'+-Math.cos(a)*o+'px) scale(2.6) rotate(-220deg)',opacity:0},{opacity:1,offset:.3},{transform:'scale(.82)',opacity:1,offset:.78},{transform:'none',opacity:1}],{duration:620,delay:350+i*st,easing:'cubic-bezier(.35,.05,.4,1)'});
+    setTimeout(()=>{if(!on())return;const p=seatXY(i);if(st>60||i%2===0)snd.chip(.9);wave(p.x,p.y,C.d*.03,C.d*.085,'#f8e4b0',.8,2,.4)},calm.matches?0:350+i*st+470)});
+  talk(w,'Shuffle up and deal','',1500+n*st*.55,.125).catch(()=>{});
+  await w(600+n*st);glint(1,1300);await tween(1300,k=>{rk=tk=inout(k);face()},on);
+  rays(true,300);await w(500);rays(false,800);await w(820)}
+/* a player goes out: the chip is knocked off the rim */
+function knock(i){const e=seat[i];if(!e)return;const p=seatXY(i),r=C.d*.041;e.classList.add('gone');snd.knock();wave(p.x,p.y,r,r*3.4,'#ffd98a',.9,3,.5);if(calm.matches)return;burst(p.x,p.y,16,C.d*.9,['#ffe3a0','#ff9a6a'],{life:.3});const v=C.d;
+  parts.push({spr:sprite(e._c==='seatI'?IVORY:RED,1,r*1.7),x:p.x,y:p.y,vx:Math.sin(p.a)*v*1.05+(Math.random()-.5)*60,vy:-Math.cos(p.a)*v*.65-v*1.15,g:v*5,va:(p.a<Math.PI?1:-1)*9,r,gr:.9,life:1.5});shake(4,260);kick()}
+/* one player from the money: a soap bubble closes around the dial */
+async function scBubble(w,on){await w(650);if(amb()!=='bub')return;Object.assign(bub,{on:true,a:0,s:.55,w:.55});snd.bubble();kick();const k=paidN();lit([k-1],9000);note('<span>'+tx('The bubble: the next one out gets nothing')+'</span>',9000);
+  talk(w,tx('The bubble'),tx('One place from the money'),2100,LANG==='da'?.23:.19).catch(()=>{});
+  await tween(900,q=>{bub.s=.55+.45*(1-Math.exp(-6.5*q)*Math.cos(q*13))},on);bub.s=1;await w(1900)}
+/* it bursts, and everyone left is in the money */
+async function scMoney(w){await w(420);if(amb()!==''||S.alive>paidN())return;popBubble();shake(5,300);const P=prizes(),n=S.alive;lit([],9000);note('<span>'+tx('All {n} now go home with money',{n})+'</span>',8000);await w(160);snd.money();glint(1,1100);
+  talk(w,tx('In the money'),tx('All {n} get at least {k}',{n,k:money(P[n-1])}),2300,LANG==='da'?.2:.165).catch(()=>{});
+  for(let i=Math.min(n,P.length)-1;i>=0;i--){hits=[...hits,i];tray();const e=$('mPays').querySelector('[data-i="'+i+'"]');if(e)flick(e,[{transform:'scale(.9)'},{transform:'scale(1.07)',offset:.5},{transform:'none'}],{duration:420});await w(170)}await w(2100)}
+/* heads-up: the dial breaks in two and slams shut */
+async function scDuel(w,on){await w(650);if(amb()!=='duo')return;popBubble();const P=prizes(),two=left2(),[a,b]=two,A0=angOf(a),B0=angOf(b),near=(f,t)=>{let d=(t-f)%360;if(d>180)d-=360;if(d<-180)d+=360;return d},da=near(A0,270),db=near(B0,90),z0=parseFloat(dl.style.getPropertyValue('--sz'))||.082;
+  lit([0,1],12000);mood('night');await tween(700,k=>{const e=inout(k);seat[a].style.setProperty('--a',A0+da*e+'deg');seat[b].style.setProperty('--a',B0+db*e+'deg');for(const i of two)seat[i].style.setProperty('--sz',z0+(.132-z0)*e)},on);
+  seats();dl.classList.add('split','pair');
+  const half=c=>{const h=document.createElement('div');h.className='half '+c;front.querySelectorAll('svg.face').forEach(s=>{const k=s.cloneNode(true);k.querySelectorAll('defs').forEach(x=>x.remove());k.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));h.append(k)});halves.append(h);return h};
+  const l=half('l'),r=half('r'),gap=C.d*.33,o={duration:760,easing:'cubic-bezier(.15,.9,.25,1)'},L0='translateX('+-gap+'px) rotate(-8deg)',R0='translateX('+gap+'px) rotate(8deg)',t=gap*.35;snd.open();
+  an(l,[{transform:'none'},{transform:L0}],o);an(r,[{transform:'none'},{transform:R0}],o);an(seat[a],[{translate:'0 0'},{translate:-t+'px 0'}],o);an(seat[b],[{translate:'0 0'},{translate:t+'px 0'}],o);burst(C.x,C.y,40,C.d*1.1,['#ffe3a0','#ffb35c']);
+  talk(w,'Heads-up',P.length>1?tx('{a} or {b}',{a:money(P[0]),b:money(P[1])}):tx('The winner takes {a}',{a:money(P[0])}),2500,.225).catch(()=>{});await w(2650);
+  const z={duration:230,easing:'cubic-bezier(.7,0,1,.6)'};an(l,[{transform:L0},{transform:'none'}],z);an(r,[{transform:R0},{transform:'none'}],z);an(seat[a],[{translate:-t+'px 0'},{translate:'0 0'}],z);an(seat[b],[{translate:t+'px 0'},{translate:'0 0'}],z);
+  await w(calm.matches?0:225);snd.clash();shake(11,460);dl.classList.remove('split');halves.innerHTML='';mood('');
+  if(!calm.matches)for(let i=0;i<9;i++)burst(C.x,C.y+C.d*(.44-i*.11),9,C.d*1.25,['#ffe3a0','#ff6b5b','#fffaf0'],{g:600});wave(C.x,C.y,C.d*.46,C.d*.8,'#ffe3a0',.8,5,.6);
+  note('<span>'+tx('Heads-up: {n} at stake',{n:money(P.length>1?P[0]-P[1]:P[0])})+'</span>',9000);await w(500)}
+/* the winner: the last chip becomes a gold medal, the prizes count up, and it rains chips */
+async function scWin(w,on){clearNote();await w(420);if(!hasWinner())return;mood('night');const i=left2()[0],e=seat[i],p=e?seatXY(i):C;rf=1;an(dc,[{opacity:1},{opacity:0}],{duration:350});tween(700,q=>{rk=1-q;face()},on).catch(()=>{});
+  if(e){e.style.zIndex=5;an(e,[{translate:'0 0'},{translate:C.x-p.x+'px '+(C.y-p.y)+'px'}],{duration:900,easing:'cubic-bezier(.5,0,.4,1)'});an(e.lastElementChild,[{transform:'none'},{transform:'scale(3.4) rotate(200deg)',offset:.6},{transform:'scale(7.4) rotate(360deg)'}],{duration:900,easing:'ease-in'})}
+  await w(820);snd.win();say(tr().win,1500);rays(true,500);burst(C.x,C.y,90,C.d*1.9,['#fff0c0','#ffcf6b','#ff8d5c'],{g:700,life:1});wave(C.x,C.y,C.d*.3,C.d*1.1,'#fff0c0',.95,8,.8);shake(8,420);dl.classList.add('gold');
+  an(medalEl,[{transform:'scale(.7) rotate(-20deg)',opacity:0},{transform:'scale(1.08) rotate(4deg)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:560});await w(560);
+  const f=dl.getBoundingClientRect();holdWin=false;renderClock();(TOUCH?document.body:document.documentElement).scrollTop=0;const g=dl.getBoundingClientRect(),box=$('winner'),P=[...$('wPays').children],to=prizes();
+  {const from=[{transform:'translate('+(f.left+f.width/2-g.left-g.width/2)+'px,'+(f.top+f.height/2-g.top-g.height/2)+'px) scale('+f.width/g.width+')'},{transform:'none'}],o={duration:700,easing:'cubic-bezier(.3,0,.2,1)'};aim();an(dl,from,o);an(rayBox,from,o)}
+  an(box,[{opacity:0},{opacity:1}],{duration:300,delay:200});an(box.firstElementChild,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:500,delay:250});P.forEach(x=>an(x,[{opacity:0},{opacity:0}],{duration:1}));
+  await w(700);rain();
+  for(const x of P.slice().sort((a,b)=>b.dataset.i-a.dataset.i)){const k=+x.dataset.i;an(x,[{opacity:0,transform:'translateY(16px) scale(.8)'},{opacity:1,transform:'none'}],{duration:380});snd.chip(1);await tween(k?380:900,q=>{x.firstElementChild.textContent=money(to[k]*out3(q))},on)}
+  await w(900);rays(false,900);await w(900)}
+/* a break: the dial fills up like a glass */
+async function scBreak(w,on){frozen=false;rk=rf=0;Object.assign(glass,{on:true,a:0,slosh:0,ice:[],pour:0});mood('warm');kick();renderClock();snd.level();snd.pour(.35);announce(1700);swapShow();
+  setTimeout(()=>{if(on())glass.ice.push({x:-.52,y:0,vy:0,s:.3,r:.3})},800);setTimeout(()=>{if(on())glass.ice.push({x:.5,y:0,vy:0,s:.26,r:-.4})},1100);
+  await tween(1500,k=>{glass.pour=FULL*out3(k);rk=inout(k);face()},on);glass.slosh=.5;glass.pour=null;await w(900)}
+/* a new level: the dial flips over like a chip, and the new blinds are on the back. Tap it to turn it again */
+let turn=null;dl.addEventListener('click',()=>turn&&turn());
+function backText(fromB){const l=lv(S.cur),last=S.cur===S.levels.length-1,n=(fmtN(l.sb)+fmtN(l.bb)).length;bc.children[0].textContent=fromB?tx('We play on'):last?tx('Last level'):tx('New level');bc.children[1].innerHTML=fmtN(l.sb)+'<i>/</i>'+fmtN(l.bb);bc.children[1].style.setProperty('--bs',n<=6?.205:n<=8?.165:n<=11?.138:.108);
+  bc.children[2].textContent=(last&&!fromB?tx('play until there is a winner'):tx('Level')+' '+levelNo(S.cur)+' '+tx('of')+' '+S.levels.filter(x=>x.t==='L').length)+(l.ante&&S.useAnte==='1'?' · '+tx('ante')+' '+fmtN(l.ante):'')}
+async function scLevel(w,on,fromB){frozen=true;let cur=S.cur;backText(fromB);rk=rf=0;dialArc(0);if(fromB){glass.on=false;mood('')}kick();
+  an(seatBox,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.1)'}],{duration:240});dl.classList.add('flip');snd.toss();const R='rotateX(',o='translateY(0) scale(1) ';
+  if(calm.matches)coin.style.transform=R+'180deg)';else{
+    an(coin,[{transform:o+R+'0deg)',easing:'cubic-bezier(.4,0,.7,.3)'},{transform:'translateY(2%) scale(.95) '+R+'-16deg)',offset:.1,easing:'cubic-bezier(.25,.5,.5,1)'},{transform:'translateY(-7%) scale(1.13) '+R+'290deg)',offset:.52,easing:'cubic-bezier(.4,0,.8,.6)'},{transform:'translateY(0) scale(1) '+R+'540deg)',offset:.84,easing:'ease-out'},{transform:'translateY(-1%) scale(1.012) '+R+'531deg) rotateY(3deg)',offset:.91,easing:'ease-in-out'},{transform:o+R+'540deg)'}],{duration:1550,easing:'linear'});await w(1300)}
+  if(!onLevel())return;if(cur!==S.cur){cur=S.cur;fromB=false;line=line.filter(x=>x.kind!=='level')}backText(fromB);snd.land();shake(8,360);rays(true,260);wave(C.x,C.y,C.d*.48,C.d*.82,'#ffe3a0',.9,6,.65);burst(C.x,C.y,46,C.d*1.7,['#ffe3a0','#ffb35c'],{g:500});tk=0;frozen=false;renderClock();flick($('blinds'),[{transform:'translateY(46%)',opacity:0},{transform:'none',opacity:1}],{duration:420});
+  await w(280);snd.level();announce(1100);flick(bc.children[1],[{transform:'scale(.94)'},{transform:'scale(1.07)',offset:.35},{transform:'none'}],{duration:620});
+  await Promise.race([w(3100),new Promise(r=>{turn=r})]);turn=null;if(!on())throw STOP;if(S.cur!==cur)return;rays(false,500);
+  if(calm.matches)coin.style.transform='';else{an(coin,[{transform:R+'540deg)'},{transform:'scale(1.05) '+R+'640deg)',offset:.55},{transform:R+'720deg)'}],{duration:820,easing:'cubic-bezier(.45,0,.3,1)'});await w(820)}
+  dl.classList.remove('flip');live.forEach(a=>{const x=a.effect.target;if(x===coin||x===seatBox){a.cancel();live.delete(a)}});seats();
+  seat.forEach((e,i)=>an(e.lastElementChild,[{transform:'scale(1.9)',opacity:0},{transform:'scale(.88)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:300,delay:i*Math.min(32,500/seat.length)}));snd.chip();
+  glint(1,900);await tween(900,k=>{rk=tk=inout(k);face()},on)}
+/* the last minute: the ring fills up again for a lap of its own */
+async function scLast(w,on){rf=shown;rk=0;glint(1,900);if(+S.warnSec!==60)snd.toss();await tween(750,k=>{rk=inout(k);face()},on)}
+/* the last ten seconds */
+function beat(s){snd.beat(1.1-s*.05);snd.tick();if(calm.matches||!vis())return;measure();flick($('time'),[{transform:'scale('+(1.08+(11-s)*.013)+')'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'});flick($('hot'),[{opacity:.3+(10-s)*.07},{opacity:0}],{duration:880,easing:'ease-out'});wave(C.x,C.y,C.d*.49,C.d*.62,'#ff6b5b',.55,3,.8)}
+
+/* ------ which small chips are finished: every blind and ante from now on can be paid with the bigger ones */
+function finished(from){const L=chipList().filter(c=>+c.v>0).sort((a,b)=>a.v-b.v),A=S.levels.slice(from).filter(l=>l.t==='L').flatMap(l=>[l.sb,l.bb,S.useAnte==='1'?l.ante:0]).filter(x=>x>0),o=[];if(!A.length)return{o,to:null};
+  for(let i=0;i<L.length-1&&A.every(a=>a%L[i+1].v===0);i++)o.push(L[i]);return{o,to:L[o.length]}}
+let exT=0,exK='';
+function swapShow(){let k='',o=[],to=null;if(lv(S.cur).t==='B'){({o,to}=finished(S.cur+1));let j=S.cur-1;while(j>=0&&S.levels[j].t!=='B')j--;const was=j>=0?finished(j+1).o:[];o=o.filter(c=>!was.includes(c));k=o.map(c=>c.c+c.v).join()+(o.length?'>'+to.c+to.v:'')}
+  const box=[$('swap'),$('swapCard')];if(box[0].dataset.k!==k){box[0].dataset.k=k;$('swapCard').hidden=!k;
+    const gcd=(a,b)=>b?gcd(b,a%b):a,rate=c=>{const g=gcd(+c.v,+to.v);return'<b>'+to.v/g+' × '+fmtN(c.v)+'</b> '+tx('for')+' <b>'+c.v/g+' × '+fmtN(to.v)+'</b>'},names=o.map(c=>tx('the {v}s',{v:fmtN(c.v)})).join(' '+tx('and')+' ');
+    const t=k?'<div class="ex">'+chipSvg(o[0].c,+o[0].v).repeat(2)+chipSvg(to.c,+to.v)+'</div><div class="swapT">'+names.charAt(0).toUpperCase()+names.slice(1)+' '+tx('are finished:')+'<br>'+(o.length>1?tx('swap them for {v}s',{v:fmtN(to.v)}):tx('swap')+' '+rate(o[0]))+'</div>':'';box.forEach(b=>b.innerHTML=t)}
+  tray();if(!k||calm.matches){clearTimeout(exT);exT=0;return}if(exT&&exK===k)return;clearTimeout(exT);exK=k;
+  const go=()=>{exT=0;if(!vis()||!S||lv(S.cur).t!=='B')return;document.querySelectorAll('.ex').forEach(x=>{const[a,b,c]=x.children;if(!c||!x.offsetWidth)return;const gone=d=>[{transform:'translateX(-20px)',opacity:0},{transform:'none',opacity:1,offset:.12},{transform:'none',opacity:1,offset:.42},{transform:'translateX('+d+'px) scale(.6)',opacity:0,offset:.56},{transform:'translateX('+d+'px) scale(.6)',opacity:0}];
+      a.animate(gone(72),{duration:4200});b.animate(gone(40),{duration:4200});c.animate([{transform:'scale(.2) rotate(-200deg)',opacity:0},{transform:'scale(.2) rotate(-200deg)',opacity:0,offset:.52},{transform:'scale(1.18)',opacity:1,offset:.64},{transform:'none',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:4200})});exT=setTimeout(go,4400)};go()}
+
+/* ------ the winner's panel */
+/* big amounts: make the three prizes just small enough to stand side by side, and keep their width while they count up */
+function fit(){const u=$('wPays'),L=[...u.children],has=$('winner').clientWidth;if(!has)return;u.style.setProperty('--f',1);const gap=(parseFloat(getComputedStyle(u).columnGap)||0)*(L.length-1),need=L.reduce((a,e)=>a+e.offsetWidth,0);if(need+gap>has)u.style.setProperty('--f',Math.max(.4,(has-gap)/need*.985).toFixed(3));L.forEach(e=>e.style.minWidth=e.offsetWidth+'px')}
+function winner(){const w=hasWinner();if(!w){return}const P=prizes(),top=P.length>2?[1,0,2]:P.length>1?[1,0]:[0],m=Math.round(timePlayed()/60000),h=Math.floor(m/60),n=levelNo(S.cur),t=(h?h+(LANG==='da'?' t ':' h '):'')+(h&&m%60===0?'':m%60+' min'),k=[P.join(),S.entries,n,t,innerWidth,LANG].join('|');
+  if($('winner').dataset.k!==k){$('winner').dataset.k=k;$('wPays').innerHTML=top.map(i=>'<li class="p'+(i+1)+'" data-i="'+i+'"><b>'+money(P[i])+'</b><span>'+ord(i+1)+' '+tx('place')+'</span></li>').join('');$('wMore').textContent=P.slice(3).map((a,i)=>(ord(i+4)+' '+money(a)).replace(/ /g,'\u00a0')).join(' · ');fit();$('wLine').textContent=tx('{n} players · {l} levels · {t}',{n:S.entries,l:n,t})}}
+/* the photo is kept with the tournament, so it is in the ring on every device; only invited people can see it */
+function photo(show){const src=typeof S.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(S.photo)?S.photo:'';let i=medalEl.querySelector('img');if((i?i.src:'')===src)return;if(i)i.remove();$('wPhotoX').hidden=!src;$('wPhotoT').textContent=src?tx('Change the photo'):tx('Photo of the winner');if(!src)return;
+  i=new Image();i.alt='';i.src=src;medalEl.append(i);if(show){flick(i,[{opacity:0,transform:'scale(1.2)'},{opacity:1,transform:'none'}],{duration:500});glint(2,1200);snd.win()}}
+
+/* ------ what happened since last time? */
+const amb=()=>{const n=S.entries,a=S.alive;if(a===1&&n>1)return'win';if(!S.started||a>=n||n<3)return'';return a===2?'duo':a===paidN()+1?'bub':''};
+const snap=()=>({id:S.id,run:!!S.running,started:!!S.started,cur:S.cur,b:lv(S.cur).t==='B',n:S.entries,alive:S.alive,out:outN(),amb:amb(),last:lastMin(),photo:S.photo||''});
+let P=null,stale=true;
+function play(kind,still,fn,arg){line=line.filter(x=>x.kind!==kind);line.push({kind,still,fn,arg});if(!job)next()}
+async function next(){const j=job=line.shift()||null;if(!j)return;const my=tok,on=()=>my===tok,w=async ms=>{await wait(ms);if(!on())throw STOP};
+  if(j.still()){measure();try{await j.fn(w,on,j.arg)}catch(e){if(e!==STOP)console.warn('moment',j.kind,e);}}
+  if(!on())return;job=null;if(!line.length)rest();else clean();next()}
+function clean(){live.forEach(a=>a.cancel());live.clear();turn=null;frozen=holdWin=false;rk=tk=1;coin.style.transform='';halves.innerHTML='';rayBox.style.display='';dl.classList.remove('flip','split','gold')}
+/* how the clock looks when nothing is happening */
+function settle(){clean();const a=amb(),b=lv(S.cur).t==='B'&&a!=='win';seats();dl.classList.toggle('pair',a==='duo');
+  if(a==='bub'){if(!bub.on)Object.assign(bub,{on:true,a:0,s:1,w:0})}else bub.on=false;
+  if(b){if(!glass.on)Object.assign(glass,{on:true,a:0,slosh:0,pour:null,ice:[{x:-.52,y:null,vy:0,s:.3,r:.3},{x:.5,y:null,vy:0,s:.26,r:-.4}]})}else glass.on=false;
+  if(a!=='win'){chips.length=0;medal=grab=null;raining=false;ck.classList.remove('toy')}
+  mood(a==='win'?'night':b?'warm':'');photo(false);swapShow();if(bub.on||bub.a>0||glass.on||glass.a>0||chips.length||!fx.hidden)kick()}
+function rest(){settle();renderClock()}
+function halt(){tok++;line=[];job=null}
+function sync(){const p=P,q=P=snap(),ld=loud;loud=0;
+  if(!p||p.id!==q.id){halt();clearNote();parts.length=chips.length=0;medal=grab=null;ck.classList.remove('toy');payT=0;stale=!vis();if(!stale)settle();return}
+  if(!vis()){stale=true;if(ld){sLevel();announce()}if(q.amb==='win'&&p.amb!=='win'){sLevel();say(tr().win)}return}
+  if(stale){stale=false;parts.length=0;halt();settle();if(ld){sLevel();announce()}return}
+  if(p.started&&!q.started){halt();clearNote();settle();return}
+  /* players */
+  if(noteUndo&&(q.alive!==p.alive||q.n!==p.n))clearNote();
+  if(q.n!==p.n){seats();if(q.n>p.n&&q.n<=CAP&&!dl.classList.contains('flip'))for(let i=Math.max(p.n,q.n-6);i<q.n;i++)land(i,(i-Math.max(p.n,q.n-6))*90)}
+  else if(q.out!==p.out){const L=leave(seatN());if(dl.classList.contains('flip')||job&&job.kind==='start'||Math.abs(q.out-p.out)>6)seats();
+    else if(q.out>p.out)L.slice(p.out,q.out).forEach((i,k)=>k?setTimeout(()=>knock(i),k*160):knock(i));
+    else if(q.amb===p.amb){seats();L.slice(q.out,p.out).forEach((i,k)=>land(i,k*90))}}
+  /* the clock */
+  const went=q.cur>p.cur&&ld===1&&q.run&&p.run&&q.amb!=='win';
+  if(ld&&!went){sLevel();announce()}
+  /* the level moved on or back while an earlier change is still being played: drop that one */
+  if(q.cur!==p.cur&&job&&(job.kind==='break'||job.kind==='last'||q.cur<p.cur&&job.kind==='level')){halt();settle()}
+  if(went){play(q.b?'break':'level',()=>S.cur===q.cur,q.b?scBreak:scLevel,p.b);if(turn)turn()}
+  else if(q.b!==p.b&&!job)settle();
+  else if(q.b&&q.cur!==p.cur)swapShow();
+  if(!p.started&&q.started&&q.run)play('start',()=>true,scStart);
+  else if(q.last&&!p.last&&q.cur===p.cur&&q.run)play('last',lastMin,scLast);
+  /* bubble, heads-up, winner */
+  if(q.amb!==p.amb){if(q.amb==='win'){halt();clean();holdWin=true;play('win',hasWinner,scWin)}
+    else if(q.alive<p.alive&&q.n===p.n){if(q.amb==='duo')play('duel',()=>amb()==='duo',scDuel);else if(p.amb==='bub')play('money',()=>S.alive<=paidN(),scMoney);else if(q.amb==='bub')play('bubble',()=>amb()==='bub',scBubble)}
+    else{const back=p.amb==='win'||p.amb==='duo';halt();clearNote();payT=0;settle();if(q.alive>p.alive&&!back)leave(seatN()).slice(q.out,p.out).forEach(i=>land(i))}}
+  if(q.photo!==p.photo)photo(true);
+  if((bub.on||glass.on)&&!raf&&S.running)kick()}
+addEventListener('resize',()=>{if(S&&!fx.hidden)kick()});
+{const ro=new ResizeObserver(()=>{if(S&&(!fx.hidden||glass.on)){measure();kick()}});ro.observe(dl);ro.observe(ck)}
+return{sync,beat,note,tray,swapShow,winner,vis,burn(n){burning=calm.matches?0:n;if(n)kick()},ring:f=>shown=rf+(f-rf)*rk,live:()=>burning>0||!!job,secs(n){secL.forEach((l,i)=>{const o=i<n;if(l._o!==o){l._o=o;l.classList.toggle('on',o)}})},busy:()=>!!job&&job.kind!=='last'||dl.classList.contains('flip'),get tk(){return tk},get frozen(){return frozen},get holdWin(){return holdWin}}})();
+
 /* tick */
 setInterval(()=>{if(!S)return;syncOpen();if(S.running&&!S.open){const r=rem();if(r<=0){advanceAuto();return}
-  const s=Math.ceil(r/1000);if(s!==lastSec){if(lastSec!==null){if(s===S.warnSec&&S.warnSec>0){sWarn();sayWarn(s)}else if(s<=5&&s>0)sTick()}lastSec=s}}
+  const s=Math.ceil(r/1000);if(s!==lastSec){if(lastSec!==null){if(s===S.warnSec&&S.warnSec>0){sWarn();sayWarn(s)}else if(s<=10&&s>0&&lastMin()&&MO.vis())MO.beat(s);else if(s<=5&&s>0)sTick()}lastSec=s}}
   if(!scrollBusy())renderClock()},250);
 /* iPhone: updating the clock while a finger or a fling is moving the page made iOS snap the scroll back ~100px. Hold the on-screen update until the page is still (sound and level changes keep running) */
 let touchOn=false,lastScrollT=0;addEventListener('touchstart',()=>{touchOn=true},{passive:true,capture:true});addEventListener('touchend',()=>{touchOn=false;lastScrollT=performance.now()},{passive:true,capture:true});addEventListener('touchcancel',()=>{touchOn=false},{passive:true,capture:true});addEventListener('scroll',()=>{lastScrollT=performance.now()},{passive:true,capture:true});
@@ -1517,19 +1973,20 @@ document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()
   document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
   document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
-  if(b.dataset.tab!=='clock'){renderSettings();renderStructure();renderChips();renderStats();renderPresets();renderClock();renderClocks()}}));
+  if(b.dataset.tab!=='clock'){renderSettings();renderStructure();renderChips();renderStats();renderPresets();renderClocks()}renderClock()}));
 addEventListener('resize',()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'));
 $('play').onclick=()=>{if(hasWinner())return;setRunning(!S.running)};
 {const pv=$('pauseVeil');const eat=e=>{e.preventDefault();e.stopPropagation()};pv.addEventListener('pointerdown',eat);pv.addEventListener('touchmove',eat,{passive:false});pv.addEventListener('wheel',eat,{passive:false});pv.addEventListener('click',e=>{eat(e);if(S&&!S.running&&S.started&&!hasWinner())setRunning(true)})}
-/* back on level 1 starts the clock over: full time, paused */
-function back(){if(S.cur>0)goto(S.cur-1,false);else{S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;S.alive=S.entries;disarmBust();wake(false);goto(0,false);toast(tx('Clock reset to the start, all {n} players back in',{n:S.entries}))}}
+/* back at the start line: full time on level 1, stopped, everyone in and no photo of a winner */
+function reset(){S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;S.alive=S.entries;delete S.photo;wake(false);goto(0,false)}
+function back(){if(S.cur>0)goto(S.cur-1,false);else{reset();toast(tx('Clock reset to the start, all {n} players back in',{n:S.entries}))}}
 $('prev').onclick=back;
 $('nextb').onclick=()=>goto(S.cur+1,true);
-/* paused: drag the gold tip around the dial to set the time left, in whole minutes; it only counts when you let go inside the dial */
+/* drag the gold tip around the dial to set the time left, 5 seconds at a time; it only counts when you let go inside the dial */
 {const dl=$('dial');let st=null;
  const geo=e=>{const r=dl.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return {d:Math.hypot(x,y)/r.width,a:(Math.atan2(x,-y)/(2*Math.PI)+1)%1}};
- const can=()=>S&&!S.open&&!hasWinner()&&S.levels[S.cur];
- const show=ms=>{dialArc(ms/dur(S.cur));const t=mmss(ms);if($('time').textContent!==t)$('time').textContent=t};
+ const can=()=>S&&!S.open&&!hasWinner()&&!MO.busy();
+ const show=ms=>{dl.classList.remove('last','end');MO.secs(0);dialArc(ms/dur(S.cur));txt('time',mmss(ms))};
  dl.addEventListener('pointerdown',e=>{if(!can())return;const g=geo(e);if(g.d<.3||g.d>.5)return;st={id:e.pointerId,f:g.a,ms:null,out:false};dialDrag=true;dl.setPointerCapture(e.pointerId);dl.classList.add('drag');e.preventDefault();mv(e)});
  const mv=e=>{if(!st||e.pointerId!==st.id)return;const g=geo(e);st.out=g.d>.56;dl.classList.toggle('cancel',st.out);
    let f=g.a;if(st.f>.75&&f<.25)f=1;else if(st.f<.25&&f>.75)f=0;else if(st.f>=1&&f<.5)f=1;else if(st.f<=0&&f>.5)f=0;st.f=f;
@@ -1540,15 +1997,9 @@ $('nextb').onclick=()=>goto(S.cur+1,true);
  /* phones: a touch on the ring drags the time instead of scrolling the page; the rest of the dial still scrolls */
  dl.addEventListener('touchstart',e=>{const t=e.touches[0];if(!t||!can())return;const g=geo(t);if(g.d>=.3&&g.d<=.5)e.preventDefault()},{passive:false});
  dl.addEventListener('pointermove',mv);dl.addEventListener('pointerup',e=>end(e,true));dl.addEventListener('pointercancel',e=>end(e,false));}
-/* drag the red bar to set the time left */
 function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt=now()+ms;else S.left=ms;lastSec=null;renderClock()}
-{const bar=$('bar');let drag=false;
- const at=e=>{const r=bar.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));setLeft(Math.round(dur(S.cur)*(1-f)/5000)*5000)};
- bar.addEventListener('pointerdown',e=>{drag=true;bar.setPointerCapture(e.pointerId);bar.classList.add('drag');at(e);e.preventDefault()});
- bar.addEventListener('pointermove',e=>{if(drag)at(e)});
- const end=()=>{if(!drag)return;drag=false;bar.classList.remove('drag');save()};
- bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
- bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();setLeft(rem()+(e.key==='ArrowLeft'?10000:-10000));save()}});}
+/* the same from the keyboard: Tab to the dial, then the arrow keys, 10 seconds at a time */
+$('tset').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();setLeft(rem()+(e.key==='ArrowLeft'?10000:-10000));save()});
 $('testSnd').onclick=()=>{const o=S.sound,v=S.voice;testing=true;S.sound=true;S.voice='1';sLevel();announce();S.sound=o;S.voice=v;testing=false};
 $('testStart').onclick=()=>{const v=S.voice;S.voice='1';shuffleUp();S.voice=v};
 $('voiceName').addEventListener('change',e=>{S.voiceName=e.target.value;save()});
@@ -1565,21 +2016,29 @@ function count(k,d){
   if(k==='entries'){S.entries=Math.max(0,S.entries+d);S.alive=Math.max(0,S.alive+d)}
   else if(k==='alive')S.alive=Math.max(0,Math.min(S.entries,S.alive+d));
   else S[k]=Math.max(0,S[k]+d);
-  if(k==='alive'&&d<0&&hasWinner()){setRunning(false);sLevel();say(tr().win)}
+  if(k==='alive'&&d<0&&hasWinner())setRunning(false);
   renderStats();renderClock();save()}
-/* bust needs a second press within 4 seconds, so a stray tap near Start never removes a player */
-let bustArm=0,bustT=0;
-let stopArm=0,stopT=0;function disarmStop(){stopArm=0;clearTimeout(stopT);const b=$('qStop');b.classList.remove('armed');b.textContent=tx('Stop tournament')}
-$('qStop').onclick=()=>{if(!stopArm){stopArm=1;const b=$('qStop');b.classList.add('armed');b.textContent=tx('Press again to stop');clearTimeout(stopT);stopT=setTimeout(disarmStop,4000);return}
-  disarmStop();S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;S.alive=S.entries;S.rebuys=0;S.addons=0;disarmBust();wake(false);goto(0,false);toast(tx('Tournament stopped. Ready for a new start.'))};
-let newArm=0,newT=0;function disarmNew(){newArm=0;clearTimeout(newT);const b=$('qNew');b.classList.remove('armed');b.textContent=tx('New tournament')}
-$('qNew').onclick=()=>{if(!newArm){newArm=1;const b=$('qNew');b.classList.add('armed');b.textContent=tx('Press again to start over');clearTimeout(newT);newT=setTimeout(disarmNew,4000);return}
-  disarmNew();S.running=false;S.started=false;S.playedMs=0;S.runFrom=0;S.alive=S.entries;S.rebuys=0;S.addons=0;disarmBust();wake(false);goto(0,false);toast(tx('Tournament stopped. Ready for a new start.'))};
-$('qUndo').onclick=()=>{if(S.alive<S.entries){S.alive++;renderAll();toast(tx('{n} players left',{n:S.alive}))}};
-function disarmBust(){bustArm=0;clearTimeout(bustT);const b=$('qBust');b.classList.remove('armed');b.textContent=tx('Bust player')}
-$('qBust').onclick=()=>{if(S.alive<=1){disarmBust();toast(tx('Only one player left'));return}
-  if(!bustArm){bustArm=1;const b=$('qBust');b.classList.add('armed');b.textContent=tx('Press again to bust');clearTimeout(bustT);bustT=setTimeout(disarmBust,4000);return}
-  disarmBust();count('alive',-1);toast(tx('{n} players left',{n:S.alive}))};
+const btnText=(b,t)=>{(b.querySelector('span')||b).textContent=t};
+let stopArm=0,stopT=0;function disarmStop(){stopArm=0;clearTimeout(stopT);const b=$('qStop');b.classList.remove('armed');btnText(b,tx('Stop tournament'))}
+$('qStop').onclick=()=>{const b=$('qStop');if(!stopArm){stopArm=1;b.classList.add('armed');btnText(b,tx('Press again to stop'));clearTimeout(stopT);stopT=setTimeout(disarmStop,4000);return}
+  disarmStop();S.rebuys=0;S.addons=0;reset();menuOpen(false);toast(tx('Tournament stopped. Ready for a new start.'))};
+let newArm=0,newT=0;function disarmNew(){newArm=0;clearTimeout(newT);const b=$('qNew');b.classList.remove('armed');btnText(b,tx('New tournament'))}
+$('qNew').onclick=()=>{const b=$('qNew');if(!newArm){newArm=1;b.classList.add('armed');btnText(b,tx('Press again to start over'));clearTimeout(newT);newT=setTimeout(disarmNew,4000);return}
+  disarmNew();S.rebuys=0;S.addons=0;reset();toast(tx('Tournament stopped. Ready for a new start.'))};
+/* one press and the player is out; the line under the blinds offers to undo it. A second press right after the first does nothing, because the button used to need two (Kim, Dec 21) */
+let bustAt=-1e4;
+$('qBust').onclick=()=>{if(!S.running||hasWinner()||performance.now()-bustAt<900)return;if(S.alive<1){toast(tx('No players yet'));return}if(S.alive<2){toast(tx('Only one player left'));return}
+  bustAt=performance.now();const b=$('qBust');b.classList.add('wait');setTimeout(()=>b.classList.remove('wait'),900);count('alive',-1);
+  if(!hasWinner())MO.note('<b>'+tx('{n} left',{n:S.alive})+'</b><button type="button" id="undoBust">'+tx('Undo')+'</button>',8000,true)};
+function unbust(){if(S.alive>=S.entries)return;S.alive++;delete S.photo;renderAll();toast(tx('{n} players left',{n:S.alive}))}
+$('qUndo').onclick=unbust;
+$('note').addEventListener('click',e=>{if(e.target.closest('#undoBust')){MO.note('',0,true);unbust()}});
+/* a photo of the winner: cut to a square, made small, and saved with the tournament */
+$('photo').addEventListener('change',async e=>{const f=e.target.files[0],id=S.id;e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
+  try{const im=new Image();im.src=u;await im.decode();const w=im.naturalWidth,h=im.naturalHeight,z=Math.min(w,h),c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=Math.min(512,z);x.imageSmoothingQuality='high';x.drawImage(im,(w-z)/2,(h-z)*.35,z,z,0,0,c.width,c.width);
+    const d=c.toDataURL('image/jpeg',.78);if(S.id!==id||!hasWinner())return;S.photo=d;renderClock();save()}
+  catch(x){toast(tx('That picture could not be read'))}finally{URL.revokeObjectURL(u)}});
+$('wPhotoX').onclick=()=>{delete S.photo;renderClock();save()};
 $('qRebuy').onclick=()=>{count('rebuys',1);toast(tx('Rebuy added: {n} rebuys',{n:S.rebuys}))};
 $('qAddon').onclick=()=>{count('addons',1);toast(tx('Add-on added: {n} add-ons',{n:S.addons}))};
 $('counters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)count(b.dataset.c,+b.dataset.d)});
@@ -1645,7 +2104,7 @@ function nextName(){const base=(S?.name||tx('Poker tournament')).replace(/\s+\d+
   let n=1;Object.values(clocks).forEach(c=>{const m=re.exec(c?.name||'');if(m)n=Math.max(n,(+m[1]||1)+1)});return base+' '+n}
 /* a new tournament is a new clock: same chips, blinds and settings as the open one, no players, not started */
 function createClock(name){const id=newId(),c={...JSON.parse(JSON.stringify(S?clockRecord(S):defaults())),entries:0,alive:0,rebuys:0,addons:0,cur:0,running:false,started:false,playedMs:0,runFrom:0,endAt:0,customPay:'',open:false};
-  if(PRE)delete c.presets;c.left=(c.levels[0]?.min||20)*60000;c.name=name||nextName();c.tBase=tSnapOf(c);c.created=now();c.rev=now();c.by=ME;clocks[id]=c;ls.set(CK,clocks);openClock(id);push();return id}
+  if(PRE)delete c.presets;delete c.photo;c.left=(c.levels[0]?.min||20)*60000;c.name=name||nextName();c.tBase=tSnapOf(c);c.created=now();c.rev=now();c.by=ME;clocks[id]=c;keepClocks();openClock(id);push();return id}
 const tWin=c=>c.alive===1&&c.entries>1;
 const tStatus=c=>tWin(c)?['win',tx('Winner found')]:c.running?['run',tx('Running')]:c.started?['pause',tx('Paused')]:['idle',tx('Not started')];
 const listIds=()=>Object.keys(clocks).filter(id=>clocks[id]&&clocks[id].levels).sort((a,b)=>(clocks[b].created||0)-(clocks[a].created||0)||a.localeCompare(b));
@@ -1664,7 +2123,7 @@ let delArm={};
 function openFromList(id){if(id===S.id)return;openClock(id);renderPresets();renderClocks();toast(tx('{n} is open',{n:S.name}))}
 $('clockList').addEventListener('click',e=>{const x=e.target.closest('[data-del]');
   if(x){e.stopPropagation();const id=x.dataset.del;if(now()-(delArm[id]||0)>4000){delArm[id]=now();renderClocks();setTimeout(renderClocks,4100);return}
-    delete delArm[id];const nm=clocks[id]?.name||id;delete clocks[id];ls.set(CK,clocks);if(db&&authed)db.ref('clocks/'+id).remove().catch(()=>{});renderClocks();toast(tx('Deleted {n}',{n:nm}));return}
+    delete delArm[id];const nm=clocks[id]?.name||id;delete clocks[id];keepClocks();if(db&&authed)db.ref('clocks/'+id).remove().catch(()=>{});renderClocks();toast(tx('Deleted {n}',{n:nm}));return}
   const o=e.target.closest('[data-open]');if(o)openFromList(o.dataset.open)});
 $('clockList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open]')){e.preventDefault();openFromList(e.target.dataset.open)}});
 /* new tournament: blank name, nothing is created until you press Create (Kim, Dec 21) */
@@ -1709,7 +2168,7 @@ $('payBox').addEventListener('click',()=>document.querySelector('[data-tab=prize
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211959';let newVersion=null;
+const APP_VERSION='202612212146';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
@@ -1727,10 +2186,10 @@ function start(d){
   const old=ls.get(KEY);
   if(!MULTI){
     if(!clocks[MAIN]){const ids=Object.keys(clocks).sort((a,b)=>(clocks[b].updated||0)-(clocks[a].updated||0));
-      const src=ids.length?clocks[ids[0]]:(old?clockRecord(old):defaults());clocks[MAIN]={...src,rev:0,by:''};ls.set(CK,clocks)}
+      const src=ids.length?clocks[ids[0]]:(old?clockRecord(old):defaults());clocks[MAIN]={...src,rev:0,by:''};keepClocks()}
     if(location.hash)history.replaceState(null,'',location.pathname);
     openClock(MAIN);initSync();return}
-  if(!Object.keys(clocks).length&&old){const dev={};DEV.forEach(k=>{if(k in old)dev[k]=old[k]});ls.set(DK,dev);clocks[MAIN]={...clockRecord(old),rev:0,by:''};ls.set(CK,clocks)}
+  if(!Object.keys(clocks).length&&old){const dev={};DEV.forEach(k=>{if(k in old)dev[k]=old[k]});ls.set(DK,dev);clocks[MAIN]={...clockRecord(old),rev:0,by:''};keepClocks()}
   const want=location.hash.slice(1).toUpperCase(),cur=ls.get(CUR);
   const id=clocks[want]?want:clocks[cur]?cur:Object.keys(clocks).sort((a,b)=>(clocks[b].updated||0)-(clocks[a].updated||0))[0];
   if(/^[A-Z2-9]{6}$/.test(want)&&!clocks[want])pendingJoin=want;
@@ -1858,12 +2317,12 @@ function listen(){if(!db||!authed||listRef)return;const r=db.ref('clocks');listR
   r.on('value',x=>{const all=x.val()||{};LISTED=all;$('listNote').hidden=true;
     for(const id in all){markKnown(id);if(!S||id!==S.id)clocks[id]=all[id]}
     for(const id of Object.keys(clocks))if(!all[id]&&known[id]&&(!S||id!==S.id))delete clocks[id];
-    ls.set(CK,clocks);
-    if(S&&!all[S.id]){if(known[S.id])gone(S.id);else if(!S.rev){const b=bestId(all);if(b){delete clocks[S.id];ls.set(CK,clocks);S=null;openClock(b)}else{S.rev=now();S.by=ME;push()}}}
+    keepClocks();
+    if(S&&!all[S.id]){if(known[S.id])gone(S.id);else if(!S.rev){const b=bestId(all);if(b){delete clocks[S.id];keepClocks();S=null;openClock(b)}else{S.rev=now();S.by=ME;push()}}}
     renderClocks()},e=>{console.warn('list',e);if(listRef===r)listRef=null;LISTED=null;$('listNote').hidden=false})}
 function unlisten(){if(listRef){listRef.off();listRef=null}if(preRef){preRef.off();preRef=null}LISTED=null;PRE=null}
 /* the open clock was deleted on another device: go to another one, or start a fresh one */
-function gone(id){const nm=S&&S.id===id?S.name:'';delete clocks[id];ls.set(CK,clocks);if(!S||S.id!==id){renderClocks();return}
+function gone(id){const nm=S&&S.id===id?S.name:'';delete clocks[id];keepClocks();if(!S||S.id!==id){renderClocks();return}
   const src=LISTED||clocks,b=bestId(Object.fromEntries(Object.entries(src).filter(([k])=>k!==id)));S=null;if(b){clocks[b]=src[b];openClock(b)}else createClock();
   toast(tx('{n} was deleted on another device',{n:nm}))}
 /* saved chips, blinds and tournaments are shared by all clocks (presets/). Old ones move there from the clock record the first time */
@@ -1871,16 +2330,16 @@ function listenPresets(){if(!db||!authed||preRef)return;const r=db.ref('presets'
   r.on('value',x=>{const v=x.val();if(!v&&S&&S.presets&&Object.values(S.presets).some(a=>a&&Object.keys(a).length)){db.ref('presets').set(JSON.parse(JSON.stringify(S.presets))).catch(()=>{})}
     PRE=v||{};renderPresets()},e=>{console.warn('presets',e);if(preRef===r)preRef=null;PRE=null})}
 function push(){if(!db||!authed||!S||remoteApplying)return;if(!S.rev){S.rev=now();S.by=ME}if(Date.now()<holdUntil)return;db.ref('clocks/'+S.id).set(JSON.parse(JSON.stringify(clockRecord(S)))).then(()=>{fails=0}).catch(e=>{fails++;holdUntil=Date.now()+Math.min(60000,2000*2**fails);console.warn('write failed',e.code||e)})}
-function applyRemote(v){window.__pcdbg?.('remote update');const dev={},was=S.cur,id=S.id,fresh=freshStart();DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
+function applyRemote(v){window.__pcdbg?.('remote update');const dev={},was=S.cur,at=S.endAt+'/'+S.left,id=S.id,fresh=freshStart();DEV.forEach(k=>dev[k]=S[k]);remoteApplying=true;
   for(const k of Object.keys(S))if(!(k in v)&&!DEV.includes(k)&&k!=='id')delete S[k];
   Object.assign(S,v,dev,{id});{const D=defaults();for(const k in D)if(S[k]===undefined)S[k]=D[k]}S.levels=S.levels||[];if(!S.levels.length)S.levels=defaults().levels;S.cur=Math.min(S.cur||0,S.levels.length-1);
-  pickSpeaker(lastAll);if(S.cur!==was)lastSec=null;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
-  if(S.cur>was){sLevel();announce()}else if(fresh&&S.running&&S.cur===0)shuffleUp()}
+  pickSpeaker(lastAll);if(S.cur!==was)lastSec=null;if(S.cur>was&&S.endAt+'/'+S.left!==at)loud=1;renderSettings();renderAll();renderClocks();flush();remoteApplying=false;wake(S.running);
+  if(fresh&&S.running&&S.cur===0)shuffleUp()}
 function join(code){code=(code||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code))return;
   if(clocks[code]){openClock(code);document.querySelector('[data-tab=clock]').click();return}
   if(!db)return;if(!authed){pendingJoin=code;return}
   db.ref('clocks/'+code).get().then(x=>{if(!x.exists()){toast(tx('No tournament found with code {n}',{n:code}));return}
-    clocks[code]=x.val();ls.set(CK,clocks);openClock(code);document.querySelector('[data-tab=clock]').click()}).catch(()=>toast(tx('Could not reach the clock. Check the internet connection.')))}
+    clocks[code]=x.val();keepClocks();openClock(code);document.querySelector('[data-tab=clock]').click()}).catch(()=>toast(tx('Could not reach the clock. Check the internet connection.')))}
 function renderSync(){if(!S)return;
   const st=!window.FIREBASE_CONFIG?'Sharing not set up yet: this clock lives on this device only.':!db?'Sharing could not start.':!online?'Offline: changes are kept and sent when the connection is back.':authed?'Live: changes reach everyone on this clock.':'Connecting…';
   $('liveDot').dataset.s=!window.FIREBASE_CONFIG?'local':online&&authed?'live':'off';$('liveDot').title=st;const lt=$('liveDot').dataset.s==='off'?tx('Offline'):'';if($('liveDot').textContent!==lt)$('liveDot').textContent=lt}
