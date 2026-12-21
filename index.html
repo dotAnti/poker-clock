@@ -1501,7 +1501,7 @@ $('nextb').onclick=()=>goto(S.cur+1,true);
 /* paused: drag the gold tip around the dial to set the time left, in whole minutes; it only counts when you let go inside the dial */
 {const dl=$('dial');let st=null;
  const geo=e=>{const r=dl.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return {d:Math.hypot(x,y)/r.width,a:(Math.atan2(x,-y)/(2*Math.PI)+1)%1}};
- const can=()=>S&&!S.running&&!S.open&&!hasWinner()&&S.levels[S.cur];
+ const can=()=>S&&!S.open&&!hasWinner()&&S.levels[S.cur];
  const show=ms=>{dialArc(ms/dur(S.cur));const t=mmss(ms);if($('time').textContent!==t)$('time').textContent=t};
  dl.addEventListener('pointerdown',e=>{if(!can())return;const g=geo(e);if(g.d<.3||g.d>.5)return;st={id:e.pointerId,f:g.a,ms:null,out:false};dialDrag=true;dl.setPointerCapture(e.pointerId);dl.classList.add('drag');e.preventDefault();mv(e)});
  const mv=e=>{if(!st||e.pointerId!==st.id)return;const g=geo(e);st.out=g.d>.56;dl.classList.toggle('cancel',st.out);
@@ -1510,6 +1510,8 @@ $('nextb').onclick=()=>goto(S.cur+1,true);
  const end=(e,ok)=>{if(!st||e.pointerId!==st.id)return;const ms=st.ms,out=st.out;st=null;dialDrag=false;dl.classList.remove('drag','cancel');
    if(ok&&!out&&ms!==null&&can()){setLeft(ms);save()}else renderClockNow()};
  const renderClockNow=()=>{const was=dialDrag;dialDrag=false;renderClock();dialDrag=was};
+ /* phones: a touch on the ring drags the time instead of scrolling the page; the rest of the dial still scrolls */
+ dl.addEventListener('touchstart',e=>{const t=e.touches[0];if(!t||!can())return;const g=geo(t);if(g.d>=.3&&g.d<=.5)e.preventDefault()},{passive:false});
  dl.addEventListener('pointermove',mv);dl.addEventListener('pointerup',e=>end(e,true));dl.addEventListener('pointercancel',e=>end(e,false));}
 /* drag the red bar to set the time left */
 function setLeft(ms){if(S.open)return;ms=Math.max(0,Math.min(dur(S.cur),ms));if(S.running)S.endAt=now()+ms;else S.left=ms;lastSec=null;renderClock()}
@@ -1668,7 +1670,7 @@ $('payBox').addEventListener('click',()=>document.querySelector('[data-tab=prize
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211654';let newVersion=null;
+const APP_VERSION='202612211658';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
