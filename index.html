@@ -1507,7 +1507,7 @@ $('nextb').onclick=()=>goto(S.cur+1,true);
  dl.addEventListener('pointerdown',e=>{if(!can())return;const g=geo(e);if(g.d<.3||g.d>.5)return;st={id:e.pointerId,f:g.a,ms:null,out:false};dialDrag=true;dl.setPointerCapture(e.pointerId);dl.classList.add('drag');e.preventDefault();mv(e)});
  const mv=e=>{if(!st||e.pointerId!==st.id)return;const g=geo(e);st.out=g.d>.56;dl.classList.toggle('cancel',st.out);
    let f=g.a;if(st.f>.75&&f<.25)f=1;else if(st.f<.25&&f>.75)f=0;else if(st.f>=1&&f<.5)f=1;else if(st.f<=0&&f>.5)f=0;st.f=f;
-   const D=dur(S.cur);st.ms=Math.max(0,Math.min(D,Math.round(D*f/60000)*60000));if(st.out)renderClockNow();else show(st.ms)};
+   const D=dur(S.cur);st.ms=Math.max(0,Math.min(D,Math.round(D*f/5000)*5000));if(st.out)renderClockNow();else show(st.ms)};
  const end=(e,ok)=>{if(!st||e.pointerId!==st.id)return;const ms=st.ms,out=st.out;st=null;dialDrag=false;dl.classList.remove('drag','cancel');
    if(ok&&!out&&ms!==null&&can()){setLeft(ms);save()}else renderClockNow()};
  const renderClockNow=()=>{const was=dialDrag;dialDrag=false;renderClock();dialDrag=was};
@@ -1673,7 +1673,7 @@ $('payBox').addEventListener('click',()=>document.querySelector('[data-tab=prize
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211700';let newVersion=null;
+const APP_VERSION='202612211701';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
