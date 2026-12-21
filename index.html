@@ -803,6 +803,23 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .dial.drag #time{opacity:1!important;color:#fbe7b0}
 .dial.drag #tip .tipGlow{opacity:.45}
 .dial.cancel #time{opacity:.38!important;color:inherit}
+
+/* paused: an elegant band across the whole screen (Kim, Dec 21) */
+#pauseBand{display:none}
+#clock.paused #pausedTag{display:none!important}
+#clock.paused .dial{z-index:6}
+#clock.paused #pauseBand{display:flex;align-items:center;justify-content:center;gap:max(14px,calc(var(--ds)*.05));position:absolute;z-index:6;pointer-events:none;left:calc(50% - 50vw);width:100vw;top:66%;height:max(54px,calc(var(--ds)*.15));
+ background:linear-gradient(90deg,rgba(5,16,11,0),rgba(5,16,11,.78) 14%,rgba(5,16,11,.86) 50%,rgba(5,16,11,.78) 86%,rgba(5,16,11,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:bandIn .45s cubic-bezier(.2,.8,.2,1) both}
+#clock.paused #pauseBand::before,#clock.paused #pauseBand::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(240,207,130,.7) 20%,rgba(255,236,190,.95) 50%,rgba(240,207,130,.7) 80%,transparent)}
+#clock.paused #pauseBand::before{top:0}#clock.paused #pauseBand::after{bottom:0}
+#pauseBand span{font:600 max(24px,calc(var(--ds)*.085))/1.35 var(--num);padding:.12em 0 .04em;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff1c8,#e2bd6c 60%,#b8892f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(231,198,117,.25));animation:bandGlow 3.2s ease-in-out infinite}
+#pauseBand i{flex:0 1 min(16vw,220px);height:1px;background:linear-gradient(90deg,transparent,rgba(240,207,130,.8));position:relative}
+#pauseBand i:last-child{transform:scaleX(-1)}
+#pauseBand i::after{content:"";position:absolute;right:-4px;top:-4px;width:8px;height:8px;background:#e7c675;transform:rotate(45deg)}
+@keyframes bandIn{from{opacity:0;transform:scaleX(.6)}to{opacity:1;transform:none}}
+@keyframes bandGlow{0%,100%{opacity:1}50%{opacity:.72}}
+@media(prefers-reduced-motion:reduce){#clock.paused #pauseBand,#pauseBand span{animation:none}}
+@media(max-height:500px){#clock.paused #pauseBand{left:-12px;width:calc(100% + 24px)}#pauseBand i{flex-basis:8%}}
 </style>
 </head>
 <body>
@@ -852,6 +869,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
   </aside>
   <div class="main">
     <div class="dial" id="dial">
+      <div id="pauseBand" aria-hidden="true"><i></i><span>Paused</span><i></i></div>
       <svg class="face" viewBox="0 0 600 600" aria-hidden="true">
         <defs>
           <radialGradient id="dFace" cx="50%" cy="40%" r="62%"><stop offset="0%" stop-color="#153c2c"/><stop offset="55%" stop-color="#0b251b"/><stop offset="100%" stop-color="#05130d"/></radialGradient>
@@ -1541,7 +1559,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211335';let newVersion=null;
+const APP_VERSION='202612211341';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
