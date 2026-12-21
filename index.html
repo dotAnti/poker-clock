@@ -1198,12 +1198,13 @@ function setTitle(t){if(TOUCH)t=S.name||'Poker';if(document.title!==t)document.t
   tk.push('<line x1="'+(300+c*r1).toFixed(1)+'" y1="'+(300+n*r1).toFixed(1)+'" x2="'+(300+c*273).toFixed(1)+'" y2="'+(300+n*273).toFixed(1)+'" stroke="'+(mj?'rgba(236,207,138,.85)':'rgba(226,200,138,.28)')+'" stroke-width="'+(mj?2.6:1.2)+'" stroke-linecap="round"/>')}
  $('dTicks').innerHTML=tk.join('');let rg='';for(let i=0;i<38;i++)rg+='<circle cx="300" cy="300" r="'+(46+i*4.8).toFixed(1)+'" fill="none" stroke="rgba(236,211,152,.032)"/>';$('dRings').innerHTML=rg}
 const ARC=2*Math.PI*244;
+function bandText(){const e=document.querySelector('#pauseBand span'),t=LANG==='da'?'PAUSE':'Paused';if(e&&e.textContent!==t)e.textContent=t}
 function dialArc(f){f=Math.max(0,Math.min(1,f));const d=(f*ARC).toFixed(1)+' '+(ARC+20).toFixed(1),a=$('arc');if(a.getAttribute('stroke-dasharray')!==d)a.setAttribute('stroke-dasharray',d);
   const t=$('tip'),tr='rotate('+(f*360).toFixed(1)+'deg)',op=f>.002?'1':'0';if(t.style.transform!==tr)t.style.transform=tr;if(t.style.opacity!==op)t.style.opacity=op}
 let ladKey='';
 function renderLadder(){const k=S.cur+'|'+S.levels.map(x=>x.t).join('');if(k===ladKey)return;ladKey=k;
   $('ladder').innerHTML=S.levels.map((x,i)=>'<i class="'+(x.t==='B'?'b':'')+(i<S.cur?' p':i===S.cur?' c':'')+'" style="height:'+(i===S.cur?100:x.t==='B'?42:Math.max(38,Math.min(100,42+i*2.6)))+'%"></i>').join('')}
-function renderClock(){
+function renderClock(){bandText();
   syncOpen();if(S.open){renderOpen();renderLive();return}if($('bar').hidden)$('bar').hidden=false;
   const l=lv(S.cur),r=rem(),n=lv(S.cur+1);
   const t=$('time');txt('time',mmss(r));
@@ -1559,7 +1560,7 @@ addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice
 setInterval(()=>{if(document.getElementById('clocks').classList.contains('on'))renderClocks()},1000);
 const MULTI=false,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211347';let newVersion=null;
+const APP_VERSION='202612211352';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
