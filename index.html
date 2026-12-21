@@ -1397,8 +1397,10 @@ const setCur=(k,n)=>{if(!S.presetCur||typeof S.presetCur!=='object')S.presetCur=
 /* the open tournament's details as last updated (S.tBase), so edits can be kept with Update or split off with Save as new (Kim, Dec 21) */
 const tSnapOf=c=>norm('tournament',Object.fromEntries(TF.map(f=>[f==='name'?'tname':f,c[f]])));
 const tSnap=()=>tSnapOf(S);
-function renderTBar(){const b=$('tBar');if(!b||!S)return;if(!S.tBase){S.tBase=tSnap();save()}const ch=S.tBase!==tSnap();if(b.hidden!==!ch)b.hidden=!ch;if(!ch)return;
-  let base={};try{base=JSON.parse(S.tBase)}catch(e){}const n=base.name||S.name;const t=tx('{n} has changes',{n}),u=tx('Update {n}',{n});if(b.firstChild.textContent!==t)b.firstChild.textContent=t;if($('tUpd').textContent!==u)$('tUpd').textContent=u}
+function renderTBar(){const b=$('tBar');if(!b||!S)return;if(!S.tBase){S.tBase=tSnap();save()}let ch=S.tBase!==tSnap();
+  /* the name is the tournament's own name: renaming alone is kept at once, no bar (Kim, Dec 21) */
+  if(ch){let base={};try{base=JSON.parse(S.tBase)}catch(e){}const cur=JSON.parse(tSnap());if(stab({...base,name:''})===stab({...cur,name:''})){S.tBase=tSnap();save();ch=false}}
+  if(b.hidden!==!ch)b.hidden=!ch;if(!ch)return;const n=S.name;const t=tx('{n} has changes',{n}),u=tx('Update {n}',{n});if(b.firstChild.textContent!==t)b.firstChild.textContent=t;if($('tUpd').textContent!==u)$('tUpd').textContent=u}
 const changed=k=>{const x=presets(k).find(p=>p.name===curName(k));return !x||norm(k,x)!==norm(k,PK[k].get())};
 const presets=k=>{if(!S.presets||typeof S.presets!=='object')S.presets={};let L=(PRE||S.presets)[k];if(L&&typeof L==='object'&&!Array.isArray(L))L=Object.values(L);return Array.isArray(L)?L.filter(x=>x&&x.name):[]};
 function setPre(k,L){if(PRE&&db){PRE[k]=L;db.ref('presets/'+k).set(JSON.parse(JSON.stringify(L))).catch(e=>toast(tx('Could not save: {e}',{e:e.code||e.message})))}else S.presets[k]=L}
@@ -1606,14 +1608,14 @@ $('clockList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&
 $('newClock').onclick=()=>{createClock('');renderPresets();renderClocks();toast(tx('{n} is ready',{n:S.name}));const f=$('name');f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{f.focus();f.select()},350)};
 $('tUpd').onclick=()=>{S.tBase=tSnap();save();renderTBar();toast(tx('Updated {n}',{n:S.name}))};
 $('tNew').onclick=()=>{let base={};try{base=JSON.parse(S.tBase)}catch(e){}const mine={};TF.forEach(f=>mine[f]=S[f]);
-  TF.forEach(f=>{if(base[f]!==undefined)S[f]=base[f]});S.tBase=tSnap();S.rev=now();S.by=ME;flush();push();
-  const nm=mine.name&&mine.name!==base.name?mine.name:'';createClock(nm);TF.forEach(f=>{if(f!=='name'||nm)S[f]=mine[f]});S.tBase=tSnap();save();syncFields();renderAll();renderPresets();renderClocks();toast(tx('Saved as {n}',{n:S.name}))};
+  TF.forEach(f=>{if(f!=='name'&&base[f]!==undefined)S[f]=base[f]});S.tBase=tSnap();S.rev=now();S.by=ME;flush();push();
+  createClock('');TF.forEach(f=>{if(f!=='name')S[f]=mine[f]});S.tBase=tSnap();save();syncFields();renderAll();renderPresets();renderClocks();toast(tx('Saved as {n}',{n:S.name}))};
 addEventListener('hashchange',()=>{if(!MULTI)return;const id=location.hash.slice(1).toUpperCase();if(!id||id===S?.id)return;if(clocks[id])openClock(id);else if(/^[A-Z2-9]{6}$/.test(id))join(id)});
 setInterval(()=>{if(document.getElementById('tournament').classList.contains('on'))renderClocks()},1000);
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211459';let newVersion=null;
+const APP_VERSION='202612211502';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
