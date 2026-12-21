@@ -875,6 +875,8 @@ header.pickOpen #tChev{transform:rotate(180deg)}
 #tPick small{grid-column:2/4;font:500 12px/1.2 var(--num);letter-spacing:.03em;color:#96b2a1}
 #tPick .tst{grid-column:3;grid-row:1}
 #tPick .tpAll{display:block;min-height:44px;margin-top:6px;border-top:1px solid rgba(226,200,138,.14);border-radius:0 0 10px 10px;color:#d6be85;font-size:13.5px;font-weight:600;text-align:center}
+header.onePick #tChev{display:none}header.onePick .logo,header.onePick #tname{cursor:default}
+#chipBox,#clock #blinds{cursor:pointer}#chipBox{transition:border-color .2s}#chipBox:hover{border-color:rgba(226,200,138,.4)}
 </style>
 </head>
 <body>
@@ -1622,7 +1624,7 @@ function renderClocks(){if(!S)return;const ids=listIds();
       +'<small>'+esc(pl)+(on?' · '+tx('Open on this device'):'')+'</small>'
       +(on?'':'<button type="button" class="pdel'+(arm?' armed':'')+'" data-del="'+id+'" aria-label="'+(arm?tx('Press again to delete'):tx('Delete'))+'" title="'+(arm?tx('Press again to delete'):tx('Delete'))+'">'+(arm?tx('Delete')+'?':TRASH)+'</button>')+'</div>'}).join('');
   const g=$('clockList');if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h}
-  const b=$('bClocks'),bt=ids.length>1?String(ids.length):'';if(b.textContent!==bt)b.textContent=bt;
+  const b=$('bClocks'),bt=ids.length>1?String(ids.length):'';if(b.textContent!==bt)b.textContent=bt;document.querySelector('header').classList.toggle('onePick',ids.length<2);
 }
 let delArm={};
 function openFromList(id){if(id===S.id)return;openClock(id);renderPresets();renderClocks();toast(tx('{n} is open',{n:S.name}))}
@@ -1645,7 +1647,7 @@ function renderPick(){const ids=listIds();$('tPick').innerHTML=ids.map(id=>{cons
   const lv=l.t==='B'?tx('Break'):tx('Level')+' '+c.levels.slice(0,p.cur+1).filter(x=>x.t==='L').length+' · '+fmtN(l.sb||0)+'/'+fmtN(l.bb||0);
   return '<button type="button" role="menuitem" data-pick="'+id+'"'+(on?' class="on"':'')+'>'+(on?CHECK:'<i></i>')+'<b>'+esc(c.name||tx('Poker tournament'))+'</b><em class="tst '+st[0]+'">'+st[1]+'</em><small>'+(st[0]==='win'?'🏆':mmss(c.open&&p.cur===c.cur?(c.running?now()-c.endAt:c.left):p.rem))+' · '+esc(lv)+'</small></button>'}).join('')+'<button type="button" class="tpAll" data-pick="">'+tx('All tournaments')+' →</button>'}
 let pickT=0;
-function pickOpen(on){const m=$('tPick'),h=document.querySelector('header');if(on===!m.hidden)return;clearInterval(pickT);
+function pickOpen(on){const m=$('tPick'),h=document.querySelector('header');if(on&&listIds().length<2)return;if(on===!m.hidden)return;clearInterval(pickT);
   if(on){menuOpen(false);renderPick();const r=$('tname').getBoundingClientRect();m.style.top=(r.bottom+10)+'px';m.style.left=Math.max(8,Math.min(r.left-40,innerWidth-Math.min(innerWidth*.92,380)-8))+'px';m.hidden=false;pickT=setInterval(renderPick,1000)}else m.hidden=true;
   h.classList.toggle('pickOpen',on);$('tname').setAttribute('aria-expanded',on)}
 ['tname','tChev'].forEach(i=>$(i).addEventListener('click',e=>{e.stopPropagation();pickOpen($('tPick').hidden)}));
@@ -1656,10 +1658,13 @@ $('tPick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');
 document.addEventListener('click',e=>{if(!e.target.closest('#tPick'))pickOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tPick').hidden){pickOpen(false);e.stopImmediatePropagation()}},true);
 addEventListener('resize',()=>pickOpen(false));
+/* tap the chips panel or the blinds on the clock to edit them (Kim, Dec 21) */
+$('chipBox').addEventListener('click',()=>document.querySelector('[data-tab=chips]').click());
+$('blinds').addEventListener('click',()=>document.querySelector('[data-tab=structure]').click());
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612211551';let newVersion=null;
+const APP_VERSION='202612211552';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
