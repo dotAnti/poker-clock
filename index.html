@@ -1469,10 +1469,18 @@ function levelNo(i){let n=0;for(let k=0;k<=i;k++)if(S.levels[k].t==='L')n++;retu
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 
 /* sound */
+/* iPhone: Web Audio counts as background sound and is muted by the silent switch, while speech is not. "playback" makes every sound follow the volume buttons (it also stops music playing on the same phone) */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 let ac;function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}return ac}
+/* iPhone: after a lock, a call or another app the sound can stay dead, even when it says it is running. Restart it when the app is back; if its clock still stands still at the next tap, make a new one */
+let acBack=null;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!ac)return;const a=ac;acBack=null;
+  const on=()=>{a.resume().catch(()=>{});acBack={at:Date.now(),t:a.currentTime}};a.suspend().then(on,on)});
+function reviveAudio(){if(!ac||!acBack||Date.now()-acBack.at<500)return;const dead=ac.currentTime<=acBack.t;acBack=null;
+  if(dead){const old=ac;ac=null;old.close().catch(()=>{})}}
 /* iPhone and iPad only allow sound and speech after the person has tapped: unlock both on a tap, so later announcements from the timer can play */
 let spoke=false;
-function unlockAudio(){const a=actx();try{if(a){const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}}catch(e){}
+function unlockAudio(){reviveAudio();const a=actx();try{if(a){const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}}catch(e){}
   if(!spoke&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);spoke=true}catch(e){}}}
 ['touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,{capture:true,passive:true}));
 let testing=false,speakerDev=null,devNames={};
@@ -1784,9 +1792,9 @@ document.querySelectorAll('.pcard[data-pk]').forEach(box=>{const k=box.dataset.p
    MO.sync() runs first in every renderClock() and compares the tournament with how it stood a moment ago, so a tap here and a change from another device look the same.
    The resting looks (glass, bubble, heads-up, winner) follow from the tournament itself and are right after a reload too; the scenes only play the way there. */
 /* sounds for the moments, made in the browser like the others */
-const snd=(()=>{let bus=null,nb=null;
+const snd=(()=>{let bus=null,nb=null; /* they belong to one audio context, so a new context gets new ones */
   const on=()=>{const a=actx();if(!a||a.state!=='running')return null;
-    if(!bus){bus=a.createGain();bus.gain.value=.75;const cp=a.createDynamicsCompressor();bus.connect(cp);cp.connect(a.destination);nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return a};
+    if(!bus||bus.context!==a){bus=a.createGain();bus.gain.value=.75;const cp=a.createDynamicsCompressor();bus.connect(cp);cp.connect(a.destination);nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return a};
   const env=(a,t,up,d,v)=>{const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+up);g.gain.exponentialRampToValueAtTime(.0001,t+up+d);g.connect(bus);return g};
   const ton=(f,d,v=.2,o={})=>{const a=on();if(!a)return;const t=a.currentTime+(o.at||0),s=a.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+d);s.connect(env(a,t,o.a||.004,d,v));s.start(t);s.stop(t+d+.1)};
   const hiss=(d,v,f,o={})=>{const a=on();if(!a)return;const t=a.currentTime+(o.at||0),s=a.createBufferSource(),b=a.createBiquadFilter();s.buffer=nb;s.loop=true;b.type='bandpass';b.frequency.setValueAtTime(f,t);if(o.to)b.frequency.exponentialRampToValueAtTime(o.to,t+d);b.Q.value=o.q||1;s.connect(b);b.connect(env(a,t,o.a||.003,d,v));s.start(t,Math.random());s.stop(t+d+.1)};
@@ -2430,7 +2438,7 @@ for(const[i,t]of Object.entries({chipBox:'chips',blinds:'structure',aliveBox:'pl
 /* Dec 21, Kim: each tournament has its own clock, several can run at once. All invited members see all clocks (clocks/ is read whole). MAIN is the first, old shared clock */
 const MULTI=true,MAIN='POKRUR';
 /* auto update: compare with version.json on the server */
-const APP_VERSION='202612212235';let newVersion=null;
+const APP_VERSION='202612220730';let newVersion=null;
 async function applyUpdate(){try{flush()}catch(e){}
   let tried={};try{tried=JSON.parse(sessionStorage.getItem('pc.upd')||'{}')}catch(e){}
   if(tried[newVersion]>=2){$('upd').hidden=true;return}tried[newVersion]=(tried[newVersion]||0)+1;try{sessionStorage.setItem('pc.upd',JSON.stringify(tried))}catch(e){}
